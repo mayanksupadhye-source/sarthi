@@ -20,6 +20,7 @@ const habitLogSchema = new mongoose.Schema({
 });
 
 habitLogSchema.index({ userId: 1, habitId: 1, date: 1 }, { unique: true });
+habitLogSchema.index({ userId: 1, date: 1 });
 
 export const HabitLog =
   mongoose.models.HabitLog || mongoose.model("HabitLog", habitLogSchema);

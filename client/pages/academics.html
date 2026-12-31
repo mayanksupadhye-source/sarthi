@@ -3,8 +3,8 @@
   <head>
     <script src="../assets/js/route-guard.js"></script>
 
-<meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Academics & Attendance — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,6 +12,60 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap"
+    />
+    <script>
+      /* Mirrors the existing theme into data-ac-mode (light|dark) for this page's
+         tokens. Read-only: it never writes localStorage.sarthi_theme. */
+      (function () {
+        var r = document.documentElement;
+        function isDark() {
+          var b = document.body;
+          var v = (
+            r.getAttribute("data-theme") ||
+            (b && b.getAttribute("data-theme")) ||
+            ""
+          )
+            .trim()
+            .toLowerCase();
+          if (!v) {
+            try {
+              v = (localStorage.getItem("sarthi_theme") || "")
+                .trim()
+                .toLowerCase();
+            } catch (e) {}
+          }
+          if (v) return v === "dark" || v === "night";
+          return (
+            r.classList.contains("dark") ||
+            (b && b.classList.contains("dark"))
+          );
+        }
+        function apply() {
+          r.setAttribute("data-ac-mode", isDark() ? "dark" : "light");
+        }
+        apply();
+        new MutationObserver(apply).observe(r, {
+          attributes: true,
+          attributeFilter: ["data-theme", "class"],
+        });
+        document.addEventListener("DOMContentLoaded", function () {
+          apply();
+          new MutationObserver(apply).observe(document.body, {
+            attributes: true,
+            attributeFilter: ["data-theme", "class"],
+          });
+        });
+        window.addEventListener("storage", apply);
+        window.addEventListener("sarthi:themechange", apply);
+        window.addEventListener("pageshow", apply);
+      })();
+    </script>
     <style>
       .subject-card {
         background-color: var(--color-bg-paper);
@@ -87,9 +141,1138 @@
           font-size: 0.8rem;
         }
       }
+      /* =====================================================================
+         Academic Intelligence Tabs, Timetable Builder & Bulk Attendance
+         Uses SARTHI CSS variables for seamless Light & Dark theme support
+         ===================================================================== */
+      .acad-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: var(--space-4) 0 var(--space-5);
+        padding: 6px;
+        border-radius: 14px;
+        background: var(--bg-card, #ffffff);
+        border: 1px solid var(--border-color, rgba(15, 23, 42, 0.1));
+      }
+      .acad-tab-btn {
+        border: none;
+        background: transparent;
+        color: var(--text-muted, #64748b);
+        font-weight: 700;
+        font-size: 0.85rem;
+        padding: 9px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+      }
+      .acad-tab-btn:hover {
+        color: var(--text-main, #0f172a);
+        background: rgba(79, 70, 229, 0.08);
+      }
+      .acad-tab-btn.active {
+        background: var(--accent-primary, #4f46e5);
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+      }
+      .acad-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+        gap: 10px;
+        margin-bottom: var(--space-4);
+      }
+      .acad-kpi {
+        padding: 12px;
+        border-radius: 12px;
+        background: var(--bg-card, #ffffff);
+        border: 1px solid var(--border-color, rgba(15, 23, 42, 0.1));
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .acad-kpi-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted, #64748b);
+        font-weight: 700;
+      }
+      .acad-kpi strong {
+        font-size: 1.35rem;
+        font-weight: 800;
+      }
+      .acad-session-row,
+      .acad-sub-reg-card,
+      .acad-bulk-row,
+      .acad-tt-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 12px 14px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        background: var(--bg-card, #ffffff);
+        border: 1px solid var(--border-color, rgba(15, 23, 42, 0.1));
+      }
+      .acad-session-row.is-present { border-left: 4px solid #059669; }
+      .acad-session-row.is-absent { border-left: 4px solid #dc2626; }
+      .acad-session-row.is-cancelled { border-left: 4px solid #64748b; opacity: 0.78; }
+      .acad-session-row.is-pending { border-left: 4px solid #d97706; }
+      .acad-tt-row.is-merged {
+        border: 1px solid rgba(124, 58, 237, 0.45);
+        background: rgba(124, 58, 237, 0.07);
+      }
+      .acad-tt-row.is-break {
+        opacity: 0.75;
+        background: rgba(148, 163, 184, 0.1);
+      }
+      .acad-pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+      .acad-pill-theory {
+        background: rgba(79, 70, 229, 0.14);
+        color: #4f46e5;
+      }
+      .acad-pill-prac {
+        background: rgba(16, 185, 129, 0.15);
+        color: #059669;
+      }
+      html[data-theme="dark"] .acad-pill-theory { color: #a5b4fc; }
+      html[data-theme="dark"] .acad-pill-prac { color: #6ee7b7; }
+      .acad-quick-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+      .acad-day-chip {
+        border: 1px solid var(--border-color, rgba(15, 23, 42, 0.15));
+        background: transparent;
+        color: var(--text-muted, #64748b);
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .acad-day-chip.is-active-day { color: var(--text-main, #0f172a); border-color: rgba(79, 70, 229, 0.4); }
+      .acad-day-chip.is-selected {
+        background: var(--accent-primary, #4f46e5);
+        color: #ffffff;
+        border-color: var(--accent-primary, #4f46e5);
+      }
+      .acad-check-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color, rgba(15, 23, 42, 0.15));
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .acad-bulk-inputs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .acad-bulk-inputs label {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--text-muted, #64748b);
+      }
+      .acad-bulk-inputs input { width: 78px; padding: 6px 8px; }
+      .acad-alloc-list {
+        margin-top: 8px;
+        max-height: 300px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .acad-alloc-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border-color, rgba(15, 23, 42, 0.1));
+        font-size: 0.82rem;
+      }
+      .acad-empty {
+        text-align: center;
+        padding: var(--space-5);
+        color: var(--text-muted, #64748b);
+      }
+      .acad-sub-reg-card.is-archived { opacity: 0.65; }
+      .acad-slot-select { min-width: 220px; max-width: 320px; flex: 1; }
+      @media (max-width: 640px) {
+        .acad-slot-select { min-width: 100%; max-width: 100%; }
+        .acad-tt-row, .acad-session-row, .acad-bulk-row { align-items: flex-start; }
+      }
+    </style>
+    <style id="sarthi-vyuha-academics">
+      /* SARTHI · Vyuha design layer — Academics. Presentation only. */
+      :root {
+        --ac-font-ui:
+          "Inter", system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari",
+          sans-serif;
+        --ac-font-display: "Cinzel", "Noto Sans Devanagari", Georgia, serif;
+        --ac-bg: #f4f8fa;
+        --ac-bg-glow-a: rgba(125, 190, 230, 0.28);
+        --ac-bg-glow-b: rgba(120, 205, 170, 0.2);
+        --ac-surface: rgba(255, 255, 255, 0.8);
+        --ac-elevated: #ffffff;
+        --ac-inset: #e9f0f4;
+        --ac-input: #ffffff;
+        --ac-border: rgba(70, 86, 140, 0.16);
+        --ac-hairline: rgba(255, 255, 255, 0.9);
+        --ac-shadow:
+          0 1px 2px rgba(40, 56, 110, 0.06), 0 8px 24px rgba(40, 56, 110, 0.07);
+        --ac-shadow-lift:
+          0 2px 4px rgba(40, 56, 110, 0.08), 0 16px 36px rgba(40, 56, 110, 0.12);
+        --ac-text: #1c2133;
+        --ac-text-2: #454d68;
+        --ac-text-3: #626b86;
+        --ac-gold: #9a7628;
+        --ac-accent: #3a3fa0;
+        --ac-accent-2: #5b5fd0;
+        --ac-on-accent: #ffffff;
+        --ac-success: #1f7a58;
+        --ac-danger: #bd3a36;
+        --ac-warning: #a8670f;
+        --ac-focus: #3a3fa0;
+        --ac-hero: linear-gradient(
+          135deg,
+          #ffffff 0%,
+          #eaf3fb 55%,
+          #e6f5ee 100%
+        );
+        --ac-wave-1: rgba(79, 110, 200, 0.1);
+        --ac-wave-2: rgba(40, 150, 110, 0.09);
+        --ac-backdrop: rgba(28, 33, 51, 0.38);
+        --ac-chart-1: #3a3fa0;
+        --ac-chart-2: #1f8a62;
+        --ac-chart-3: #c0661c;
+        --ac-chart-4: #2b86c0;
+        --ac-chart-5: #9b2f9a;
+        --ac-chart-6: #9a7628;
+        --ac-chart-7: #bd3a36;
+      }
+      :root[data-ac-mode="dark"] {
+        color-scheme: dark;
+        --ac-bg: #0e0920;
+        --ac-bg-glow-a: rgba(124, 77, 230, 0.26);
+        --ac-bg-glow-b: rgba(212, 176, 106, 0.08);
+        --ac-surface: rgba(34, 24, 62, 0.74);
+        --ac-elevated: #2a1d4d;
+        --ac-inset: #1a1236;
+        --ac-input: #1b1238;
+        --ac-border: rgba(176, 150, 255, 0.2);
+        --ac-hairline: rgba(196, 181, 253, 0.12);
+        --ac-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(6, 2, 20, 0.45);
+        --ac-shadow-lift:
+          0 2px 4px rgba(0, 0, 0, 0.45), 0 18px 40px rgba(6, 2, 20, 0.6),
+          0 0 0 1px rgba(167, 139, 250, 0.28);
+        --ac-text: #f2edfb;
+        --ac-text-2: #cfc5e8;
+        --ac-text-3: #a396c6;
+        --ac-gold: #d9b66f;
+        --ac-accent: #8b5cf6;
+        --ac-accent-2: #a78bfa;
+        --ac-on-accent: #ffffff;
+        --ac-success: #5fd3a5;
+        --ac-danger: #ff8791;
+        --ac-warning: #f0bf63;
+        --ac-focus: #c4b5fd;
+        --ac-hero: linear-gradient(
+          135deg,
+          #2b1d52 0%,
+          #1d1340 55%,
+          #170e33 100%
+        );
+        --ac-wave-1: rgba(139, 92, 246, 0.16);
+        --ac-wave-2: rgba(217, 70, 168, 0.1);
+        --ac-backdrop: rgba(6, 2, 18, 0.66);
+        --ac-chart-1: #a78bfa;
+        --ac-chart-2: #5fd3a5;
+        --ac-chart-3: #f4a261;
+        --ac-chart-4: #6cc4f2;
+        --ac-chart-5: #e879c6;
+        --ac-chart-6: #d9b66f;
+        --ac-chart-7: #ff8791;
+      }
+
+      /* Scope the shared tokens to this page so inline styles and JS-built markup follow the theme */
+      .app-main,
+      .modal-backdrop {
+        --color-bg-paper: var(--ac-surface);
+        --color-bg-base: var(--ac-inset);
+        --color-border: var(--ac-border);
+        --color-danger: var(--ac-danger);
+        --color-success: var(--ac-success);
+        --accent-green: var(--ac-success);
+        --text-subtle: var(--ac-text-3);
+        color: var(--ac-text);
+        font-family: var(--ac-font-ui);
+      }
+
+      /* Atmosphere: two fixed layers, transform-only motion */
+      body {
+        background: var(--ac-bg);
+        transition: background-color 0.4s ease;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: -20%;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            40% 36% at 18% 12%,
+            var(--ac-bg-glow-a),
+            transparent 70%
+          ),
+          radial-gradient(
+            36% 34% at 86% 82%,
+            var(--ac-bg-glow-b),
+            transparent 70%
+          );
+        animation: ac-drift 42s ease-in-out infinite alternate;
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.5;
+        background: repeating-radial-gradient(
+          circle at 92% -8%,
+          transparent 0 46px,
+          var(--ac-hairline) 46px 47px
+        );
+        -webkit-mask-image: radial-gradient(
+          60% 50% at 92% 0%,
+          #000,
+          transparent 75%
+        );
+        mask-image: radial-gradient(60% 50% at 92% 0%, #000, transparent 75%);
+      }
+      .app-layout {
+        position: relative;
+        z-index: 1;
+        background: transparent;
+      }
+      .app-main {
+        background: transparent;
+      }
+      @keyframes ac-drift {
+        to {
+          transform: translate3d(3%, 2%, 0) scale(1.06);
+        }
+      }
+
+      /* Topbar */
+      .app-topbar {
+        background: var(--ac-surface);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--ac-border);
+        box-shadow: 0 1px 0 var(--ac-hairline) inset;
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+      .page-headline {
+        font-family: var(--ac-font-display);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        font-size: clamp(1rem, 0.9rem + 1vw, 1.35rem);
+        color: var(--ac-text);
+      }
+      .mobile-menu-btn {
+        min-width: 44px;
+        min-height: 44px;
+        color: var(--ac-text);
+      }
+      .page-container {
+        padding-left: max(var(--space-4, 16px), env(safe-area-inset-left, 0px));
+        padding-right: max(
+          var(--space-4, 16px),
+          env(safe-area-inset-right, 0px)
+        );
+        padding-bottom: calc(
+          var(--space-6, 24px) + env(safe-area-inset-bottom, 0px)
+        );
+      }
+
+      /* Section heading with an architectural rule */
+      .page-container > h3 {
+        font-family: var(--ac-font-display);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        font-size: clamp(1.05rem, 0.95rem + 0.7vw, 1.3rem);
+        color: var(--ac-text);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .page-container > h3::after {
+        content: "";
+        flex: 1;
+        height: 7px;
+        min-width: 24px;
+        background: linear-gradient(var(--ac-gold), var(--ac-gold)) center /
+          100% 1px no-repeat;
+        opacity: 0.55;
+        -webkit-mask: linear-gradient(90deg, #000 70%, transparent);
+        mask: linear-gradient(90deg, #000 70%, transparent);
+      }
+
+      /* Cards */
+      .app-main .card {
+        background: var(--ac-surface);
+        border: 1px solid var(--ac-border);
+        border-radius: 16px;
+        box-shadow:
+          inset 0 1px 0 var(--ac-hairline),
+          var(--ac-shadow);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        color: var(--ac-text);
+        transition:
+          background-color 0.35s,
+          border-color 0.35s,
+          box-shadow 0.25s;
+        min-width: 0;
+      }
+      .app-main .card-title {
+        font-weight: 700;
+        color: var(--ac-text);
+      }
+      .text-subtle,
+      .text-muted {
+        color: var(--ac-text-3);
+      }
+      .text-danger {
+        color: var(--ac-danger);
+      }
+
+      /* Hero: Exam mode, with a slow chakravyuha ring */
+      .app-main .card-hero-wave {
+        background: var(--ac-hero);
+        position: relative;
+        overflow: hidden;
+        border-color: color-mix(in srgb, var(--ac-gold) 35%, var(--ac-border));
+      }
+      .card-hero-wave > div:first-child {
+        position: relative;
+        z-index: 2;
+      }
+      .card-hero-wave h2 {
+        font-family: var(--ac-font-display);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--ac-text);
+      }
+      .card-hero-wave .sarthi-wave-container {
+        z-index: 1;
+        pointer-events: none;
+      }
+      .card-hero-wave .sarthi-wave-layer-1 path {
+        fill: var(--ac-wave-1);
+      }
+      .card-hero-wave .sarthi-wave-layer-2 path {
+        fill: var(--ac-wave-2);
+      }
+      .ac-vyuha {
+        position: absolute;
+        z-index: 0;
+        pointer-events: none;
+        color: var(--ac-gold);
+        opacity: 0.32;
+        width: clamp(160px, 26vw, 300px);
+        right: -40px;
+        top: 50%;
+        margin-top: calc(clamp(160px, 26vw, 300px) / -2);
+        animation: ac-spin 180s linear infinite;
+      }
+      @keyframes ac-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Buttons */
+      .app-main .btn,
+      .modal-box .btn {
+        min-height: 40px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-family: var(--ac-font-ui);
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.2s,
+          background-color 0.2s,
+          border-color 0.2s,
+          color 0.2s;
+      }
+      .app-main .btn:active,
+      .modal-box .btn:active {
+        transform: translateY(1px) scale(0.985);
+      }
+      .app-main .btn-primary,
+      .modal-box .btn-primary {
+        background: linear-gradient(
+          135deg,
+          var(--ac-accent),
+          var(--ac-accent-2)
+        );
+        color: var(--ac-on-accent);
+        border: 1px solid color-mix(in srgb, var(--ac-gold) 45%, transparent);
+        box-shadow: 0 6px 16px
+          color-mix(in srgb, var(--ac-accent) 32%, transparent);
+      }
+      .app-main .btn-primary:hover,
+      .modal-box .btn-primary:hover {
+        box-shadow: 0 8px 22px
+          color-mix(in srgb, var(--ac-accent) 45%, transparent);
+        filter: brightness(1.06);
+      }
+      .app-main .btn-outline,
+      .modal-box .btn-outline {
+        background: transparent;
+        color: var(--ac-text);
+        border: 1px solid var(--ac-border);
+      }
+      .app-main .btn-outline:hover,
+      .modal-box .btn-outline:hover {
+        background: color-mix(in srgb, var(--ac-accent) 10%, transparent);
+        border-color: color-mix(
+          in srgb,
+          var(--ac-accent) 55%,
+          var(--ac-border)
+        );
+      }
+      .app-main .btn-sm,
+      .modal-box .btn-sm {
+        min-height: 36px;
+      }
+      .app-main :focus-visible,
+      .modal-box :focus-visible {
+        outline: 2px solid var(--ac-focus);
+        outline-offset: 2px;
+      }
+
+      /* Badges */
+      .app-main .badge,
+      .modal-box .badge {
+        border-radius: 99px;
+        font-weight: 600;
+        border: 1px solid transparent;
+      }
+      .badge-neutral {
+        background: var(--ac-inset);
+        color: var(--ac-text-2);
+        border-color: var(--ac-border);
+      }
+      .badge-primary {
+        background: color-mix(in srgb, var(--ac-accent) 14%, transparent);
+        color: var(--ac-accent);
+        border-color: color-mix(in srgb, var(--ac-accent) 30%, transparent);
+      }
+      :root[data-ac-mode="dark"] .badge-primary {
+        color: var(--ac-accent-2);
+      }
+      .badge-success {
+        background: color-mix(in srgb, var(--ac-success) 15%, transparent);
+        color: var(--ac-success);
+        border-color: color-mix(in srgb, var(--ac-success) 32%, transparent);
+      }
+      .badge-danger {
+        background: color-mix(in srgb, var(--ac-danger) 15%, transparent);
+        color: var(--ac-danger);
+        border-color: color-mix(in srgb, var(--ac-danger) 32%, transparent);
+      }
+      .badge-warning {
+        background: color-mix(in srgb, var(--ac-warning) 16%, transparent);
+        color: var(--ac-warning);
+        border-color: color-mix(in srgb, var(--ac-warning) 34%, transparent);
+      }
+
+      /* Inputs */
+      .app-main .form-input,
+      .app-main .form-select,
+      .modal-box .form-input,
+      .modal-box .form-select,
+      .modal-box textarea {
+        background: var(--ac-input);
+        color: var(--ac-text);
+        border: 1px solid var(--ac-border);
+        border-radius: 10px;
+        min-height: 42px;
+        max-width: 100%;
+        font-family: var(--ac-font-ui);
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .modal-box textarea.form-input {
+        min-height: 84px;
+      }
+      .app-main .form-input:focus,
+      .app-main .form-select:focus,
+      .modal-box .form-input:focus,
+      .modal-box .form-select:focus,
+      .modal-box textarea:focus {
+        border-color: var(--ac-focus);
+        box-shadow: 0 0 0 3px
+          color-mix(in srgb, var(--ac-focus) 28%, transparent);
+        outline: none;
+      }
+      .form-select option {
+        background: var(--ac-elevated);
+        color: var(--ac-text);
+      }
+      .form-label {
+        color: var(--ac-text-2);
+        font-weight: 600;
+      }
+      .modal-box fieldset {
+        border: 1px solid var(--ac-border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        min-width: 0;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+      #attendanceHistoryList .btn,
+      #assignmentsList .btn,
+      #examsList .btn {
+        flex-shrink: 0;
+      }
+
+      /* Subject cards */
+      .subject-card {
+        background: var(--ac-surface);
+        border: 1px solid var(--ac-border);
+        border-radius: 16px;
+        box-shadow:
+          inset 0 1px 0 var(--ac-hairline),
+          var(--ac-shadow);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-left-width: 4px;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease,
+          border-color 0.35s;
+      }
+      .subject-card.danger {
+        border-left-color: var(--ac-danger);
+      }
+      .subject-card.safe {
+        border-left-color: var(--ac-success);
+      }
+      @media (hover: hover) {
+        .subject-card:hover {
+          transform: translateY(-2px);
+          box-shadow: var(--ac-shadow-lift);
+        }
+      }
+      .subject-card strong {
+        color: var(--ac-text);
+        overflow-wrap: anywhere;
+      }
+      .subject-card > div:last-child {
+        flex-wrap: wrap;
+      }
+      .wave-water-gauge {
+        background: var(--ac-inset);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+
+      /* Attendance chart */
+      .attendance-track {
+        background-color: var(--ac-inset);
+        background-image: linear-gradient(
+          to right,
+          var(--ac-border) 1px,
+          transparent 1px
+        );
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+      }
+      .attendance-fill {
+        transform-origin: left center;
+        animation: ac-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+        box-shadow: 0 0 12px -2px currentColor;
+        background-image: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.28),
+          transparent 60%
+        );
+        background-blend-mode: soft-light;
+      }
+      @keyframes ac-grow {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      .attendance-target {
+        border-left: 2px dashed var(--ac-gold);
+      }
+      .attendance-subject {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--ac-text-2);
+        font-weight: 500;
+      }
+      .attendance-row strong {
+        font-variant-numeric: tabular-nums;
+        color: var(--ac-text);
+      }
+      .attendance-axis {
+        color: var(--ac-text-3);
+      }
+
+      /* Loading mark for the subject list */
+      #subjectsList > p.text-muted::before {
+        content: "";
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        margin-right: 10px;
+        vertical-align: -2px;
+        border: 2px solid var(--ac-border);
+        border-top-color: var(--ac-gold);
+        border-radius: 50%;
+        box-shadow: 0 0 0 3px var(--ac-hairline) inset;
+        animation: ac-spin 0.9s linear infinite;
+      }
+
+      /* Modals */
+      .modal-backdrop {
+        background: var(--ac-backdrop);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+        padding: max(12px, env(safe-area-inset-top, 0px))
+          max(12px, env(safe-area-inset-right, 0px))
+          max(12px, env(safe-area-inset-bottom, 0px))
+          max(12px, env(safe-area-inset-left, 0px));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .modal-box {
+        background: var(--ac-elevated);
+        color: var(--ac-text);
+        border: 1px solid var(--ac-border);
+        border-radius: 18px;
+        box-shadow:
+          0 24px 60px rgba(8, 4, 24, 0.35),
+          inset 0 1px 0 var(--ac-hairline);
+        max-width: 100%;
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .modal-backdrop:not(.hidden) .modal-box {
+        animation: ac-modal-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes ac-modal-in {
+        from {
+          opacity: 0;
+          transform: translateY(12px) scale(0.98);
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .app-main .grid-2,
+        .modal-box .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .ac-vyuha {
+          opacity: 0.2;
+          right: -90px;
+        }
+        .card-hero-wave > div:first-child > div:last-child {
+          width: 100%;
+          justify-content: space-between;
+        }
+      }
+      @media (max-width: 600px) {
+        .subject-card {
+          padding: var(--space-4, 16px);
+          align-items: stretch;
+        }
+        .subject-card > div:last-child {
+          width: 100%;
+          justify-content: space-between;
+          gap: var(--space-3, 12px);
+        }
+        .subject-card .btn {
+          flex: 1 1 140px;
+        }
+        .topbar-right {
+          gap: 8px;
+        }
+        #attendanceHistoryList > div {
+          flex-wrap: wrap;
+        }
+        #assignmentsList > div,
+        #examsList > div {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .modal-box {
+          padding: var(--space-4, 16px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+    <style id="sarthi-pariksha">
+      :root:root {
+        --ac-font-ui: var(--font-body);
+        --ac-font-display: var(--font-display);
+        --ac-bg: transparent;
+        --ac-bg-glow-a: var(--accent-blue-subtle);
+        --ac-bg-glow-b: color-mix(in srgb, var(--gold) 16%, transparent);
+        --ac-surface: color-mix(in srgb, var(--bg-surface) 86%, transparent);
+        --ac-elevated: var(--bg-elevated);
+        --ac-inset: var(--bg-subtle);
+        --ac-input: var(--bg-input);
+        --ac-border: var(--border-hairline);
+        --ac-hairline: var(--border-subtle);
+        --ac-shadow: var(--shadow-md);
+        --ac-shadow-lift: var(--shadow-lg);
+        --ac-text: var(--text-ink);
+        --ac-text-2: var(--text-muted);
+        --ac-text-3: var(--text-subtle);
+        --ac-gold: var(--accent-amber);
+        --ac-accent: var(--accent-blue);
+        --ac-accent-2: var(--accent-blue-deep);
+        --ac-on-accent: var(--text-on-accent, #fff);
+        --ac-success: var(--accent-green);
+        --ac-danger: var(--accent-ember);
+        --ac-warning: var(--accent-amber);
+        --ac-focus: var(--border-focus);
+        --ac-hero: linear-gradient(135deg, var(--bg-surface), var(--bg-subtle));
+        --ac-wave-1: color-mix(in srgb, var(--accent-blue) 12%, transparent);
+        --ac-wave-2: color-mix(in srgb, var(--accent-green) 10%, transparent);
+        --ac-chart-1: var(--accent-blue);
+        --ac-chart-2: var(--accent-green);
+        --ac-chart-3: var(--accent-ember);
+        --ac-chart-4: var(--accent-blue-deep);
+        --ac-chart-5: var(--gold);
+        --ac-chart-6: var(--accent-amber);
+        --ac-chart-7: var(--text-muted);
+      }
+      body {
+        background: transparent;
+      }
+      .app-main .card-hero-wave {
+        padding-block: 28px;
+      }
+      .ac-verse {
+        margin: 10px 0 0;
+        font-size: 14px;
+      }
+      .ac-tally {
+        margin: 8px 0 0;
+        font-weight: 700;
+      }
+      .ac-vyuha,
+      .ac-layer {
+        translate: calc(var(--px, 0) * 14px) calc(var(--py, 0) * 14px);
+        rotate: var(--turn, 0deg);
+      }
+      .ac-layer {
+        position: absolute;
+        right: 4%;
+        top: 8%;
+        width: 120px;
+        pointer-events: none;
+        color: var(--gold);
+        opacity: 0.35;
+        translate: calc(var(--px, 0) * -28px) calc(var(--py, 0) * -22px);
+        rotate: 0deg;
+      }
+      .ac-guard .ac-vyuha {
+        opacity: 0.7;
+        scale: 0.82;
+        filter: drop-shadow(0 0 8px var(--gold));
+      }
+      .ac-vyuha {
+        transition:
+          scale 0.6s,
+          opacity 0.6s;
+      }
+      .app-main .card,
+      .subject-card {
+        position: relative;
+        background-image: radial-gradient(
+          260px circle at var(--mx, -300px) var(--my, -300px),
+          var(--accent-blue-subtle),
+          transparent
+        );
+      }
+      .app-main .card-hero-wave {
+        background-image:
+          radial-gradient(
+            260px circle at var(--mx, -300px) var(--my, -300px),
+            var(--accent-blue-subtle),
+            transparent
+          ),
+          var(--ac-hero);
+      }
+      @property --spin {
+        syntax: "<angle>";
+        inherits: false;
+        initial-value: 0deg;
+      }
+      .subject-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 2px;
+        pointer-events: none;
+        opacity: 0;
+        background: conic-gradient(
+          from var(--spin),
+          transparent 85%,
+          var(--gold),
+          transparent
+        );
+        mask:
+          linear-gradient(#000 0 0) content-box exclude,
+          linear-gradient(#000 0 0);
+      }
+      .subject-card:hover::before,
+      .subject-card:active::before,
+      .subject-card.ac-ping::before {
+        opacity: 1;
+        animation: ac-orbit 2s linear infinite;
+      }
+      @keyframes ac-orbit {
+        to {
+          --spin: 360deg;
+        }
+      }
+      @media (hover: hover) {
+        .subject-card[data-sarthi-card]:hover {
+          transform: perspective(800px) rotateX(2deg) translateY(-3px);
+        }
+      }
+      .ac-bow {
+        width: 96px;
+        height: 96px;
+        flex: none;
+        cursor: pointer;
+        overflow: visible;
+        fill: none;
+        stroke-linecap: round;
+      }
+      .ac-bow .t {
+        stroke: var(--bg-subtle);
+        stroke-width: 7;
+      }
+      .ac-bow .v {
+        stroke: var(--accent-green);
+        stroke-width: 7;
+        stroke-dasharray: var(--v) 100;
+        filter: drop-shadow(0 0 4px currentColor);
+        transition: stroke-dasharray 0.9s;
+      }
+      .danger .ac-bow .v {
+        stroke: var(--accent-ember);
+      }
+      .ac-bow .m {
+        stroke: var(--accent-amber);
+        stroke-width: 3;
+      }
+      .ac-bow .a {
+        stroke: var(--text-ink);
+        stroke-width: 2.5;
+        transform-origin: 50px 50px;
+        rotate: var(--r);
+      }
+      .attendance-track .attendance-fill {
+        position: relative;
+      }
+      .attendance-fill::after {
+        content: "";
+        position: absolute;
+        right: -7px;
+        top: 1px;
+        border-block: 7px solid transparent;
+        border-left: 11px solid var(--gold);
+        filter: drop-shadow(0 0 5px var(--gold));
+      }
+      .attendance-fill[style^="width:0%"]::after {
+        display: none;
+      }
+      .attendance-row {
+        min-height: 44px;
+        cursor: pointer;
+        border-radius: 8px;
+      }
+      .attendance-row:active {
+        background: var(--accent-blue-subtle);
+      }
+      .attendance-axis {
+        font-size: 12px;
+      }
+      .app-main .btn,
+      .modal-box .btn,
+      .app-main .btn-sm,
+      .modal-box .btn-sm {
+        min-height: 44px;
+        border-radius: var(--radius-pill);
+      }
+      .app-main .btn-primary::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(
+          110deg,
+          transparent 40%,
+          color-mix(in srgb, currentColor 30%, transparent) 50%,
+          transparent 60%
+        );
+        translate: -100%;
+        animation: ac-sheen 6s ease-in-out infinite;
+      }
+      @keyframes ac-sheen {
+        75% {
+          translate: -100%;
+        }
+        100% {
+          translate: 100%;
+        }
+      }
+      .app-main .form-select:focus,
+      .modal-box .form-input:focus,
+      .modal-box .form-select:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 40%, transparent);
+      }
+      .modal-box :user-invalid {
+        border-color: var(--accent-amber);
+      }
+      .modal-backdrop:not(.hidden) .modal-box {
+        animation: ac-unroll 0.32s cubic-bezier(0.2, 1, 0.3, 1) both;
+      }
+      @keyframes ac-unroll {
+        from {
+          clip-path: inset(48% 0 48% 0 round 18px);
+          opacity: 0.4;
+        }
+        to {
+          clip-path: inset(0 round 18px);
+        }
+      }
+      .ac-loading::before {
+        content: "";
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        margin-right: 8px;
+        vertical-align: -4px;
+        border-radius: 50%;
+        border: 2px dashed var(--gold);
+        animation: ac-spin 2s linear infinite;
+      }
+      #subjectsList > p.ac-loading::before {
+        width: 18px;
+        height: 18px;
+      }
+      .ac-empty {
+        display: block;
+        margin: 4px auto 8px;
+        width: 72px;
+        color: var(--gold);
+        animation: ac-breathe 5s ease-in-out infinite;
+      }
+      .ac-kind {
+        display: block;
+        font-size: 13px;
+      }
+      @keyframes ac-breathe {
+        50% {
+          scale: 1.07;
+          opacity: 0.7;
+        }
+      }
+      .ac-idle .ac-vyuha,
+      .ac-idle .ac-layer {
+        animation: ac-breathe 7s ease-in-out infinite;
+      }
+      .ac-count {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 2px 10px;
+        border-radius: 99px;
+        border: 2px solid var(--gold);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .ac-count.near {
+        border-width: 3px;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent);
+      }
+      .ac-fx {
+        position: fixed;
+        pointer-events: none;
+        z-index: 2600;
+        color: var(--gold);
+      }
+      @media (max-width: 768px) {
+        .modal-backdrop {
+          padding: 0;
+          align-items: flex-end;
+        }
+        .modal-box {
+          width: 100%;
+          border-radius: 22px 22px 0 0;
+          max-height: 88dvh;
+          padding-bottom: calc(16px + env(safe-area-inset-bottom));
+        }
+        .ac-layer {
+          width: 70px;
+          top: 2%;
+        }
+      }
+      @media (max-width: 400px) {
+        .ac-bow {
+          width: 76px;
+          height: 76px;
+        }
+        .app-main .card-header {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+      }
     </style>
   </head>
-  <body>
+  <body data-sarthi="academics">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -136,6 +1319,15 @@
                   Prioritise academic study blocks and revision without deleting
                   or corrupting your technical/fitness tracks.
                 </p>
+                <p class="ac-tally text-sm"></p>
+                <p class="ac-verse">
+                  <strong>“You have trained for this.”</strong><br /><span
+                    class="sarthi-verse"
+                    lang="sa"
+                    >उद्धरेदात्मनात्मानं नात्मानमवसादयेत्</span
+                  >
+                  (Gita 6.5)
+                </p>
               </div>
               <div
                 style="display: flex; align-items: center; gap: var(--space-3)"
@@ -148,6 +1340,145 @@
                 </button>
               </div>
             </div>
+            <svg
+              class="ac-layer"
+              viewBox="0 0 100 100"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path
+                d="M10 90 70 30M58 30h12v12M25 95 92 45M80 45h12v12M5 60 45 15M33 15h12v12"
+              />
+            </svg>
+            <svg
+              class="ac-vyuha"
+              viewBox="0 0 200 200"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <g fill="none" stroke="currentColor" stroke-width=".6">
+                <circle cx="100" cy="100" r="96" />
+                <circle cx="100" cy="100" r="80" />
+                <circle cx="100" cy="100" r="70" stroke-dasharray="2 5" />
+                <circle cx="100" cy="100" r="44" />
+                <circle cx="100" cy="100" r="26" />
+                <circle cx="100" cy="100" r="8" />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(0.0 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(22.5 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(45.0 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(67.5 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(90.0 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(112.5 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(135.0 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(157.5 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(180.0 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(202.5 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(225.0 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(247.5 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(270.0 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(292.5 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(315.0 100 100)"
+                />
+                <line
+                  x1="100"
+                  y1="6"
+                  x2="100"
+                  y2="74"
+                  transform="rotate(337.5 100 100)"
+                />
+              </g>
+            </svg>
             <div class="sarthi-wave-container" aria-hidden="true">
               <svg
                 class="sarthi-wave-layer sarthi-wave-layer-1"
@@ -171,6 +1502,91 @@
               </svg>
             </div>
           </div>
+
+          <!-- Academic Intelligence Hub (No new navigation item) -->
+          <section id="acadIntelRoot" style="margin-bottom: var(--space-6);">
+            <div class="acad-tabs" role="tablist" aria-label="Academic Intelligence sections">
+              <button type="button" class="acad-tab-btn active" data-acad-tab="today">Today &amp; Attendance</button>
+              <button type="button" class="acad-tab-btn" data-acad-tab="subjects">Subject Registry</button>
+              <button type="button" class="acad-tab-btn" data-acad-tab="timetable">Weekly Timetable Builder</button>
+              <button type="button" class="acad-tab-btn" data-acad-tab="bulk">Bulk Attendance Update</button>
+            </div>
+
+            <!-- Panel: Today's Attendance & Smart Summary -->
+            <div data-acad-panel="today" class="card">
+              <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+                <div>
+                  <strong>Today's College Lectures &amp; Smart Summary</strong>
+                  <span class="text-subtle text-xs" style="margin-left:8px;">Asia/Kolkata</span>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <input type="date" id="todayAttDateInput" class="form-input" style="width:auto;" aria-label="Attendance date" />
+                  <label class="text-xs text-subtle" style="display:flex;align-items:center;gap:4px;">
+                    Target %
+                    <input type="number" id="globalThresholdInput" class="form-input" style="width:68px;padding:6px 8px;" min="1" max="100" value="75" />
+                  </label>
+                  <button type="button" id="saveThresholdBtn" class="btn btn-outline btn-sm">Save</button>
+                </div>
+              </div>
+              <div id="smartAttSummary" class="acad-kpi-grid"></div>
+              <div id="todaySessionsList"><p class="text-muted text-sm">Loading today's scheduled sessions…</p></div>
+            </div>
+
+            <!-- Panel: Master Subject Registry -->
+            <div data-acad-panel="subjects" class="card hidden">
+              <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+                <div>
+                  <strong>Master Subject Registry</strong>
+                  <div class="text-subtle text-xs">Register subjects once — reuse them across your Weekly Timetable, Daily Attendance &amp; Bulk Updates.</div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('subjectModal').classList.remove('hidden')">+ Add Subject</button>
+              </div>
+              <div id="subjectRegistryList"><p class="text-muted text-sm">Loading subjects…</p></div>
+            </div>
+
+            <!-- Panel: Dynamic Weekly Timetable Builder -->
+            <div data-acad-panel="timetable" class="card hidden">
+              <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+                <div>
+                  <strong>Dynamic Weekly College Timetable Builder</strong>
+                  <div class="text-subtle text-xs">Configure Sat/Sun classes, timings, breaks, and merge consecutive periods into 1 Practical session.</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <select id="ttVersionSelect" class="form-select" style="width:auto;max-width:260px;" aria-label="Timetable version"></select>
+                  <button type="button" id="btnNewTimetableVersion" class="btn btn-outline btn-sm">+ New Version</button>
+                  <button type="button" id="btnAddPeriod" class="btn btn-outline btn-sm">+ Add Period</button>
+                  <button type="button" id="btnMergePeriods" class="btn btn-outline btn-sm">Merge Practical</button>
+                  <button type="button" id="btnSaveTimetable" class="btn btn-primary btn-sm">Save Timetable</button>
+                </div>
+              </div>
+              <div id="ttBuilderHost"><p class="text-muted text-sm">Loading timetable builder…</p></div>
+            </div>
+
+            <!-- Panel: Bulk Attendance Update -->
+            <div data-acad-panel="bulk" class="card hidden">
+              <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+                <div>
+                  <strong>Bulk Attendance Update</strong>
+                  <div class="text-subtle text-xs">Update missed days in bulk without double-counting already recorded sessions.</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" data-bulk-days="7">Last 7d</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-bulk-days="10">Last 10d</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-bulk-days="15">Last 15d</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-bulk-days="20">Last 20d</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px;">
+                <label class="text-xs text-subtle">Start date<input type="date" id="bulkStartDate" class="form-input" style="margin-top:4px;" /></label>
+                <label class="text-xs text-subtle">End date<input type="date" id="bulkEndDate" class="form-input" style="margin-top:4px;" /></label>
+                <button type="button" id="btnBulkPreview" class="btn btn-primary btn-sm">Calculate Scheduled Sessions</button>
+                <button type="button" id="btnBulkBuildAllocation" class="btn btn-outline btn-sm">Preview Allocation</button>
+                <button type="button" id="btnBulkCommit" class="btn btn-primary btn-sm hidden">Confirm &amp; Save Bulk Records</button>
+              </div>
+              <div id="bulkGroupsHost"><p class="text-subtle text-sm">Select a range and click Calculate Scheduled Sessions.</p></div>
+              <div id="bulkAllocationHost"></div>
+            </div>
+          </section>
 
           <!-- Attendance Overview Grid -->
           <h3 style="margin-bottom: var(--space-4)">
@@ -377,20 +1793,25 @@
       import { api } from "../assets/js/api.js";
       import { getTodayString, formatTime12 } from "../assets/js/utils.js";
       import { showToast } from "../assets/js/toast.js";
+      import { initAcademicIntelligence } from "../assets/js/academicIntelligence.js";
 
       let examModeActive = false;
 
       async function init() {
+        renderLayout("academics");
+        initAcademicIntelligence();
         const user = await checkAuth();
         if (!user) return;
-        renderLayout("academics");
+
         document.getElementById("attDate").value = getTodayString();
 
-        await loadSubjects();
-        await loadAttendanceHistory();
-        await loadAssignments();
-        await loadExams();
-        await checkExamModeStatus();
+        await Promise.allSettled([
+          loadSubjects(),
+          loadAttendanceHistory(),
+          loadAssignments(),
+          loadExams(),
+          checkExamModeStatus(),
+        ]);
         setupEvents();
       }
 
@@ -495,13 +1916,13 @@
 
           const chart = document.getElementById("attendanceChart");
           const colors = [
-            "#4f46e5",
-            "#059669",
-            "#ea580c",
-            "#0284c7",
-            "#a21caf",
-            "#ca8a04",
-            "#dc2626",
+            "var(--ac-chart-1)",
+            "var(--ac-chart-2)",
+            "var(--ac-chart-3)",
+            "var(--ac-chart-4)",
+            "var(--ac-chart-5)",
+            "var(--ac-chart-6)",
+            "var(--ac-chart-7)",
           ];
           chart.innerHTML = res.subjects.length
             ? `${res.subjects
@@ -821,7 +2242,7 @@
         if (kind === "exam")
           form.innerHTML = `<label class="form-label">Examination title<input class="form-input" name="subjectName" required value="${escapeHtml(record?.subjectName || "")}"></label><label class="form-label">Relevant subject<select class="form-select" name="subjectId">${options}</select></label><label class="form-label">Type<select class="form-select" name="examType"><option value="in-sem">In-semester</option><option value="class-test">Class test</option><option value="end-sem">End-semester</option><option value="practical-viva">Practical / viva</option></select></label><div class="grid-2"><label class="form-label">Start date<input class="form-input" type="date" name="examDate" required value="${record?.examDate || ""}"></label><label class="form-label">End date<input class="form-input" type="date" name="endDate" value="${record?.endDate || ""}"></label></div><label class="form-label">Priority<select class="form-select" name="priority"><option>P1</option><option>P2</option><option>P3</option></select></label><fieldset><legend class="form-label">Timetable blocks affected by this examination</legend><div id="affectedBlockChoices"><span class="text-subtle text-xs">Loading timetable blocks…</span></div></fieldset><label class="form-label">Notes<textarea class="form-input" name="notes">${escapeHtml(record?.notes || "")}</textarea></label><button class="btn btn-primary" type="submit">Save examination</button>`;
         else
-          form.innerHTML = `<label class="form-label">Assignment title<input class="form-input" name="title" required value="${escapeHtml(record?.title || "")}"></label><label class="form-label">Subject<select class="form-select" name="subjectId">${options}</select></label><label class="form-label">Description / instructions<textarea class="form-input" name="description">${escapeHtml(record?.description || "")}</textarea></label><label class="form-label">Pages, units or questions<textarea class="form-input" name="workRequired">${escapeHtml(record?.workRequired || "")}</textarea></label><div class="grid-2"><label class="form-label">Start date<input class="form-input" type="date" name="startDate" value="${record?.startDate || ""}"></label><label class="form-label">Submission deadline<input class="form-input" type="date" name="dueDate" required value="${record?.dueDate || ""}"></label></div><label class="form-label">Status<select class="form-select" name="status"><option value="pending">Pending</option><option value="in-progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label><label class="form-label">Reminder days before deadline<input class="form-input" name="reminderDaysBefore" value="${escapeHtml((record?.reminderDaysBefore || [3, 2]).join(", "))}" inputmode="numeric"></label><label class="form-label">Notes<textarea class="form-input" name="notes">${escapeHtml(record?.notes || "")}</textarea></label><p class="text-subtle text-xs">Reminder dates are stored for future notification integration; notifications are not active.</p><button class="btn btn-primary" type="submit">Save assignment</button>`;
+          form.innerHTML = `<label class="form-label">Assignment title<input class="form-input" name="title" required value="${escapeHtml(record?.title || "")}"></label><label class="form-label">Subject<select class="form-select" name="subjectId">${options}</select></label><label class="form-label">Description / instructions<textarea class="form-input" name="description">${escapeHtml(record?.description || "")}</textarea></label><label class="form-label">Pages, units or questions<textarea class="form-input" name="workRequired">${escapeHtml(record?.workRequired || "")}</textarea></label><div class="grid-2"><label class="form-label">Start date<input class="form-input" type="date" name="startDate" value="${record?.startDate || ""}"></label><label class="form-label">Submission deadline<input class="form-input" type="date" name="dueDate" required value="${record?.dueDate || ""}"></label></div><label class="form-label">Status<select class="form-select" name="status"><option value="pending">Pending</option><option value="in-progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label><label class="form-label">Reminder days before deadline<input class="form-input" name="reminderDaysBefore" value="${escapeHtml((record?.reminderDaysBefore || [3, 2]).join(", "))}" inputmode="numeric"></label><label class="form-label">Notes<textarea class="form-input" name="notes">${escapeHtml(record?.notes || "")}</textarea></label><p class="text-subtle text-xs">Reminder offsets schedule in-app and Android device alerts before the deadline.</p><button class="btn btn-primary" type="submit">Save assignment</button>`;
         if (record) {
           for (const [name, value] of Object.entries({
             examType: record.examType,
@@ -899,6 +2320,388 @@
       }
 
       init();
+    </script>
+    <script type="module">
+      try {
+        const $ = (s, r = document) => r.querySelector(s),
+          $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const move = (el, k, o = {}) =>
+          !calm &&
+          el.animate(k, {
+            duration: 320,
+            easing: "cubic-bezier(.2,1.3,.4,1)",
+            ...o,
+          });
+        const hero = $(".card-hero-wave");
+        const make = (html) => {
+          const t = document.createElement("template");
+          t.innerHTML = html.trim();
+          return t.content.firstChild;
+        };
+        const RINGS =
+          '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="26"/><circle cx="50" cy="50" r="11"/><path d="M2 98 50 50M36 52l14-2-2 14"/></svg>';
+
+        // Fixed-position effects: petals on removal, arrows into a target on a real win
+        const fx = (x, y, html, frames, o) => {
+          if (calm) return;
+          const n = make(
+            `<span class="ac-fx" aria-hidden="true">${html}</span>`,
+          );
+          n.style.cssText = `left:${x}px;top:${y}px`;
+          document.body.append(n);
+          n.animate(frames, {
+            duration: 900,
+            easing: "cubic-bezier(.16,1,.3,1)",
+            fill: "both",
+            ...o,
+          }).onfinish = () => n.remove();
+        };
+        const petals = ({ x, y }) => {
+          for (let i = 0; i < 12; i++) {
+            const a = i * 0.52;
+            fx(x, y, "❀", [
+              { opacity: 1 },
+              {
+                opacity: 0,
+                transform: `translate(${Math.cos(a) * 80}px,${Math.sin(a) * 50 + 50}px) rotate(${i * 60}deg)`,
+              },
+            ]);
+          }
+        };
+        const victory = () => {
+          const x = innerWidth / 2,
+            y = innerHeight / 2;
+          fx(
+            x - 90,
+            y - 90,
+            RINGS.replace("<svg", '<svg width="180"'),
+            [
+              { opacity: 0, transform: "scale(.4)" },
+              { opacity: 1, offset: 0.4 },
+              { opacity: 0, transform: "scale(1.5)" },
+            ],
+            { duration: 1400 },
+          );
+          for (let i = 0; i < 7; i++) {
+            const a = (i / 7) * 360;
+            fx(
+              x - 20,
+              y - 10,
+              "➵",
+              [
+                { opacity: 0, transform: `rotate(${a}deg) translateX(-240px)` },
+                { opacity: 1, offset: 0.5 },
+                { opacity: 0, transform: `rotate(${a}deg) translateX(-12px)` },
+              ],
+              { delay: i * 45 },
+            );
+          }
+        };
+
+        const roll = (el, from, to, suffix) => {
+          if (calm || from === to) return;
+          const t0 = performance.now(),
+            end = el.textContent;
+          const step = (t) => {
+            const p = Math.min(1, (t - t0) / 600);
+            el.textContent =
+              p < 1 ? Math.round(from + (to - from) * p) + suffix : end;
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        };
+
+        let pressed = null,
+          finishing = null;
+        document.addEventListener(
+          "pointerdown",
+          (e) => {
+            if (e.target.closest(".archive-subject-btn,.delete-exam"))
+              pressed = { x: e.clientX, y: e.clientY };
+          },
+          { capture: true, passive: true },
+        );
+        document.addEventListener(
+          "change",
+          (e) => {
+            if (
+              e.target.matches(".assignment-status") &&
+              e.target.value === "completed"
+            )
+              finishing = e.target.dataset.id;
+          },
+          true,
+        );
+
+        const watch = (id, fn) => {
+          const box = document.getElementById(id);
+          const run = () => {
+            $$("p", box).forEach((p) => {
+              const text = p.textContent.trim();
+              p.classList.toggle(
+                "ac-loading",
+                text.startsWith("Loading") && id !== "subjectsList",
+              );
+              if (/^(No |Add a subject)/.test(text) && !$(".ac-empty", p)) {
+                p.prepend(make(RINGS.replace("<svg", '<svg class="ac-empty"')));
+                p.append(
+                  make(
+                    '<span class="ac-kind">A clear field. Add the next target when you are ready.</span>',
+                  ),
+                );
+              }
+            });
+            fn?.(box);
+          };
+          new MutationObserver(run).observe(box, { childList: true });
+          run();
+        };
+
+        // Stable keys: only new rows arrive, only removed rows break into petals
+        const seen = {};
+        const track = (name, rows, key) => {
+          const old = seen[name],
+            now = new Map(rows.map((r) => [key(r), r]));
+          if (old) {
+            now.forEach((r, k) => {
+              if (!old.has(k))
+                move(r, [
+                  { opacity: 0, translate: "-40px -12px" },
+                  { opacity: 1, translate: "0 0" },
+                ]);
+            });
+            if (pressed && [...old.keys()].some((k) => !now.has(k))) {
+              petals(pressed);
+              pressed = null;
+            }
+          }
+          seen[name] = now;
+          return old;
+        };
+
+        const state = new Map();
+        watch("subjectsList", (box) => {
+          const cards = $$(".subject-card", box);
+          if (!cards.length) {
+            if ($("#addFirstSubBtn", box)) $(".ac-tally").textContent = "";
+            return;
+          }
+          let safe = 0,
+            short = 0,
+            waiting = 0;
+          cards.forEach((card) => {
+            const id = $(".mark-att-btn", card).dataset.id;
+            const label = $('[style*="font-size: 1.5rem"]', card);
+            const pct = parseFloat(label.textContent),
+              has = !Number.isNaN(pct),
+              danger = card.classList.contains("danger");
+            const target = parseFloat(
+              card.textContent.match(/Target:\s*([\d.]+)/)?.[1] ?? 85,
+            );
+            danger ? short++ : has ? safe++ : waiting++;
+            card.dataset.sarthiKey = $("strong", card).textContent;
+            card.setAttribute("data-sarthi-card", "");
+            const prev = state.get(id),
+              v = has ? Math.min(100, pct) : 0;
+            const arc = 'd="M19 81A44 44 0 1 1 81 81" pathLength="100"';
+            const bow = make(
+              `<svg class="ac-bow" viewBox="0 0 100 100" aria-hidden="true"><path class="t" ${arc}/><path class="v" ${arc} style="--v:${prev?.v ?? v}"/><path class="m" d="M50 0v12" transform="rotate(${-135 + target * 2.7} 50 50)"/><path class="a" style="--r:${-135 + v * 2.7}deg" d="M50 50V14m-6 9 6-9 6 9"/></svg>`,
+            );
+            card.prepend(bow);
+            const loose = () =>
+              move(
+                $(".a", bow),
+                [{ rotate: "-135deg" }, { rotate: `${-135 + v * 2.7}deg` }],
+                { duration: 700 },
+              );
+            bow.addEventListener("click", loose);
+            if (prev) {
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() =>
+                  $(".v", bow).style.setProperty("--v", v),
+                ),
+              );
+              if (prev.v !== v) {
+                loose();
+                if (has) roll(label, prev.v, pct, "%");
+              }
+              if (prev.danger && !danger) victory();
+            }
+            state.set(id, { v, danger });
+          });
+          track("sub", cards, (c) => $(".mark-att-btn", c).dataset.id);
+          $(".ac-tally").textContent =
+            `${safe} on safe ground · ${short} calling for classes · ${waiting} awaiting a first record`;
+        });
+
+        // Tap a chart bar to lock on to its subject card
+        watch("attendanceChart", (box) => {
+          $$(".attendance-row", box).forEach((row, i) => {
+            row.addEventListener("click", () => {
+              const card = $$("#subjectsList .subject-card")[i];
+              if (!card) return;
+              card.scrollIntoView({
+                behavior: calm ? "auto" : "smooth",
+                block: "center",
+              });
+              card.classList.add("ac-ping");
+              setTimeout(() => card.classList.remove("ac-ping"), 2000);
+            });
+          });
+        });
+
+        watch("assignmentsList", (box) => {
+          const picks = $$(".assignment-status", box);
+          track(
+            "work",
+            picks.map((s) => s.parentElement.parentElement),
+            (r) => $(".assignment-status", r).dataset.id,
+          );
+          if (!finishing) return;
+          const done = picks.find((s) => s.dataset.id === finishing);
+          if (!done || done.value === "completed") {
+            victory();
+            if (done)
+              move(
+                done.parentElement.parentElement,
+                [
+                  {
+                    backgroundImage:
+                      "linear-gradient(100deg,transparent,var(--gold),transparent)",
+                    backgroundSize: "200% 100%",
+                    backgroundPosition: "200% 0",
+                  },
+                  {
+                    backgroundImage:
+                      "linear-gradient(100deg,transparent,var(--gold),transparent)",
+                    backgroundSize: "200% 100%",
+                    backgroundPosition: "-100% 0",
+                  },
+                ],
+                { duration: 700, easing: "ease-out" },
+              );
+            finishing = null;
+          }
+        });
+
+        watch("examsList", (box) => {
+          const rows = $$(".edit-exam", box).map(
+            (b) => b.parentElement.parentElement,
+          );
+          const today = new Date().setHours(0, 0, 0, 0);
+          rows.forEach((row) => {
+            const date = row.textContent.match(
+              /Date:\s*(\d{4}-\d\d-\d\d)/,
+            )?.[1];
+            if (!date) return;
+            const days = Math.round(
+              (new Date(date + "T00:00:00") - today) / 864e5,
+            );
+            const text =
+              days < 0
+                ? "Date has passed"
+                : days === 0
+                  ? "Today. You have trained for this."
+                  : `${days} day${days === 1 ? "" : "s"} to prepare`;
+            row.firstElementChild.append(
+              make(
+                `<span class="ac-count${days >= 0 && days <= 7 ? " near" : ""}">${text}</span>`,
+              ),
+            );
+          });
+          track("exam", rows, (r) => $(".edit-exam", r).dataset.id);
+        });
+
+        watch("attendanceHistoryList", (box) =>
+          track(
+            "log",
+            $$(".correct-attendance", box).map((b) => b.parentElement),
+            (r) => $("button", r).dataset.record,
+          ),
+        );
+
+        // Exam mode confirmed by the app: the rings close in
+        const badge = $("#examModeStatusBadge");
+        new MutationObserver(() =>
+          hero.classList.toggle(
+            "ac-guard",
+            badge.classList.contains("badge-warning"),
+          ),
+        ).observe(badge, { attributes: true });
+
+        // Pointer light, three-depth hero, scroll-turned vyuha, idle breathing
+        let idle;
+        const wake = () => {
+          document.body.classList.remove("ac-idle");
+          clearTimeout(idle);
+          idle = setTimeout(
+            () => document.body.classList.add("ac-idle"),
+            20000,
+          );
+        };
+        ["pointerdown", "keydown", "scroll"].forEach((n) =>
+          document.addEventListener(n, wake, { capture: true, passive: true }),
+        );
+        document.addEventListener(
+          "pointermove",
+          (e) => {
+            wake();
+            const card = e.target.closest?.(".card,.subject-card");
+            if (!card) return;
+            const r = card.getBoundingClientRect();
+            card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+            card.style.setProperty("--my", `${e.clientY - r.top}px`);
+            if (card === hero && !calm) {
+              hero.style.setProperty(
+                "--px",
+                (e.clientX - r.left) / r.width - 0.5,
+              );
+              hero.style.setProperty(
+                "--py",
+                (e.clientY - r.top) / r.height - 0.5,
+              );
+            }
+          },
+          { passive: true },
+        );
+        document.addEventListener(
+          "scroll",
+          () => {
+            if (!calm)
+              hero.style.setProperty(
+                "--turn",
+                `${-hero.getBoundingClientRect().top / 6}deg`,
+              );
+          },
+          { capture: true, passive: true },
+        );
+        wake();
+
+        // Sections below the first screen assemble once
+        const io = new IntersectionObserver((list) =>
+          list.forEach((x) => {
+            if (x.isIntersecting) {
+              io.unobserve(x.target);
+              move(
+                x.target,
+                [
+                  { opacity: 0, translate: "0 28px" },
+                  { opacity: 1, translate: "0 0" },
+                ],
+                { duration: 450 },
+              );
+            }
+          }),
+        );
+        $$(
+          ".page-container > section, .page-container > .grid-2 > .card",
+        ).forEach((el) => {
+          if (el.getBoundingClientRect().top > innerHeight) io.observe(el);
+        });
+      } catch (err) {
+        console.warn("Academics motion skipped:", err);
+      }
     </script>
   </body>
 </html>

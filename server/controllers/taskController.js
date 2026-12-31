@@ -1,5 +1,8 @@
 import { Task } from "../models/Task.js";
+import { CurriculumActivity } from "../models/CurriculumActivity.js";
 import { ExecutionSyncService } from "../services/executionSyncService.js";
+import { AllocationService } from "../services/allocationService.js";
+import { getTodayString } from "../utils/timeFormat.js";
 
 export async function getTasks(req, res, next) {
   try {
@@ -145,6 +148,13 @@ export async function deleteTask(req, res, next) {
     if (!task) {
       return res.status(404).json({ success: false, error: "Task not found." });
     }
+    await CurriculumActivity.updateMany(
+      { userId: req.user.id, taskId: task._id },
+      { $set: { taskId: null } },
+    ).catch(() => {});
+    try {
+      await AllocationService.replanFrom(req.user.id, task.scheduledDate || getTodayString(), 30);
+    } catch {}
     return res.json({ success: true, message: "Task deleted successfully." });
   } catch (err) {
     next(err);
@@ -168,7 +178,7 @@ export async function recordPartialCompletion(req, res, next) {
       userId: req.user.id,
       taskId: id,
       minutesSpent: Number(minutesSpent),
-      date: date || new Date().toISOString().split("T")[0],
+      date: date || getTodayString(),
       type,
       notes: notes || "",
       isCompleted: false,

@@ -4,7 +4,7 @@
     <script src="../assets/js/route-guard.js"></script>
 
 <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Settings & Backup — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,7 +12,91 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
+      /* ═══ SARATHYA — CHARIOT CALIBRATION HERO ═══ */
+      .sr-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 20px;
+        border: 1px solid var(--border-hairline);
+        background:
+          radial-gradient(620px circle at var(--mx, 80%) var(--my, 20%), color-mix(in srgb, var(--gold) 15%, transparent), transparent 62%),
+          linear-gradient(135deg, color-mix(in srgb, var(--bg-surface) 94%, var(--gold) 6%) 0%, var(--bg-surface) 100%);
+        padding: clamp(20px, 3vw, 28px);
+        margin-bottom: var(--space-6);
+        box-shadow: var(--shadow-sm);
+        display: grid;
+        grid-template-columns: minmax(0, 1.38fr) minmax(220px, 0.8fr);
+        gap: clamp(16px, 3vw, 28px);
+        align-items: center;
+      }
+      .sr-eyebrow {
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--gold);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .sr-eyebrow::before {
+        content: "";
+        width: 18px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--flame-1), var(--gold));
+        border-radius: 2px;
+      }
+      .sr-title {
+        font-family: var(--font-display, Georgia, serif);
+        font-size: clamp(1.4rem, 2.5vw, 1.95rem);
+        font-weight: 700;
+        color: var(--text-ink);
+        line-height: 1.15;
+        margin: 0 0 8px;
+      }
+      .sr-gita {
+        border-left: 2px solid color-mix(in srgb, var(--gold) 65%, transparent);
+        padding: 4px 0 4px 12px;
+        margin: 10px 0 14px;
+      }
+      .sr-gita-sa {
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--text-ink);
+      }
+      .sr-gita-en {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+      .sr-stage {
+        position: relative;
+        border-radius: 16px;
+        padding: 12px;
+        background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--gold) 11%, var(--bg-elevated)), var(--bg-subtle));
+        border: 1px solid var(--border-hairline);
+        text-align: center;
+        transform: translate3d(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -5px), 0);
+        transition: transform 0.2s ease-out;
+      }
+      .sr-stage svg {
+        display: block;
+        width: min(176px, 100%);
+        height: auto;
+        margin: 0 auto;
+        overflow: visible;
+      }
+      .sr-wheel-spin {
+        animation: srWheelSpin 42s linear infinite;
+        transform-origin: 90px 90px;
+      }
+      @keyframes srWheelSpin {
+        to { transform: rotate(360deg); }
+      }
+
       /* Settings-specific styles */
       .settings-grid {
         display: grid;
@@ -21,11 +105,17 @@
       }
 
       .section-card {
-        background-color: var(--color-bg-paper);
-        border: 1px solid var(--color-border);
+        background:
+          radial-gradient(500px circle at var(--mx, 50%) var(--my, 20%), color-mix(in srgb, var(--gold) 7%, transparent), transparent 65%),
+          var(--bg-surface);
+        border: 1px solid var(--border-hairline);
         border-radius: var(--radius-md);
         padding: var(--space-6);
         box-shadow: var(--shadow-sm);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .section-card:hover {
+        border-color: color-mix(in srgb, var(--gold) 42%, var(--border-hairline));
       }
 
       .section-header {
@@ -34,7 +124,7 @@
         align-items: flex-start;
         margin-bottom: var(--space-5);
         padding-bottom: var(--space-3);
-        border-bottom: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--border-hairline);
         gap: var(--space-4);
         flex-wrap: wrap;
       }
@@ -42,7 +132,7 @@
       .section-header-title {
         font-size: 1.125rem;
         font-weight: 700;
-        color: var(--color-ink);
+        color: var(--text-ink);
         display: flex;
         align-items: center;
         gap: var(--space-2);
@@ -50,7 +140,7 @@
 
       .section-header-desc {
         font-size: 0.8125rem;
-        color: var(--color-subtle);
+        color: var(--text-subtle);
         margin-top: var(--space-1);
       }
 
@@ -66,19 +156,21 @@
       .switch-input {
         appearance: none;
         -webkit-appearance: none;
-        width: 48px;
-        height: 26px;
-        background-color: #d1d5db;
+        width: 50px;
+        height: 28px;
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
         border-radius: var(--radius-pill);
         position: relative;
         cursor: pointer;
         outline: none;
-        transition: background-color var(--transition-fast);
+        transition: background-color 0.22s ease, border-color 0.22s ease;
         margin: 0;
       }
 
       .switch-input:checked {
-        background-color: var(--color-primary);
+        background-color: var(--accent-blue);
+        border-color: var(--accent-blue);
       }
 
       .switch-input::before {
@@ -89,9 +181,9 @@
         width: 20px;
         height: 20px;
         border-radius: var(--radius-pill);
-        background-color: #ffffff;
-        transition: transform var(--transition-fast);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+        background-color: var(--bg-surface);
+        transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
       }
 
       .switch-input:checked::before {
@@ -99,13 +191,13 @@
       }
 
       .switch-input:focus-visible {
-        box-shadow: 0 0 0 2px var(--color-primary-light);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 40%, transparent);
       }
 
       /* Diagnostics cards */
       .diag-card {
-        background-color: var(--color-bg-base);
-        border: 1px solid var(--color-border);
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-hairline);
         border-radius: var(--radius-md);
         padding: var(--space-5);
         display: flex;
@@ -132,7 +224,7 @@
       .diag-name {
         font-weight: 700;
         font-size: 0.9375rem;
-        color: var(--color-ink);
+        color: var(--text-ink);
         display: flex;
         align-items: center;
         gap: var(--space-2);
@@ -140,18 +232,18 @@
 
       .diag-detail {
         font-size: 0.8125rem;
-        color: var(--color-muted);
+        color: var(--text-muted);
         line-height: 1.5;
       }
 
       .diag-guide {
-        background-color: var(--color-bg-paper);
-        border: 1px dashed var(--color-border);
+        background-color: var(--bg-subtle);
+        border: 1px dashed var(--border-hairline);
         border-radius: var(--radius-sm);
         padding: var(--space-3);
         font-size: 0.75rem;
         font-family: var(--font-mono);
-        color: var(--color-charcoal);
+        color: var(--text-ink);
       }
 
       /* Collection tags */
@@ -163,12 +255,12 @@
       }
 
       .collection-chip {
-        background-color: var(--color-bg-subtle);
-        border: 1px solid var(--color-border);
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
         border-radius: var(--radius-sm);
         padding: 0.25rem 0.5rem;
         font-size: 0.75rem;
-        color: var(--color-charcoal);
+        color: var(--text-ink);
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
@@ -178,12 +270,13 @@
         width: 6px;
         height: 6px;
         border-radius: 50%;
-        background-color: var(--color-primary);
+        background-color: var(--gold);
         display: inline-block;
       }
 
       .target-callout {
-        background-color: var(--color-bg-subtle);
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
         border-radius: var(--radius-md);
         padding: var(--space-4);
         display: flex;
@@ -202,20 +295,36 @@
       .target-stat-val {
         font-size: 1.5rem;
         font-weight: 800;
-        color: var(--color-ink);
+        color: var(--text-ink);
+        font-variant-numeric: tabular-nums;
       }
 
       .target-stat-lbl {
         font-size: 0.75rem;
-        color: var(--color-subtle);
+        color: var(--text-subtle);
         text-transform: uppercase;
         letter-spacing: 0.05em;
       }
 
       .target-arrow {
         font-size: 1.25rem;
-        color: var(--color-primary);
+        color: var(--gold);
         font-weight: 800;
+      }
+      .sr-soft-invalid {
+        border-color: var(--flame-1) !important;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--flame-1) 25%, transparent) !important;
+        animation: srNudge 0.28s ease;
+      }
+      @keyframes srNudge {
+        0%, 100% { transform: translateX(0); }
+        30% { transform: translateX(-4px); }
+        65% { transform: translateX(4px); }
+      }
+      @media (max-width: 820px) {
+        .sr-hero {
+          grid-template-columns: 1fr;
+        }
       }
       @media (max-width: 768px) {
         .settings-grid {
@@ -231,10 +340,24 @@
         .target-stat-val {
           font-size: 1.2rem;
         }
+        .form-input,
+        .form-select {
+          font-size: 16px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sr-stage,
+        .sr-wheel-spin,
+        .switch-input::before,
+        .sr-soft-invalid {
+          animation: none !important;
+          transition: none !important;
+          transform: none !important;
+        }
       }
     </style>
   </head>
-  <body>
+  <body data-sarthi="settings">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -248,54 +371,39 @@
         </header>
 
         <div class="page-container">
-          <!-- Page Overview Header -->
-          <div
-            class="card"
-            style="
-              margin-bottom: var(--space-6);
-              background-color: var(--color-bg-subtle);
-              border-left: 4px solid var(--color-ink);
-            "
-          >
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                flex-wrap: wrap;
-                gap: var(--space-4);
-              "
-            >
-              <div>
-                <div
-                  style="
-                    font-weight: 800;
-                    font-size: 1.125rem;
-                    color: var(--color-ink);
-                  "
-                >
-                  System Calibration & Data Sovereignty
-                </div>
-                <p
-                  class="text-subtle text-sm"
-                  style="margin-top: 4px; max-width: 720px"
-                >
-                  Manage cognitive work capacity, Indian Standard Timezone sync,
-                  deliberate slack buffers, exam period reprioritization, full
-                  offline JSON export, and honest third-party integration
-                  diagnostics.
-                </p>
+          <!-- Page Overview Hero -->
+          <section class="sr-hero" id="srHero" aria-label="Sarathya Chariot Calibration">
+            <div>
+              <div class="sr-eyebrow">Sarathya · Chariot &amp; Sovereignty</div>
+              <h1 class="sr-title">System Calibration &amp; Data Sovereignty</h1>
+              <p class="text-subtle text-sm" style="margin: 0; max-width: 66ch; line-height: 1.55;">
+                Manage cognitive work capacity, timezone sync, deliberate slack buffers, exam period reprioritization, full offline JSON export, and honest integration diagnostics.
+              </p>
+              <div class="sr-gita">
+                <div class="sr-gita-sa">योगः कर्मसु कौशलम्</div>
+                <div class="sr-gita-en">Gita 2.50 · Excellence in action is Yoga.</div>
               </div>
-              <div style="display: flex; gap: var(--space-2)">
-                <a href="#backup-section" class="btn btn-outline btn-sm"
-                  >📦 Data Backup</a
-                >
-                <a href="#diagnostics-section" class="btn btn-outline btn-sm"
-                  >🔌 Diagnostics</a
-                >
+              <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+                <a href="#capacity-section" class="btn btn-outline btn-sm">Capacity</a>
+                <a href="#exam-mode-section" class="btn btn-outline btn-sm">Exam Mode</a>
+                <a href="#backup-section" class="btn btn-outline btn-sm">Data Backup</a>
+                <a href="#diagnostics-section" class="btn btn-outline btn-sm">Diagnostics</a>
               </div>
             </div>
-          </div>
+            <div class="sr-stage" id="srStage">
+              <svg viewBox="0 0 180 180" aria-hidden="true">
+                <g class="sr-wheel-spin" opacity="0.35">
+                  <circle cx="90" cy="90" r="68" fill="none" stroke="var(--gold)" stroke-width="1.2" stroke-dasharray="4 6" />
+                </g>
+                <circle cx="90" cy="90" r="56" fill="none" stroke="color-mix(in srgb, var(--border-hairline) 85%, transparent)" stroke-width="8" />
+                <circle id="srWorkArc" cx="90" cy="90" r="56" fill="none" stroke="var(--accent-blue)" stroke-width="8" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="235" transform="rotate(-90 90 90)" style="transition: stroke-dashoffset 0.55s ease" />
+                <circle id="srSleepArc" cx="90" cy="90" r="42" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="205" transform="rotate(90 90 90)" style="transition: stroke-dashoffset 0.55s ease" />
+                <text id="srWorkPct" x="90" y="88" text-anchor="middle" font-size="19" font-weight="800" fill="var(--text-ink)">8.0h</text>
+                <text x="90" y="106" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="var(--text-muted)">DAILY REINS</text>
+              </svg>
+              <div class="text-xs text-subtle" id="srStageReadout">Sleep shield active · IST calibrated</div>
+            </div>
+          </section>
 
           <div class="settings-grid">
             <!-- 1. Profile & Timezone Settings -->
@@ -1001,22 +1109,25 @@
     <script type="module">
       import { checkAuth, getCurrentUser } from "../assets/js/auth.js";
       import { renderLayout } from "../assets/js/nav.js";
-      import { api } from "../assets/js/api.js";
+      import { api, apiFetchRaw } from "../assets/js/api.js";
       import { showToast } from "../assets/js/toast.js";
       import { formatTime12 } from "../assets/js/utils.js";
 
       let currentSettings = null;
 
       async function init() {
+        renderLayout("settings");
         const user = await checkAuth();
         if (!user) return;
 
-        renderLayout("settings");
+
         populateUserInfo(user);
         updateBackupDatePreview();
 
-        await loadSettings();
-        await loadIntegrationsDiagnostics();
+        await Promise.allSettled([
+          loadSettings(),
+          loadIntegrationsDiagnostics(),
+        ]);
         setupEventListeners();
       }
 
@@ -1251,15 +1362,8 @@
         btn.innerHTML = "<span>⏳ Exporting user records...</span>";
 
         try {
-          const token = localStorage.getItem("sarthi_token");
-          const headers = {};
-          if (token) {
-            headers["Authorization"] = `Bearer ${token}`;
-          }
-
-          const response = await fetch("/api/settings/export", {
+          const response = await apiFetchRaw("/settings/export", {
             method: "GET",
-            headers,
           });
 
           if (!response.ok) {
@@ -1487,6 +1591,77 @@
       }
 
       init();
+    </script>
+    <script type="module">
+      (() => {
+        const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const hero = document.getElementById("srHero");
+        const stage = document.getElementById("srStage");
+        const workArc = document.getElementById("srWorkArc");
+        const sleepArc = document.getElementById("srSleepArc");
+        const workTxt = document.getElementById("srWorkPct");
+        const readout = document.getElementById("srStageReadout");
+
+        const syncWheel = () => {
+          const wMin = Number(document.getElementById("dailyMaxWorkMinutes")?.value) || 480;
+          const sMin = Number(document.getElementById("protectedSleepMinutes")?.value) || 320;
+          const wRatio = Math.max(0.05, Math.min(1, wMin / 1440));
+          const sRatio = Math.max(0.05, Math.min(1, sMin / 1440));
+          if (workArc) workArc.style.strokeDashoffset = String(352 * (1 - wRatio));
+          if (sleepArc) sleepArc.style.strokeDashoffset = String(264 * (1 - sRatio));
+          if (workTxt) workTxt.textContent = `${(wMin / 60).toFixed(1)}h`;
+          const examOn = Boolean(document.getElementById("examModeToggle")?.checked);
+          const tz = document.getElementById("timezoneSelect")?.value || "Asia/Kolkata";
+          if (readout) readout.textContent = `${Math.round(sMin / 60)}h+ sleep shield · ${examOn ? "Exam lock active" : tz}`;
+        };
+
+        ["dailyMaxWorkMinutes", "protectedSleepMinutes", "timezoneSelect", "examModeToggle"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener("input", syncWheel);
+            el.addEventListener("change", syncWheel);
+          }
+        });
+
+        document.addEventListener("pointermove", (e) => {
+          const card = e.target.closest?.(".sr-hero, .section-card");
+          if (card) {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+            card.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+          }
+          if (hero && stage && !still()) {
+            const r = hero.getBoundingClientRect();
+            if (e.clientY >= r.top && e.clientY <= r.bottom) {
+              stage.style.setProperty("--px", (((e.clientX - r.left) / r.width) - 0.5).toFixed(3));
+              stage.style.setProperty("--py", (((e.clientY - r.top) / r.height) - 0.5).toFixed(3));
+            }
+          }
+        }, { passive: true });
+
+        document.addEventListener("invalid", (e) => {
+          if (e.target?.classList) {
+            e.target.classList.add("sr-soft-invalid");
+            setTimeout(() => e.target.classList.remove("sr-soft-invalid"), 1800);
+          }
+        }, true);
+
+        new MutationObserver((recs) => {
+          recs.forEach((rec) => rec.addedNodes.forEach((n) => {
+            if (!n.matches) return;
+            if (n.matches(".toast-success") || n.querySelector?.(".toast-success")) {
+              if (stage && !still()) {
+                stage.animate([
+                  { boxShadow: "0 0 0 0 color-mix(in srgb, var(--gold) 65%, transparent)" },
+                  { boxShadow: "0 0 0 18px transparent" }
+                ], { duration: 640, easing: "ease-out" });
+              }
+            }
+          }));
+        }).observe(document.body, { childList: true, subtree: true });
+
+        setTimeout(syncWheel, 200);
+      })();
     </script>
   </body>
 </html>

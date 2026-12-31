@@ -13,6 +13,7 @@ import insightsRoutes from './insightsRoutes.js';
 import emotionalRoutes from './emotionalRoutes.js';
 import reminderRoutes from './reminderRoutes.js';
 import cycleRoutes from './cycleRoutes.js';
+import financeRoutes from './financeRoutes.js';
 import { getDBStatus, requireDB } from '../config/db.js';
 import { config } from '../config/env.js';
 import { validateObjectIdParams } from '../middleware/sanitize.js';
@@ -72,5 +73,6 @@ router.use('/insights', insightsRoutes);
 router.use('/emotional', emotionalRoutes);
 router.use('/reminders', reminderRoutes);
 router.use('/cycle', cycleRoutes);
+router.use('/finance', financeRoutes);
 
 export default router;

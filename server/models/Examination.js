@@ -17,7 +17,7 @@ const examinationSchema = new mongoose.Schema({
   examDate: { type: String, required: true }, // YYYY-MM-DD
   endDate: { type: String, default: null },
   affectedBlocks: [{ type: String }],
-  priority: { type: String, enum: ["P1", "P2", "P3"], default: "P1" },
+  priority: { type: String, enum: ["P1", "P2", "P3", "P4"], default: "P1" },
   startTime: { type: String, default: "10:00" },
   durationMinutes: { type: Number, default: 120 },
   syllabusTopics: [{ type: String }],

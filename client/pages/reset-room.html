@@ -3,8 +3,8 @@
   <head>
     <script src="../assets/js/route-guard.js"></script>
 
-<meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Reset Room — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -49,8 +49,245 @@
         }
       }
     </style>
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
+    <style>
+      [data-sarthi="reset-room"] .sarthi-spark {
+        display: none;
+      }
+      .reset-card {
+        isolation: isolate;
+        border-radius: 24px;
+        border-color: var(--border-hairline);
+        background: var(--bg-surface);
+        box-shadow: var(--shadow-lg);
+        transform: perspective(1000px) rotateX(var(--rx, 0deg))
+          rotateY(var(--ry, 0deg));
+        transition: transform 0.5s;
+      }
+      .reset-card h1 {
+        font-family: var(--font-display);
+        line-height: 1.3;
+      }
+      .rr-light,
+      .rr-edge {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+      }
+      .rr-light {
+        z-index: -1;
+        background: radial-gradient(
+          260px circle at var(--mx, 70%) var(--my, 10%),
+          var(--accent-blue-subtle),
+          transparent
+        );
+      }
+      @property --rr-a {
+        syntax: "<angle>";
+        inherits: false;
+        initial-value: 0deg;
+      }
+      .rr-edge {
+        padding: 2px;
+        background: conic-gradient(
+          from var(--rr-a),
+          transparent 0 88%,
+          var(--gold),
+          transparent
+        );
+        -webkit-mask:
+          linear-gradient(#000 0 0) content-box,
+          linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        animation: rr-edge 14s linear infinite;
+      }
+      @keyframes rr-edge {
+        to {
+          --rr-a: 360deg;
+        }
+      }
+      .rr-pond {
+        display: block;
+        width: 100%;
+        aspect-ratio: 2/1;
+        min-height: 170px;
+        padding: 0;
+        margin-bottom: 8px;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        border: 1px solid var(--border-hairline);
+        border-radius: 20px;
+        touch-action: pan-y;
+        background:
+          url("../assets/art-reset-room-water.webp") right center/cover,
+          linear-gradient(var(--bg-subtle), var(--canvas-2));
+      }
+      .rr-pond svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .rr-d {
+        transition: transform 0.6s ease-out;
+        transform: translate(
+          calc(var(--px, 0) * var(--z)),
+          calc(var(--py, 0) * var(--z))
+        );
+      }
+      .rr-night,
+      [data-theme="dark"] .rr-day {
+        display: none;
+      }
+      [data-theme="dark"] .rr-night {
+        display: inline;
+      }
+      .rr-spin {
+        transform-origin: 300px 118px;
+        transform: rotate(var(--turn, 0deg));
+      }
+      .rr-petal {
+        transform-box: view-box;
+        transform-origin: 300px 150px;
+        transform: rotate(var(--r)) scale(var(--s, 0.7));
+        transition:
+          transform 1.2s cubic-bezier(0.3, 1.3, 0.5, 1),
+          fill-opacity 1s;
+        fill: var(--accent-blue);
+        fill-opacity: var(--o, 0.18);
+        stroke: var(--gold);
+        stroke-width: 1.2;
+      }
+      .rr-bloom {
+        transform-origin: 300px 150px;
+        animation: rr-breathe 19s ease-in-out infinite;
+      }
+      @keyframes rr-breathe {
+        0%,
+        100% {
+          transform: scale(0.92);
+        }
+        21%,
+        58% {
+          transform: scale(1.06);
+        }
+      }
+      .rr-mote {
+        fill: var(--gold);
+        animation: rr-drift 13s ease-in-out infinite alternate;
+      }
+      @keyframes rr-drift {
+        to {
+          transform: translate(24px, 18px);
+          opacity: 0.3;
+        }
+      }
+      .rr-ring {
+        fill: none;
+        stroke: var(--gold);
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      body[data-sarthi] .breathing-wave-guide {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: auto;
+        height: auto;
+        margin: 0 0 var(--space-4);
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        animation: none;
+        transform: none;
+      }
+      body[data-sarthi] .breathing-wave-guide::before,
+      body[data-sarthi] .breathing-wave-guide::after {
+        display: none;
+      }
+      body[data-sarthi] .breathing-wave-guide span {
+        font-size: 0.8125rem !important;
+      }
+      .rr-say {
+        display: block;
+        min-height: 1.6em;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+        margin-bottom: var(--space-4);
+      }
+      .rr-verse {
+        text-align: center;
+        margin: var(--space-6) 0 0;
+        color: var(--text-muted);
+        position: relative;
+        z-index: 2;
+      }
+      .rr-verse .sarthi-verse {
+        display: block;
+        font-size: 1.05rem;
+        line-height: 1.9;
+      }
+      .rr-verse small {
+        display: block;
+        font-size: 0.75rem;
+      }
+      #resetForm .form-group {
+        background: linear-gradient(90deg, var(--gold), var(--gold)) left
+          bottom/0 2px no-repeat;
+        padding-bottom: 6px;
+        transition: background-size 0.35s;
+      }
+      #resetForm .form-group:focus-within {
+        background-size: 100% 2px;
+      }
+      #resetForm .rr-soft {
+        border-color: var(--accent-amber);
+        animation: rr-soft 0.5s;
+      }
+      @keyframes rr-soft {
+        40% {
+          transform: translateX(3px);
+        }
+      }
+      #resetForm .btn-primary {
+        background-image: linear-gradient(
+          110deg,
+          transparent 40%,
+          #ffffff40 50%,
+          transparent 60%
+        );
+        background-size: 260% 100%;
+        animation: rr-sheen 7s ease-in-out infinite;
+      }
+      @keyframes rr-sheen {
+        0%,
+        70% {
+          background-position: 120% 0;
+        }
+        100% {
+          background-position: -20% 0;
+        }
+      }
+      .rr-idle .rr-bloom {
+        filter: drop-shadow(0 0 10px var(--gold));
+      }
+      .rr-off * {
+        animation-play-state: paused !important;
+      }
+      @media (max-width: 600px) {
+        .rr-pond {
+          aspect-ratio: 3/2;
+        }
+      }
+    </style>
   </head>
-  <body>
+  <body data-sarthi="reset-room">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -99,6 +336,147 @@
                 yourself.
               </p>
 
+              <button
+                type="button"
+                class="rr-pond"
+                aria-label="Start one guided 4-7-8 breath"
+              >
+                <svg
+                  viewBox="0 0 600 220"
+                  preserveAspectRatio="xMidYMid slice"
+                  aria-hidden="true"
+                >
+                  <g class="rr-d" style="--z: 4px">
+                    <circle
+                      class="rr-day"
+                      cx="470"
+                      cy="70"
+                      r="34"
+                      fill="var(--gold)"
+                      opacity=".55"
+                    />
+                    <path
+                      class="rr-night"
+                      d="M480 38a34 34 0 1 0 22 56 29 29 0 0 1-22-56"
+                      fill="var(--gold)"
+                    />
+                    <circle
+                      class="rr-mote"
+                      cx="60"
+                      cy="50"
+                      r="2"
+                      style="animation-delay: -0s"
+                    />
+                    <circle
+                      class="rr-mote"
+                      cx="140"
+                      cy="100"
+                      r="3"
+                      style="animation-delay: -2s"
+                    />
+                    <circle
+                      class="rr-mote"
+                      cx="210"
+                      cy="40"
+                      r="2"
+                      style="animation-delay: -4s"
+                    />
+                    <circle
+                      class="rr-mote"
+                      cx="430"
+                      cy="60"
+                      r="3"
+                      style="animation-delay: -6s"
+                    />
+                    <circle
+                      class="rr-mote"
+                      cx="500"
+                      cy="120"
+                      r="2"
+                      style="animation-delay: -8s"
+                    />
+                    <circle
+                      class="rr-mote"
+                      cx="550"
+                      cy="45"
+                      r="2"
+                      style="animation-delay: -10s"
+                    />
+                  </g>
+                  <g class="rr-d" style="--z: 9px">
+                    <g
+                      class="rr-spin"
+                      fill="none"
+                      stroke="var(--gold)"
+                      opacity=".4"
+                    >
+                      <circle
+                        cx="300"
+                        cy="118"
+                        r="96"
+                        stroke-dasharray="150 45"
+                      />
+                      <circle
+                        cx="300"
+                        cy="118"
+                        r="80"
+                        stroke-dasharray="2 12"
+                      />
+                    </g>
+                    <path
+                      d="M-20 158Q80 144 180 158T380 158T620 152V240H-20Z"
+                      fill="var(--accent-blue)"
+                      opacity=".13"
+                    />
+                  </g>
+                  <g class="rr-d" style="--z: 15px">
+                    <g class="rr-bloom">
+                      <path
+                        class="rr-petal"
+                        style="--r: -78deg"
+                        d="M300 150C274 124 282 92 300 70C318 92 326 124 300 150Z"
+                      />
+                      <path
+                        class="rr-petal"
+                        style="--r: 78deg"
+                        d="M300 150C274 124 282 92 300 70C318 92 326 124 300 150Z"
+                      />
+                      <path
+                        class="rr-petal"
+                        style="--r: -52deg"
+                        d="M300 150C274 124 282 92 300 70C318 92 326 124 300 150Z"
+                      />
+                      <path
+                        class="rr-petal"
+                        style="--r: 52deg"
+                        d="M300 150C274 124 282 92 300 70C318 92 326 124 300 150Z"
+                      />
+                      <path
+                        class="rr-petal"
+                        style="--r: -26deg"
+                        d="M300 150C274 124 282 92 300 70C318 92 326 124 300 150Z"
+                      />
+                      <path
+                        class="rr-petal"
+                        style="--r: 26deg"
+                        d="M300 150C274 124 282 92 300 70C318 92 326 124 300 150Z"
+                      />
+                      <path
+                        class="rr-petal"
+                        style="--r: 0deg"
+                        d="M300 150C274 124 282 92 300 70C318 92 326 124 300 150Z"
+                      />
+                    </g>
+                    <path
+                      d="M-30 184Q90 170 210 184T450 182T640 178V250H-30Z"
+                      fill="var(--accent-green)"
+                      opacity=".16"
+                    />
+                  </g>
+                  <g class="rr-ripples"></g>
+                </svg>
+              </button>
+
               <!-- Mindfulness Breathing Rhythm Guide -->
               <div
                 class="breathing-wave-guide"
@@ -123,6 +501,10 @@
                   >Inhale • Hold • Release</span
                 >
               </div>
+
+              <span class="rr-say" aria-live="polite"
+                >Touch the water to take one guided breath.</span
+              >
 
               <form id="resetForm" style="position: relative; z-index: 2">
                 <div class="form-group">
@@ -184,6 +566,13 @@
                   </button>
                 </div>
               </form>
+              <p class="rr-verse">
+                <span class="sarthi-verse" lang="sa"
+                  >नेहाभिक्रमनाशोऽस्ति प्रत्यवायो न विद्यते</span
+                >
+                <small>Gita 2.40</small>
+                Rest is part of the journey. Begin again when ready.
+              </p>
               <div class="sarthi-wave-container" aria-hidden="true">
                 <svg
                   class="sarthi-wave-layer sarthi-wave-layer-1"
@@ -220,9 +609,9 @@
       import { showToast } from "../assets/js/toast.js";
 
       async function init() {
+        renderLayout("reset-room");
         const user = await checkAuth();
         if (!user) return;
-        renderLayout("reset-room");
 
         document
           .getElementById("resetForm")
@@ -262,6 +651,204 @@
       }
 
       init();
+    </script>
+    <script type="module">
+      try {
+        const $ = (s) => document.querySelector(s);
+        const card = $(".reset-card"),
+          pond = $(".rr-pond"),
+          say = $(".rr-say"),
+          form = $("#resetForm");
+        const ripples = $(".rr-ripples"),
+          petals = [...document.querySelectorAll(".rr-petal")];
+        const fields = ["resetFact", "resetIntact", "resetNextAction"].map(
+          (id) => document.getElementById(id),
+        );
+        const still = () =>
+          matchMedia("(prefers-reduced-motion: reduce)").matches;
+        card.insertAdjacentHTML(
+          "afterbegin",
+          '<i class="rr-light" aria-hidden="true"></i><i class="rr-edge" aria-hidden="true"></i>',
+        );
+
+        const ripple = (x = 300, y = 165, delay = 0, size = 90) => {
+          if (still() || ripples.childElementCount > 8) return;
+          const c = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "ellipse",
+          );
+          Object.entries({
+            cx: x,
+            cy: y,
+            rx: size,
+            ry: size / 4,
+            class: "rr-ring",
+          }).forEach(([k, v]) => c.setAttribute(k, v));
+          ripples.append(c);
+          c.animate(
+            [
+              { transform: "scale(.05)", opacity: 0.9 },
+              { transform: "scale(1.6)", opacity: 0 },
+            ],
+            { duration: 2200, delay, easing: "ease-out", fill: "both" },
+          ).onfinish = () => c.remove();
+        };
+
+        // Each answered question opens more of the lotus
+        let opened = 0;
+        const bloom = (all) => {
+          const n = all ? 3 : fields.filter((f) => f.value.trim()).length;
+          petals.forEach((p, i) => {
+            const open = i >= 6 - n * 2;
+            p.style.setProperty("--s", open ? 1 : 0.7);
+            p.style.setProperty("--o", open ? 0.5 : 0.18);
+          });
+          if (n > opened) ripple();
+          opened = n;
+        };
+        let breathing = [];
+        form.addEventListener("input", (e) => {
+          e.target.classList.remove("rr-soft");
+          bloom();
+          if (breathing.length) return;
+          const next = fields[2].value.trim();
+          say.textContent = next
+            ? `Your next 45 minutes: ${next}`
+            : `${opened} of 3 answered.`;
+        });
+        form.addEventListener(
+          "invalid",
+          (e) => e.target.classList.add("rr-soft"),
+          true,
+        );
+
+        pond.addEventListener("click", () => {
+          breathing.forEach(clearTimeout);
+          const step = (ms, text) =>
+            setTimeout(() => {
+              say.textContent = text;
+              ripple();
+            }, ms);
+          // restart the lotus so it moves with the words
+          pond
+            .querySelector(".rr-bloom")
+            .getAnimations()
+            .forEach((a) => (a.currentTime = 0));
+          say.textContent = "Inhale for 4";
+          breathing = [
+            step(4000, "Hold for 7"),
+            step(11000, "Release for 8"),
+            setTimeout(() => {
+              say.textContent = "Good. Begin when ready.";
+              breathing = [];
+            }, 19000),
+          ];
+        });
+
+        let last = 0;
+        const water = (e) => {
+          if (e.timeStamp - last < 280) return;
+          last = e.timeStamp;
+          const m = pond.querySelector("svg").getScreenCTM();
+          if (m) {
+            const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+              m.inverse(),
+            );
+            ripple(p.x, p.y, 0, 40);
+          }
+        };
+        pond.addEventListener("pointermove", water);
+        pond.addEventListener("pointerdown", water);
+
+        card.addEventListener("pointermove", (e) => {
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5,
+            y = (e.clientY - r.top) / r.height;
+          card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+          card.style.setProperty("--my", `${e.clientY - r.top}px`);
+          if (still()) return;
+          pond.style.setProperty("--px", x);
+          pond.style.setProperty("--py", y - 0.5);
+          const tilt =
+            e.pointerType === "mouse" && !form.contains(document.activeElement);
+          card.style.setProperty("--ry", `${tilt ? x * 1.6 : 0}deg`);
+          card.style.setProperty("--rx", `${tilt ? (0.5 - y) * 1.2 : 0}deg`);
+        });
+        card.addEventListener("pointerleave", () =>
+          ["--rx", "--ry"].forEach((k) => card.style.removeProperty(k)),
+        );
+        card.addEventListener("focusin", () =>
+          ["--rx", "--ry"].forEach((k) => card.style.removeProperty(k)),
+        );
+        addEventListener(
+          "scroll",
+          () =>
+            !still() && pond.style.setProperty("--turn", `${scrollY / 6}deg`),
+          { passive: true, capture: true },
+        );
+
+        // Only what starts below the first screen settles in, once
+        const seen = new IntersectionObserver((list) =>
+          list.forEach((i) => {
+            if (!i.isIntersecting) return;
+            seen.unobserve(i.target);
+            if (i.target.dataset.sarthiBelow && !still())
+              i.target.animate(
+                [
+                  { opacity: 0, transform: "translateY(18px)" },
+                  { opacity: 1, transform: "none" },
+                ],
+                { duration: 450, easing: "cubic-bezier(.2,1.2,.4,1)" },
+              );
+          }),
+        );
+        document
+          .querySelectorAll("#resetForm .form-group, .rr-verse")
+          .forEach((el) => {
+            if (el.getBoundingClientRect().top > innerHeight)
+              el.dataset.sarthiBelow = "1";
+            seen.observe(el);
+          });
+
+        // Celebrate only what the app confirms with a toast
+        new MutationObserver((records) =>
+          records.forEach((r) =>
+            r.addedNodes.forEach((n) => {
+              if (!n.matches) return;
+              const has = (c) => n.matches(c) || n.querySelector(c);
+              if (has(".toast-success")) {
+                breathing.forEach(clearTimeout);
+                bloom(true);
+                [0, 130, 260].forEach((d) => ripple(300, 160, d, 220));
+                say.textContent = "Saved. Your next step is ready.";
+                pond.scrollIntoView({
+                  block: "nearest",
+                  behavior: still() ? "auto" : "smooth",
+                });
+              } else if (has(".toast-error"))
+                say.textContent =
+                  "Your words are still here. Try again when ready.";
+            }),
+          ),
+        ).observe(document.body, { childList: true, subtree: true });
+
+        let quiet;
+        const wake = () => {
+          card.classList.remove("rr-idle");
+          clearTimeout(quiet);
+          quiet = setTimeout(() => card.classList.add("rr-idle"), 20000);
+        };
+        ["pointerdown", "keydown", "pointermove", "scroll"].forEach((e) =>
+          addEventListener(e, wake, { passive: true }),
+        );
+        document.addEventListener("visibilitychange", () =>
+          card.classList.toggle("rr-off", document.hidden),
+        );
+        bloom();
+        wake();
+      } catch (err) {
+        console.warn("Reset Room motion skipped", err);
+      }
     </script>
   </body>
 </html>

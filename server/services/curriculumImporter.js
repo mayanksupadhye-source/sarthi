@@ -319,7 +319,7 @@ export class CurriculumImporter {
       const activityMultiplierOverride = numberOrNull(rawOverride, 'activity_multiplier_override', rowNum, 0.1);
       const legacyEffort = numberOrNull(get(row, 'estimated_execution_minutes'), 'estimated_execution_minutes', rowNum, 1);
       const priorityRaw = get(row, 'priority').toUpperCase();
-      if (priorityRaw && !['P1', 'P2', 'P3'].includes(priorityRaw)) {
+      if (priorityRaw && !['P1', 'P2', 'P3', 'P4'].includes(priorityRaw)) {
         warnings.push(`Row ${rowNum}: invalid priority '${priorityRaw}' will use P2.`);
       }
       const deadline = get(row, 'optional_deadline');
@@ -369,7 +369,7 @@ export class CurriculumImporter {
         description: sanitizeCsvValue(get(row, 'description')),
         contentDurationMinutes,
         activityType: TYPES.includes(type) ? type : 'lecture',
-        priority: ['P1', 'P2', 'P3'].includes(priorityRaw) ? priorityRaw : 'P2',
+        priority: ['P1', 'P2', 'P3', 'P4'].includes(priorityRaw) ? priorityRaw : 'P2',
         dependencies: deps,
         deadline: deadline || null,
         notes: sanitizeCsvValue(get(row, 'notes')),

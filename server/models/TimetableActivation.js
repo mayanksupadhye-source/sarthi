@@ -10,7 +10,12 @@ const timetableActivationSchema = new mongoose.Schema({
   profileId: {
     type: String,
     required: true,
-    enum: ["weekday", "saturday", "sunday", "holiday", "exam", "custom"],
+    trim: true,
+  },
+  timetableId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "ScheduleTemplate",
+    default: null,
   },
   startDate: {
     type: String, // YYYY-MM-DD in Asia/Kolkata

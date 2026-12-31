@@ -4,7 +4,7 @@
     <script src="../assets/js/route-guard.js"></script>
 
 <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Design System & Style Guide — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,7 +12,23 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
+      .sg-gita {
+        border-left: 2px solid color-mix(in srgb, var(--gold) 65%, transparent);
+        padding: 4px 0 4px 12px;
+        margin-top: 12px;
+      }
+      .sg-gita-sa {
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--text-ink);
+      }
+      .sg-gita-en {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
       .swatch-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -24,12 +40,17 @@
         border: 1px solid var(--border-hairline);
         border-radius: var(--radius-sm);
         padding: var(--space-3);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+      .swatch-item:hover {
+        transform: translateY(-2px);
+        border-color: color-mix(in srgb, var(--gold) 50%, var(--border-hairline));
       }
       .swatch-color {
         height: 48px;
         border-radius: var(--radius-xs);
         margin-bottom: var(--space-2);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--border-hairline);
       }
       .component-row {
         display: flex;
@@ -37,6 +58,9 @@
         align-items: center;
         gap: var(--space-4);
         margin-bottom: var(--space-5);
+      }
+      .card[data-sarthi-card] {
+        transition: border-color 0.2s ease;
       }
       @media (max-width: 600px) {
         .swatch-grid {
@@ -57,9 +81,18 @@
           flex: 0 0 11px;
         }
       }
+      @media (prefers-reduced-motion: reduce) {
+        .swatch-item,
+        .sarthi-wave-layer,
+        .focus-completion-ripple {
+          animation: none !important;
+          transition: none !important;
+          transform: none !important;
+        }
+      }
     </style>
   </head>
-  <body>
+  <body data-sarthi="styleguide">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -92,26 +125,29 @@
             class="card card-hero"
             style="
               margin-bottom: var(--space-6);
-              border-left: 4px solid var(--accent-blue);
+              border-left: 4px solid var(--gold);
             "
           >
             <div
               class="text-xs"
               style="
-                color: var(--accent-blue);
-                font-weight: 700;
+                color: var(--gold);
+                font-weight: 800;
+                letter-spacing: 0.12em;
                 margin-bottom: var(--space-1);
               "
             >
-              SARTHI DESIGN SYSTEM 2.0
+              SHASTRAGAR · SARTHI DESIGN SYSTEM 2.0
             </div>
-            <h2>Polished Light Theme — Blueprint Blue & Botanical Green</h2>
+            <h2>Ushas Dawn &amp; Ratri Night — Living Execution System</h2>
             <p class="text-lead" style="margin-bottom: 0">
               A refined, focused operating system built for personal execution.
-              Crisp light surfaces, high-contrast typography, disciplined
-              blueprint blue and botanical green accents, and restrained, subtle
-              gradients.
+              Tactile surfaces, disciplined telemetry tokens, flame hierarchy, and living specimens across Light (Ushas) and Night (Ratri) themes.
             </p>
+            <div class="sg-gita">
+              <div class="sg-gita-sa">योगः कर्मसु कौशलम्</div>
+              <div class="sg-gita-en">Gita 2.50 · Excellence in action is Yoga.</div>
+            </div>
           </div>
 
           <!-- 1. Palette Swatches -->
@@ -882,7 +918,7 @@
                     style="
                       font-size: 1.125rem;
                       font-weight: 700;
-                      color: #064e3b;
+                      color: var(--accent-green);
                       margin-bottom: var(--space-1);
                     "
                   >
@@ -890,7 +926,7 @@
                   </h3>
                   <p
                     class="text-subtle text-sm"
-                    style="color: #047857; margin: 0"
+                    style="color: var(--text-ink); margin: 0"
                   >
                     All scheduled commitments have been honored. Rest or engage
                     in creative exploration without cognitive baggage.
@@ -1082,24 +1118,28 @@
     <script type="module">
       import { checkAuth } from "../assets/js/auth.js";
       import { renderLayout } from "../assets/js/nav.js";
+      import { toggleTheme } from "../assets/js/sarthi-fx.js";
 
       document.addEventListener("DOMContentLoaded", () => {
+        renderLayout("styleguide");
         checkAuth();
-        renderLayout("settings");
 
-        // Theme toggle demo
+        // Theme toggle wired to sarthi-fx.js toggleTheme
         const themeBtn = document.getElementById("themeToggleBtn");
+        const syncThemeBtnLabel = () => {
+          if (!themeBtn) return;
+          const t = document.documentElement.getAttribute("data-theme");
+          const isDark = t === "dark" || t === "night";
+          themeBtn.textContent = isDark
+            ? "☀ Switch to Light Mode"
+            : "🌙 Switch to Night Mode";
+        };
+        syncThemeBtnLabel();
         themeBtn?.addEventListener("click", () => {
-          const isDark =
-            document.documentElement.getAttribute("data-theme") === "dark";
-          if (isDark) {
-            document.documentElement.removeAttribute("data-theme");
-            themeBtn.textContent = "🌙 Switch to Night Mode";
-          } else {
-            document.documentElement.setAttribute("data-theme", "dark");
-            themeBtn.textContent = "☀ Switch to Light Mode";
-          }
+          toggleTheme();
+          syncThemeBtnLabel();
         });
+        window.addEventListener("sarthi:themechange", syncThemeBtnLabel);
 
         // Generate demo heat strip
         const strip = document.getElementById("heatStripDemo");

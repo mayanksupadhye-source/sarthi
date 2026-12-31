@@ -19,7 +19,7 @@ const dailyPlanSchema = new mongoose.Schema({
     {
       taskId: { type: mongoose.Schema.Types.ObjectId, ref: "Task" },
       title: { type: String },
-      priority: { type: String, enum: ["P1", "P2", "P3"] },
+      priority: { type: String, enum: ["P1", "P2", "P3", "P4"] },
       estimatedMinutes: { type: Number },
       remainingMinutes: { type: Number },
       actualMinutes: { type: Number, default: 0 },

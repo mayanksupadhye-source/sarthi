@@ -3,8 +3,8 @@
   <head>
     <script src="../assets/js/route-guard.js"></script>
 
-<meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Today — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,21 +12,27 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
+      /* ═══════════════════════════════════════════════════════════════
+         DASHBOARD — MODERNISED DESIGN SYSTEM
+         Preserves all desktop layout; only adds visual polish & structure
+      ═══════════════════════════════════════════════════════════════ */
+
+      /* ── Hero Execution Banner ─────────────────────────────────────── */
       .hero-banner {
         position: relative;
-        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-        border: 1px solid var(--border-hairline);
-        border-left: 4px solid var(--accent-blue);
-        color: var(--text-ink);
         border-radius: var(--radius-md);
-        padding: var(--space-6) var(--space-8);
-        margin-bottom: var(--space-6);
+        padding: 28px 32px;
+        margin-bottom: var(--space-5);
         display: flex;
         justify-content: space-between;
         align-items: center;
-        box-shadow: var(--shadow-sm);
+        box-shadow:
+          0 4px 24px rgba(29, 78, 216, 0.18),
+          0 1px 4px rgba(0, 0, 0, 0.12);
         overflow: hidden;
+        color: var(--text-on-accent);
       }
       .hero-banner > * {
         position: relative;
@@ -36,52 +42,158 @@
         color: var(--accent-blue);
         font-weight: 700;
         text-transform: uppercase;
-        font-size: 0.8125rem;
-        letter-spacing: 0.08em;
-        margin-bottom: var(--space-1);
+        font-size: 0.75rem;
+        letter-spacing: 0.1em;
+        margin-bottom: 4px;
+      }
+      .hero-banner h1 {
+        color: var(--text-on-accent);
+        font-size: 1.45rem;
+        margin-bottom: 4px;
+      }
+      .hero-banner p {
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 0.84375rem;
       }
       .capacity-gauge {
         text-align: right;
       }
       .capacity-value {
-        font-size: 1.5rem;
+        font-size: 1.45rem;
         font-weight: 800;
-        color: var(--text-ink);
+        color: var(--text-on-accent);
       }
       .capacity-label {
-        font-size: 0.75rem;
-        color: var(--text-muted);
+        font-size: 0.6875rem;
+        color: rgba(255, 255, 255, 0.6);
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.06em;
+        margin-bottom: 6px;
       }
+      .capacity-bar-track {
+        width: 150px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 6px;
+      }
+      .capacity-bar-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--accent-green),
+          var(--accent-blue)
+        );
+        border-radius: 999px;
+        transition: width 0.4s ease;
+      }
+
+      /* ── Date Navigator Bar ────────────────────────────────────────── */
+      .date-nav-bar {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        padding: 10px 16px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        box-shadow: var(--shadow-sm);
+      }
+      .date-nav-left,
+      .date-nav-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      /* ── Next Action Spotlight ─────────────────────────────────────── */
       .next-action-card {
+        border: 1.5px solid var(--accent-blue);
         border-left: 4px solid var(--accent-blue);
-        margin-bottom: var(--space-6);
+        background: linear-gradient(
+          135deg,
+          rgba(239, 246, 255, 0.8) 0%,
+          rgba(255, 255, 255, 0.9) 100%
+        );
+        border-radius: var(--radius-md);
+        margin-bottom: var(--space-5);
+        box-shadow: 0 2px 10px rgba(29, 78, 216, 0.08);
       }
+
+      /* ── Task Rows ─────────────────────────────────────────────────── */
       .task-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: var(--space-3) 0;
+        padding: 12px 0;
         border-bottom: 1px solid var(--border-hairline);
+        gap: 10px;
+        transition: background 0.15s ease;
       }
       .task-row:last-child {
         border-bottom: none;
       }
+      .task-row:hover {
+        background: rgba(248, 250, 252, 0.7);
+        border-radius: 6px;
+        padding-left: 6px;
+        padding-right: 6px;
+      }
       .task-meta {
         display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        flex: 1;
+        min-width: 0;
+      }
+      .task-checkbox {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: var(--accent-green);
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .task-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .task-title {
+        font-weight: 600;
+        color: var(--text-ink);
+        font-size: 0.9375rem;
+        line-height: 1.4;
+      }
+      .task-title.done {
+        text-decoration: line-through;
+        opacity: 0.5;
+      }
+      .task-sub {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+        display: flex;
         align-items: center;
-        gap: var(--space-3);
+        gap: 6px;
+        flex-wrap: wrap;
       }
       .task-actions {
         display: flex;
         align-items: center;
-        gap: var(--space-2);
+        gap: 6px;
+        flex-shrink: 0;
       }
+
+      /* ── Timetable Strip ───────────────────────────────────────────── */
       .timetable-strip {
         display: flex;
         flex-direction: column;
-        gap: var(--space-2);
+        gap: 6px;
         max-height: 480px;
         overflow-y: auto;
       }
@@ -89,11 +201,15 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0.5rem 0.75rem;
+        padding: 8px 12px;
         border-radius: var(--radius-sm);
         background-color: var(--bg-canvas);
         border: 1px solid var(--border-hairline);
         font-size: 0.8125rem;
+        transition: border-color 0.15s;
+      }
+      .timetable-item:hover {
+        border-color: rgba(29, 78, 216, 0.3);
       }
       .timetable-item.study {
         border-left: 3px solid var(--accent-blue);
@@ -101,51 +217,83 @@
       .timetable-item.protected {
         border-left: 3px solid var(--text-ink);
       }
+
+      /* ── Quick Habit Check-in ──────────────────────────────────────── */
       .quick-checkin-item {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: var(--space-2) 0;
+        padding: 10px 0;
         border-bottom: 1px solid var(--border-hairline);
+        gap: 8px;
       }
       .quick-checkin-item:last-child {
         border-bottom: none;
       }
+
+      /* ── Scheduled Work Cards ──────────────────────────────────────── */
       .work-item-card {
         border: 1px solid var(--border-hairline);
-        border-radius: var(--radius-sm);
-        padding: var(--space-3);
-        margin-bottom: var(--space-2);
-        background-color: var(--bg-surface);
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        background: var(--bg-surface);
         display: flex;
         justify-content: space-between;
-        align-items: center;
+        align-items: flex-start;
         flex-wrap: wrap;
-        gap: var(--space-2);
+        gap: 10px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        transition: box-shadow 0.15s;
+      }
+      .work-item-card:hover {
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
       }
       .work-item-card.course {
-        border-left: 3px solid var(--accent-blue);
+        border-left: 4px solid var(--accent-blue);
       }
       .work-item-card.reading {
-        border-left: 3px solid #d97706;
+        border-left: 4px solid var(--accent-amber);
       }
       .work-item-card.academic {
-        border-left: 3px solid #7c3aed;
+        border-left: 4px solid var(--accent-academic);
       }
       .work-item-card.exam_prep {
-        border-left: 3px solid #dc2626;
+        border-left: 4px solid var(--color-danger);
       }
+      .work-item-card.exploration {
+        border-left: 4px solid var(--accent-green);
+      }
+
+      /* ── Completed Items ───────────────────────────────────────────── */
       .completed-item {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: var(--space-2) 0;
+        padding: 10px 0;
         border-bottom: 1px solid var(--border-hairline);
         font-size: 0.875rem;
+        gap: 8px;
       }
       .completed-item:last-child {
         border-bottom: none;
       }
+      .completed-check {
+        width: 22px;
+        height: 22px;
+        background: var(--accent-green-subtle);
+        border: 1.5px solid var(--accent-green);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        color: var(--accent-green);
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      /* ── Reflection Textarea ───────────────────────────────────────── */
       .reflection-textarea {
         width: 100%;
         min-height: 64px;
@@ -162,6 +310,7 @@
         border-color: var(--accent-blue);
         box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
       }
+      /* ── Dashboard Sidebar Sticky ──────────────────────────────────── */
       .dashboard-sidebar-sticky {
         position: sticky;
         top: 76px;
@@ -175,16 +324,18 @@
           position: static;
         }
       }
+
+      /* ── Quick Jump Grid ───────────────────────────────────────────── */
       .quick-jump-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: var(--space-2);
+        gap: 8px;
       }
       .quick-jump-pill {
         display: flex;
         align-items: center;
         gap: 6px;
-        padding: 8px 10px;
+        padding: 9px 12px;
         border-radius: var(--radius-sm);
         border: 1px solid var(--border-hairline);
         background: var(--bg-canvas);
@@ -192,42 +343,83 @@
         font-size: 0.78rem;
         font-weight: 600;
         text-decoration: none;
-        transition: all var(--transition-fast);
+        transition: all 0.15s ease;
       }
       .quick-jump-pill:hover {
         border-color: var(--accent-blue);
-        background: var(--accent-blue-subtle);
+        background: var(--accent-blue-subtle, var(--accent-blue-subtle));
         color: var(--accent-blue);
+        transform: translateY(-1px);
+        box-shadow: 0 2px 6px rgba(29, 78, 216, 0.1);
       }
+
+      /* ── Slack Day Chips ───────────────────────────────────────────── */
       .slack-day-chip {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 4px 8px;
-        border-radius: 4px;
+        padding: 6px 10px;
+        border-radius: 6px;
         background: rgba(220, 38, 38, 0.06);
         border: 1px solid rgba(220, 38, 38, 0.18);
         font-size: 0.75rem;
-        color: #991b1b;
+        color: var(--color-danger);
       }
+
+      /* ── Sidebar Card Enhancement ──────────────────────────────────── */
+      .sidebar-stat-box {
+        background: linear-gradient(
+          135deg,
+          rgba(239, 246, 255, 0.6) 0%,
+          rgba(255, 255, 255, 0.8) 100%
+        );
+        border: 1px solid rgba(29, 78, 216, 0.12);
+        border-radius: var(--radius-sm);
+        padding: 12px 14px;
+        margin-bottom: 8px;
+      }
+      .sidebar-stat-num {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-ink);
+        line-height: 1;
+      }
+      .sidebar-stat-label {
+        font-size: 0.6875rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-top: 2px;
+      }
+
+      /* ── Section headers ───────────────────────────────────────────── */
+      .section-eyebrow {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        margin-bottom: 2px;
+      }
+
+      /* ── Responsive ────────────────────────────────────────────────── */
       @media (max-width: 768px) {
         .hero-banner {
-          padding: 14px 16px;
+          padding: 18px 20px;
           margin-bottom: 12px;
           flex-direction: column;
           align-items: flex-start;
-          gap: 10px;
+          gap: 12px;
         }
         .capacity-gauge {
           text-align: left;
           width: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
         }
         .capacity-value {
           font-size: 1.15rem;
+        }
+        .capacity-bar-track {
+          width: 100%;
         }
         .timetable-strip {
           max-height: 400px;
@@ -243,10 +435,258 @@
           width: 100%;
           justify-content: flex-end;
         }
+        .quick-jump-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      body[data-sarthi="dashboard"] {
+        --accent-academic: #6d46c9;
+      }
+      [data-theme="dark"] body[data-sarthi="dashboard"] {
+        --accent-academic: #c9a8ff;
+        --color-danger: #ff8f98;
+      }
+      .hero-banner {
+        min-height: 220px;
+        isolation: isolate;
+        color: var(--text-ink);
+        border: 1px solid var(--border-hairline);
+        border-radius: 24px;
+        box-shadow: var(--shadow-lg);
+        background:
+          repeating-radial-gradient(
+            circle at 88% 115%,
+            transparent 0 34px,
+            color-mix(in srgb, var(--gold) 45%, transparent) 35px 36px,
+            transparent 37px 52px
+          ),
+          radial-gradient(
+            circle at 88% 115%,
+            color-mix(in srgb, var(--gold) 55%, transparent),
+            transparent 55%
+          ),
+          var(--bg-surface);
+      }
+      .hero-art {
+        position: absolute !important;
+        z-index: 0 !important;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: right center;
+      }
+      .hero-banner::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(
+          90deg,
+          var(--bg-surface) 35%,
+          transparent 85%
+        );
+      }
+      .hero-banner h1 {
+        font-family: var(--font-display);
+        color: var(--text-ink);
+      }
+      .hero-banner p,
+      .hero-date,
+      .capacity-label {
+        color: var(--text-muted);
+        opacity: 1;
+      }
+      .capacity-gauge {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-hairline);
+        border-radius: 16px;
+        padding: 14px 18px;
+        color: var(--text-ink);
+      }
+      .capacity-value {
+        font-family: var(--font-display);
+        color: var(--text-ink);
+      }
+      .capacity-bar-track {
+        background: var(--bg-subtle);
+      }
+      .next-action-card {
+        border: 2px solid var(--gold);
+        box-shadow: 0 0 34px -10px var(--gold);
+      }
+      .timetable-item[data-sarthi-card]::after,
+      .work-item-card[data-sarthi-card]::after {
+        display: none;
+      }
+      @media (max-width: 768px) {
+        .hero-banner::after {
+          background: color-mix(in srgb, var(--bg-surface) 76%, transparent);
+        }
+        .task-actions > * {
+          min-height: 44px;
+        }
+      }
+      /* ===== Reading order: hero, next action, timeline, tasks, then quiet records ===== */
+      body[data-sarthi="dashboard"] .page-wave-backdrop {
+        display: none;
+      }
+      body[data-sarthi="dashboard"] .page-container > .card:first-child {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        padding: 0 !important;
+      }
+      .grid-asymmetric {
+        gap: 32px;
+        align-items: start;
+      }
+      .grid-asymmetric > div:first-child {
+        gap: 40px !important;
+        min-width: 0;
+      }
+      .grid-asymmetric .card-title {
+        font: 800 1.25rem/1.3 var(--font-body);
+        color: var(--text-ink);
+      }
+      .grid-asymmetric .card-header .text-subtle {
+        font-size: 0.8125rem;
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 500;
+      }
+      #unifiedExecutionTimelineCard,
+      #tasksCard {
+        padding: 0;
+        overflow: hidden;
+      }
+      #unifiedExecutionTimelineCard > .card-header,
+      #tasksCard > .card-header {
+        margin: 0;
+        padding: 18px 20px !important;
+        gap: 12px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      /* Timetable: blue, a single time rail, no boxes inside boxes */
+      #unifiedExecutionTimelineCard {
+        border-top: 4px solid var(--accent-blue);
+      }
+      #unifiedExecutionTimelineCard > .card-header {
+        background: var(--accent-blue-subtle);
+      }
+      #remainingTimelineList,
+      #earlierTimelineList {
+        max-height: none;
+        padding-left: 4px;
+      }
+      #unifiedExecutionTimelineCard .timetable-item {
+        position: relative;
+        margin: 0 0 0 6px !important;
+        padding: 14px 0 14px 22px !important;
+        background: transparent !important;
+        box-shadow: none;
+        transform: none;
+        border: 0 !important;
+        border-left: 2px solid var(--border-hairline) !important;
+        border-radius: 0 !important;
+      }
+      #unifiedExecutionTimelineCard .timetable-item::before {
+        content: "";
+        position: absolute;
+        left: -7px;
+        top: 19px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--bg-surface);
+        border: 3px solid var(--sarthi-accent, var(--accent-blue));
+      }
+      #unifiedExecutionTimelineCard .timetable-item.protected::before {
+        border-color: var(--accent-amber);
+      }
+      #unifiedExecutionTimelineCard
+        .timetable-item
+        span[style*="font-weight"]:not(.badge) {
+        font-size: 1rem !important;
+        font-weight: 800 !important;
+        font-variant-numeric: tabular-nums;
+      }
+      #unifiedExecutionTimelineCard .timetable-item .text-subtle {
+        font-size: 0.875rem;
+        white-space: normal !important;
+        text-transform: none;
+        letter-spacing: 0;
+        margin-top: 4px !important;
+      }
+
+      /* Tasks: gold, separate strips you can tick off */
+      #tasksCard {
+        border-top: 4px solid var(--gold);
+      }
+      #tasksCard > .card-header {
+        background: color-mix(in srgb, var(--gold) 14%, transparent);
+      }
+      #tasksList {
+        padding: 14px;
+        display: grid;
+        gap: 10px;
+      }
+      #tasksList .task-row {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin: 0;
+      }
+      .task-title {
+        font: 700 0.9375rem/1.4 var(--font-body);
+      }
+      .task-sub {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        margin-top: 6px;
+      }
+      #completionBanner {
+        margin: 14px 14px 0;
+      }
+
+      /* Records and side column stay quiet */
+      #completedWorkCard,
+      #dailyReflectionCard,
+      .dashboard-sidebar-sticky > .card {
+        box-shadow: none;
+        background: color-mix(in srgb, var(--bg-surface) 65%, transparent);
+      }
+      .dashboard-sidebar-sticky {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .dashboard-sidebar-sticky > .card {
+        margin: 0;
+      }
+      .dashboard-sidebar-sticky .card-title {
+        font-size: 1rem;
+      }
+      .grid-asymmetric .badge {
+        font-size: 0.75rem;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+        }
       }
     </style>
   </head>
-  <body>
+  <body data-sarthi="dashboard">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -330,7 +770,16 @@
                 flex-wrap: wrap;
               "
             >
-              <span class="badge" id="statActiveProfileBadge" style="background: #e0f2fe; color: #0369a1; font-weight: 700;">Profile: Weekday</span>
+              <span
+                class="badge"
+                id="statActiveProfileBadge"
+                style="
+                  background: var(--accent-blue-subtle);
+                  color: var(--accent-blue);
+                  font-weight: 700;
+                "
+                >Profile: Weekday</span
+              >
               <span class="badge badge-sky" id="statPlannedCount"
                 >0 Planned</span
               >
@@ -344,47 +793,40 @@
                 href="calendar.html"
                 class="btn btn-outline btn-sm"
                 style="margin-left: var(--space-2)"
-                >📅 Calendar</a
+                >Calendar</a
               >
             </div>
           </div>
 
           <!-- Hero Execution Header -->
           <div class="hero-banner">
+            <img
+              class="hero-art"
+              src="../assets/art-today.webp"
+              alt=""
+              aria-hidden="true"
+              onerror="this.remove()"
+            />
             <div>
               <div class="hero-date" id="heroDateLabel">TODAY</div>
-              <h1
-                style="
-                  color: var(--text-ink);
-                  font-size: 1.5rem;
-                  margin-bottom: var(--space-2);
-                "
-                id="heroGreeting"
-              >
+              <h1 id="heroGreeting" style="margin-bottom: 4px">
                 Focus on the Next Action
               </h1>
-              <p
-                style="color: var(--text-muted); font-size: 0.875rem"
-                id="heroSubtext"
-              >
+              <p id="heroSubtext">
                 1 committed action beats 10 hypothetical intentions.
+              </p>
+              <p class="sarthi-verse" lang="sa">
+                कर्मण्येवाधिकारस्ते मा फलेषु कदाचन <small>(Gita 2.47)</small>
               </p>
             </div>
             <div class="capacity-gauge">
               <div class="capacity-value" id="capacityVal">0m / 330m</div>
               <div class="capacity-label">Daily Capacity Booked</div>
-              <div
-                class="progress-bar"
-                style="
-                  width: 140px;
-                  margin-top: var(--space-2);
-                  background: rgba(148, 163, 184, 0.25);
-                "
-              >
+              <div class="capacity-bar-track">
                 <div
-                  class="progress-fill"
+                  class="capacity-bar-fill"
                   id="capacityBar"
-                  style="width: 0%; background: var(--accent-blue)"
+                  style="width: 0%"
                 ></div>
               </div>
             </div>
@@ -396,7 +838,7 @@
               >
                 <path
                   d="M0,45 C200,95 400,10 600,55 C800,100 1000,20 1200,60 L1200,120 L0,120 Z"
-                  fill="rgba(29, 78, 216, 0.07)"
+                  fill="rgba(255,255,255,0.05)"
                 ></path>
               </svg>
               <svg
@@ -406,7 +848,7 @@
               >
                 <path
                   d="M0,70 C250,20 500,85 750,45 C1000,15 1100,75 1200,50 L1200,120 L0,120 Z"
-                  fill="rgba(5, 150, 105, 0.05)"
+                  fill="rgba(255,255,255,0.03)"
                 ></path>
               </svg>
             </div>
@@ -424,7 +866,7 @@
             "
           >
             <div>
-              <strong>🎯 Date-Specific Schedule Exception Active:</strong>
+              <strong>Date-Specific Schedule Exception Active:</strong>
               <span id="exceptionBannerText">College Holiday Override</span>
             </div>
             <a href="timetable.html" class="btn btn-outline btn-sm"
@@ -441,17 +883,26 @@
               justify-content: space-between;
               align-items: center;
               margin-bottom: var(--space-4);
-              background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(245, 158, 11, 0.08) 100%);
+              background: linear-gradient(
+                135deg,
+                rgba(220, 38, 38, 0.08) 0%,
+                rgba(245, 158, 11, 0.08) 100%
+              );
               border: 1px solid rgba(220, 38, 38, 0.25);
-              border-left: 4px solid #dc2626;
-              color: #7f1d1d;
+              border-left: 4px solid var(--color-danger);
+              color: var(--color-danger);
             "
           >
             <div>
-              <strong>🛡️ Slack Day Buffer Active:</strong>
-              <span id="slackDayActiveText">Lighter schedule applied. Protected & core work retained; flexible items moved to gradual recovery.</span>
+              <strong>Slack Day Buffer Active:</strong>
+              <span id="slackDayActiveText"
+                >Lighter schedule applied. Protected & core work retained;
+                flexible items moved to gradual recovery.</span
+              >
             </div>
-            <a href="planner.html" class="btn btn-outline btn-sm">View Recovery Plan</a>
+            <a href="planner.html" class="btn btn-outline btn-sm"
+              >View Recovery Plan</a
+            >
           </div>
 
           <!-- Disruption Recovery Banner -->
@@ -475,7 +926,7 @@
               class="btn btn-secondary btn-sm"
               style="margin-left: var(--space-4)"
             >
-              🧠 Review Replan Proposal
+              Review Replan Proposal
             </a>
           </div>
 
@@ -589,7 +1040,7 @@
                 <p class="text-subtle text-sm" id="nextActionMeta">-</p>
               </div>
               <button id="startNextActionBtn" class="btn btn-primary">
-                ▶ Start Focus Session
+                Start Focus Session
               </button>
             </div>
           </div>
@@ -641,13 +1092,21 @@
                   <div>
                     <div
                       class="card-title"
-                      style="color: #065f46; display: flex; align-items: center; gap: var(--space-2);"
+                      style="
+                        color: var(--accent-green);
+                        display: flex;
+                        align-items: center;
+                        gap: var(--space-2);
+                      "
                     >
-                      <span>⚖️ Sunday Body Measurement & Weight Check-in</span>
-                      <span class="badge badge-success text-xs">Sunday Special</span>
+                      <span>Sunday Body Measurement & Weight Check-in</span>
+                      <span class="badge badge-success text-xs"
+                        >Sunday Special</span
+                      >
                     </div>
-                    <div class="text-subtle text-xs" style="margin-top: 2px;">
-                      Weekly weigh-in baseline (Target: 73 kg · Friends Treat Unlock: 85.5 kg).
+                    <div class="text-subtle text-xs" style="margin-top: 2px">
+                      Weekly weigh-in baseline (Target: 73 kg · Friends Treat
+                      Unlock: 85.5 kg).
                     </div>
                   </div>
                 </div>
@@ -661,9 +1120,13 @@
                     gap: var(--space-3);
                   "
                 >
-                  <div style="font-size: 0.875rem;">
+                  <div style="font-size: 0.875rem">
                     <strong>Latest Recorded Weight:</strong>
-                    <span id="sundayLatestWeightVal" style="color: var(--text-ink); font-weight: 700;">90.0 kg</span>
+                    <span
+                      id="sundayLatestWeightVal"
+                      style="color: var(--text-ink); font-weight: 700"
+                      >90.0 kg</span
+                    >
                   </div>
                   <form
                     id="sundayWeightForm"
@@ -683,7 +1146,11 @@
                       min="30"
                       max="200"
                       required
-                      style="width: 130px; padding: 4px 8px; font-size: 0.875rem;"
+                      style="
+                        width: 130px;
+                        padding: 4px 8px;
+                        font-size: 0.875rem;
+                      "
                     />
                     <button
                       type="submit"
@@ -709,23 +1176,41 @@
                   "
                 >
                   <div>
-                    <div class="card-title" style="display: flex; align-items: center; gap: 8px;">
+                    <div
+                      class="card-title"
+                      style="display: flex; align-items: center; gap: 8px"
+                    >
                       <span>Today's Execution Timeline</span>
-                      <span class="badge badge-sky text-xs" id="clockLiveBadge">Clock-Aligned Flow</span>
+                      <span class="badge badge-sky text-xs" id="clockLiveBadge"
+                        >Clock-Aligned Flow</span
+                      >
                     </div>
-                    <div class="text-subtle text-xs" style="margin-top: 2px;">
-                      Seamless live focus & remaining schedule according to the clock
+                    <div class="text-subtle text-xs" style="margin-top: 2px">
+                      Seamless live focus & remaining schedule according to the
+                      clock
                     </div>
                   </div>
-                  <div style="display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;">
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: var(--space-2);
+                      flex-wrap: wrap;
+                    "
+                  >
                     <button
                       id="btnOpenSlackDayTop"
                       type="button"
                       class="btn btn-outline btn-sm"
-                      style="font-size: 0.75rem; padding: 2px 8px; border-color: rgba(220, 38, 38, 0.35); color: #b91c1c;"
+                      style="
+                        font-size: 0.75rem;
+                        padding: 2px 8px;
+                        border-color: rgba(220, 38, 38, 0.35);
+                        color: var(--color-danger);
+                      "
                       title="Declare an emergency Slack Day buffer (3/month)"
                     >
-                      🛡️ Slack Day
+                      Slack Day
                     </button>
                     <button
                       id="btnQuickException"
@@ -734,45 +1219,124 @@
                     >
                       + Free Day
                     </button>
-                    <a href="timetable.html" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 2px 8px;" title="View master timetable templates">Templates ↗</a>
-                    <a href="calendar.html" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 2px 8px;" title="View semester course breakdown">Calendar ↗</a>
+                    <a
+                      href="timetable.html"
+                      class="btn btn-outline btn-sm"
+                      style="font-size: 0.75rem; padding: 2px 8px"
+                      title="View master timetable templates"
+                      >Templates ↗</a
+                    >
+                    <a
+                      href="calendar.html"
+                      class="btn btn-outline btn-sm"
+                      style="font-size: 0.75rem; padding: 2px 8px"
+                      title="View semester course breakdown"
+                      >Calendar ↗</a
+                    >
                   </div>
                 </div>
 
                 <!-- LIVE ACTIVE TARGET HERO (NOW & WHAT TO DO NEXT) -->
-                <div id="liveExecutionHero" style="padding: var(--space-4); border-bottom: 1px solid var(--border-hairline); background: linear-gradient(135deg, rgba(2, 132, 199, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);">
+                <div
+                  id="liveExecutionHero"
+                  style="
+                    padding: var(--space-4);
+                    border-bottom: 1px solid var(--border-hairline);
+                    background: linear-gradient(
+                      135deg,
+                      rgba(2, 132, 199, 0.05) 0%,
+                      rgba(16, 185, 129, 0.05) 100%
+                    );
+                  "
+                >
                   <!-- Filled dynamically by renderUnifiedTimeline -->
                 </div>
 
                 <!-- REMAINING SCHEDULE (CLOCK-ALIGNED) -->
-                <div style="padding: var(--space-4);">
-                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3);">
-                    <div style="font-size: 0.8125rem; font-weight: 700; color: var(--text-ink); text-transform: uppercase; letter-spacing: 0.5px;">
-                      🗓️ Remaining Day Schedule
+                <div style="padding: var(--space-4)">
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                      margin-bottom: var(--space-3);
+                    "
+                  >
+                    <div
+                      style="
+                        font-size: 0.8125rem;
+                        font-weight: 700;
+                        color: var(--text-ink);
+                        text-transform: uppercase;
+                        letter-spacing: 0.5px;
+                      "
+                    >
+                      Remaining Day Schedule
                     </div>
-                    <span class="text-subtle text-xs" id="remainingCountBadge">0 upcoming</span>
+                    <span class="text-subtle text-xs" id="remainingCountBadge"
+                      >0 upcoming</span
+                    >
                   </div>
                   <div class="timetable-strip" id="remainingTimelineList">
-                    <p class="text-muted text-sm">Loading today's schedule...</p>
+                    <p class="text-muted text-sm">
+                      Loading today's schedule...
+                    </p>
                   </div>
                 </div>
 
                 <!-- EARLIER TODAY / PASSED MORNING SCHEDULE (COLLAPSED BY DEFAULT) -->
-                <div id="earlierTodayContainer" style="padding: 0 var(--space-4) var(--space-4) var(--space-4);">
-                  <details style="background: rgba(0,0,0,0.02); border: 1px dashed var(--border-hairline); border-radius: 8px; padding: 8px 12px;">
-                    <summary style="cursor: pointer; font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between;">
-                      <span id="earlierTodaySummaryText">▼ Earlier Today (Morning routines & passed schedule)</span>
-                      <span class="badge badge-neutral text-xs" id="earlierPassedCountBadge">0 passed</span>
+                <div
+                  id="earlierTodayContainer"
+                  style="
+                    padding: 0 var(--space-4) var(--space-4) var(--space-4);
+                  "
+                >
+                  <details
+                    style="
+                      background: var(--bg-subtle);
+                      border: 1px dashed var(--border-hairline);
+                      border-radius: 8px;
+                      padding: 8px 12px;
+                    "
+                  >
+                    <summary
+                      style="
+                        cursor: pointer;
+                        font-size: 0.8125rem;
+                        font-weight: 600;
+                        color: var(--text-muted);
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                      "
+                    >
+                      <span id="earlierTodaySummaryText"
+                        >▼ Earlier Today (Morning routines & passed
+                        schedule)</span
+                      >
+                      <span
+                        class="badge badge-neutral text-xs"
+                        id="earlierPassedCountBadge"
+                        >0 passed</span
+                      >
                     </summary>
-                    <div class="timetable-strip" id="earlierTimelineList" style="margin-top: 10px; border-top: 1px solid var(--border-hairline); padding-top: 8px;">
+                    <div
+                      class="timetable-strip"
+                      id="earlierTimelineList"
+                      style="
+                        margin-top: 10px;
+                        border-top: 1px solid var(--border-hairline);
+                        padding-top: 8px;
+                      "
+                    >
                       <!-- Past blocks rendered here -->
                     </div>
                   </details>
                 </div>
 
                 <!-- Hidden fallback containers so legacy element lookups do not throw -->
-                <div id="scheduledWorkList" style="display: none;"></div>
-                <div id="timetableList" style="display: none;"></div>
+                <div id="scheduledWorkList" style="display: none"></div>
+                <div id="timetableList" style="display: none"></div>
               </div>
 
               <!-- 2. Today's Planned Tasks -->
@@ -943,19 +1507,64 @@
                   "
                 >
                   <div class="card-title">Today's Focus Status</div>
-                  <span class="badge badge-neutral" id="dayTypeBadgeRight">WEEKDAY</span>
+                  <span class="badge badge-neutral" id="dayTypeBadgeRight"
+                    >WEEKDAY</span
+                  >
                 </div>
-                <div style="padding: var(--space-3) var(--space-4);">
-                  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
+                <div style="padding: var(--space-3) var(--space-4)">
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: baseline;
+                      margin-bottom: 6px;
+                    "
+                  >
                     <span class="text-subtle text-xs">Capacity Progress</span>
-                    <strong id="sidebarStudyCapText" style="font-size: 0.9375rem; color: var(--text-ink);">-</strong>
+                    <strong
+                      id="sidebarStudyCapText"
+                      style="font-size: 0.9375rem; color: var(--text-ink)"
+                      >-</strong
+                    >
                   </div>
-                  <div style="height: 6px; background: rgba(0,0,0,0.06); border-radius: 999px; overflow: hidden; margin-bottom: 12px;">
-                    <div id="sidebarStudyCapProgress" style="height: 100%; width: 0%; background: var(--accent-green, #059669); transition: width 0.3s ease;"></div>
+                  <div
+                    style="
+                      height: 6px;
+                      background: var(--bg-subtle);
+                      border-radius: 999px;
+                      overflow: hidden;
+                      margin-bottom: 12px;
+                    "
+                  >
+                    <div
+                      id="sidebarStudyCapProgress"
+                      style="
+                        height: 100%;
+                        width: 0%;
+                        background: var(--accent-green, var(--accent-green));
+                        transition: width 0.3s ease;
+                      "
+                    ></div>
                   </div>
-                  <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted);">
-                    <span>Logged: <strong id="sidebarLoggedMins" style="color: var(--accent-green);">-</strong></span>
-                    <span>Target: <strong id="sidebarTargetMins">-</strong></span>
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      font-size: 0.75rem;
+                      color: var(--text-muted);
+                    "
+                  >
+                    <span
+                      >Logged:
+                      <strong
+                        id="sidebarLoggedMins"
+                        style="color: var(--accent-green)"
+                        >-</strong
+                      ></span
+                    >
+                    <span
+                      >Target: <strong id="sidebarTargetMins">-</strong></span
+                    >
                   </div>
                 </div>
               </div>
@@ -1009,14 +1618,23 @@
                     type="button"
                     id="btnDeclareSlackDay"
                     class="btn btn-outline btn-sm"
-                    style="border-color: rgba(220, 38, 38, 0.4); color: #b91c1c; font-weight: 600;"
+                    style="
+                      border-color: rgba(220, 38, 38, 0.4);
+                      color: var(--color-danger);
+                      font-weight: 600;
+                    "
                   >
-                    🛡️ Declare
+                    Declare
                   </button>
                 </div>
                 <div
                   id="slackDayDeclaredList"
-                  style="display: flex; flex-direction: column; gap: 4px; margin-top: var(--space-3);"
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
+                    margin-top: var(--space-3);
+                  "
                 ></div>
                 <div
                   style="
@@ -1033,7 +1651,10 @@
                     title="Slack Days are emergency buffers (3/month, no carry-forward)."
                     >Monthly Policy:</span
                   >
-                  <a href="planner.html" class="badge badge-neutral" style="font-size: 0.7rem; text-decoration: none;"
+                  <a
+                    href="planner.html"
+                    class="badge badge-neutral"
+                    style="font-size: 0.7rem; text-decoration: none"
                     >3/Mo · Planner →</a
                   >
                 </div>
@@ -1041,17 +1662,23 @@
 
               <!-- Quick Jump Hub -->
               <div class="card">
-                <div class="card-header" style="padding-bottom: var(--space-2);">
+                <div class="card-header" style="padding-bottom: var(--space-2)">
                   <div class="card-title">Quick Jump</div>
                   <span class="text-xs text-subtle">Sections</span>
                 </div>
                 <div class="quick-jump-grid">
                   <a href="focus.html" class="quick-jump-pill">⏱ Focus Timer</a>
-                  <a href="courses.html" class="quick-jump-pill">📚 Courses Hub</a>
-                  <a href="explore.html" class="quick-jump-pill">🔬 Explorations</a>
+                  <a href="courses.html" class="quick-jump-pill"
+                    >📚 Courses Hub</a
+                  >
+                  <a href="explore.html" class="quick-jump-pill"
+                    >🔬 Explorations</a
+                  >
                   <a href="oratory.html" class="quick-jump-pill">🎙️ Oratory</a>
                   <a href="reading.html" class="quick-jump-pill">📖 Reading</a>
-                  <a href="habits.html" class="quick-jump-pill">🌙 Night Routine</a>
+                  <a href="habits.html" class="quick-jump-pill"
+                    >🌙 Night Routine</a
+                  >
                 </div>
               </div>
             </div>
@@ -1162,8 +1789,8 @@
               type="number"
               id="partialMinutesInput"
               class="form-input"
-              min="5"
-              step="5"
+              min="1"
+              step="1"
               required
             />
           </div>
@@ -1187,7 +1814,7 @@
             <button type="button" id="cancelPartialBtn" class="btn btn-outline">
               Cancel
             </button>
-            <button type="submit" class="btn btn-primary">Save Progress</button>
+            <button type="submit" id="btnSavePartialTask" class="btn btn-primary">Save Progress</button>
           </div>
         </form>
       </div>
@@ -1205,21 +1832,80 @@
         <form id="actPartialForm">
           <input type="hidden" id="actPartialId" />
           <input type="hidden" id="actPartialTotalEffort" value="30" />
-          <h4 id="actPartialTitleDisplay" style="font-size: 0.9375rem; font-weight: 700; color: var(--text-ink); margin-bottom: var(--space-2);">-</h4>
+          <h4
+            id="actPartialTitleDisplay"
+            style="
+              font-size: 0.9375rem;
+              font-weight: 700;
+              color: var(--text-ink);
+              margin-bottom: var(--space-2);
+            "
+          >
+            -
+          </h4>
           <p class="text-subtle text-sm" style="margin-bottom: var(--space-3)">
-            Log your progress percentage or actual minutes spent. SARTHI updates Courses Hub, preserves completed headway, and schedules only remaining effort.
+            Log your progress percentage or actual minutes spent. SARTHI updates
+            Courses Hub, preserves completed headway, and schedules only
+            remaining effort.
           </p>
 
-          <div class="form-group" style="margin-bottom: var(--space-3);">
-            <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+          <div class="form-group" style="margin-bottom: var(--space-3)">
+            <label
+              class="form-label"
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
+            >
               <span>Quick Progress Percentage:</span>
-              <span id="actPartialPctLabel" class="text-subtle text-xs" style="font-weight: 600; color: var(--accent-blue);">Custom Minutes</span>
+              <span
+                id="actPartialPctLabel"
+                class="text-subtle text-xs"
+                style="font-weight: 600; color: var(--accent-blue)"
+                >Custom Minutes</span
+              >
             </label>
-            <div style="display: flex; gap: var(--space-2); margin-top: 4px; flex-wrap: wrap;">
-              <button type="button" class="btn btn-outline btn-sm act-pct-btn" data-pct="25" style="flex: 1; padding: 4px 8px; font-size: 0.8125rem;">25%</button>
-              <button type="button" class="btn btn-outline btn-sm act-pct-btn" data-pct="50" style="flex: 1; padding: 4px 8px; font-size: 0.8125rem;">50% (Halfway)</button>
-              <button type="button" class="btn btn-outline btn-sm act-pct-btn" data-pct="75" style="flex: 1; padding: 4px 8px; font-size: 0.8125rem;">75%</button>
-              <button type="button" class="btn btn-success btn-sm act-pct-btn" data-pct="100" style="flex: 1; padding: 4px 8px; font-size: 0.8125rem;">100% (Complete)</button>
+            <div
+              style="
+                display: flex;
+                gap: var(--space-2);
+                margin-top: 4px;
+                flex-wrap: wrap;
+              "
+            >
+              <button
+                type="button"
+                class="btn btn-outline btn-sm act-pct-btn"
+                data-pct="25"
+                style="flex: 1; padding: 4px 8px; font-size: 0.8125rem"
+              >
+                25%
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm act-pct-btn"
+                data-pct="50"
+                style="flex: 1; padding: 4px 8px; font-size: 0.8125rem"
+              >
+                50% (Halfway)
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm act-pct-btn"
+                data-pct="75"
+                style="flex: 1; padding: 4px 8px; font-size: 0.8125rem"
+              >
+                75%
+              </button>
+              <button
+                type="button"
+                class="btn btn-success btn-sm act-pct-btn"
+                data-pct="100"
+                style="flex: 1; padding: 4px 8px; font-size: 0.8125rem"
+              >
+                100% (Complete)
+              </button>
             </div>
           </div>
 
@@ -1231,7 +1917,7 @@
               class="form-input"
               value="20"
               min="1"
-              step="5"
+              step="1"
               required
             />
           </div>
@@ -1252,10 +1938,18 @@
               margin-top: var(--space-4);
             "
           >
-            <button type="button" id="cancelActPartialBtn" class="btn btn-outline">
+            <button
+              type="button"
+              id="cancelActPartialBtn"
+              class="btn btn-outline"
+            >
               Cancel
             </button>
-            <button type="submit" class="btn btn-primary" id="btnSaveActPartial">
+            <button
+              type="submit"
+              class="btn btn-primary"
+              id="btnSaveActPartial"
+            >
               Save Headway & Sync
             </button>
           </div>
@@ -1329,11 +2023,20 @@
     <div id="slackDayModal" class="modal-backdrop hidden">
       <div class="modal-box">
         <div class="card-header">
-          <div class="card-title">🛡️ Declare Slack Day Buffer</div>
-          <button type="button" id="closeSlackDayModalBtn" class="btn btn-outline btn-sm">✕</button>
+          <div class="card-title">Declare Slack Day Buffer</div>
+          <button
+            type="button"
+            id="closeSlackDayModalBtn"
+            class="btn btn-outline btn-sm"
+          >
+            ✕
+          </button>
         </div>
-        <p class="text-subtle text-sm" style="margin-bottom: var(--space-3);">
-          Use 1 of your 3 monthly emergency Slack Day buffers. Creates a lighter schedule (retaining protected &amp; core priorities, excluding Academics &amp; Night Routine) and schedules unfinished work for gradual recovery.
+        <p class="text-subtle text-sm" style="margin-bottom: var(--space-3)">
+          Use 1 of your 3 monthly emergency Slack Day buffers. Creates a lighter
+          schedule (retaining protected &amp; core priorities, excluding
+          Academics &amp; Night Routine) and schedules unfinished work for
+          gradual recovery.
         </p>
         <form id="slackDayForm">
           <div class="form-group">
@@ -1343,19 +2046,49 @@
           <div class="form-group">
             <label class="form-label" for="slackDayType">Reason Category</label>
             <select id="slackDayType" class="form-select">
-              <option value="unavoidable_disruption">Unavoidable Disruption</option>
-              <option value="intentional_rest">Intentional Recovery / Rest</option>
+              <option value="unavoidable_disruption">
+                Unavoidable Disruption
+              </option>
+              <option value="intentional_rest">
+                Intentional Recovery / Rest
+              </option>
               <option value="illness">Illness / Health</option>
               <option value="family">Family / Emergency</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label" for="slackDayReason">Notes (optional)</label>
-            <input type="text" id="slackDayReason" class="form-input" placeholder="Brief reason..." />
+            <label class="form-label" for="slackDayReason"
+              >Notes (optional)</label
+            >
+            <input
+              type="text"
+              id="slackDayReason"
+              class="form-input"
+              placeholder="Brief reason..."
+            />
           </div>
-          <div style="display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4);">
-            <button type="button" id="cancelSlackDayBtn" class="btn btn-outline">Cancel</button>
-            <button type="submit" id="confirmSlackDayBtn" class="btn btn-primary">🛡️ Confirm Slack Day</button>
+          <div
+            style="
+              display: flex;
+              justify-content: flex-end;
+              gap: var(--space-2);
+              margin-top: var(--space-4);
+            "
+          >
+            <button
+              type="button"
+              id="cancelSlackDayBtn"
+              class="btn btn-outline"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              id="confirmSlackDayBtn"
+              class="btn btn-primary"
+            >
+              Confirm Slack Day
+            </button>
           </div>
         </form>
       </div>
@@ -1471,9 +2204,10 @@
       }
 
       async function init() {
+        renderLayout("dashboard");
         const user = await checkAuth();
         if (!user) return;
-        renderLayout("dashboard");
+
         setupDateNavigator();
 
         await loadTodayData(selectedDate);
@@ -1483,18 +2217,15 @@
 
       async function loadTodayData(targetDate = selectedDate) {
         try {
-          const res = await api.get("/planner/today", { date: targetDate });
+          const [res, routineRes] = await Promise.all([
+            api.get("/planner/today", { date: targetDate }),
+            api.get("/personal/habits", { date: targetDate }).catch(() => null),
+          ]);
           if (!res.success) return;
           currentDayData = res;
-          let routineHabits = [];
-          try {
-            const routineRes = await api.get("/personal/habits", {
-              date: targetDate,
-            });
-            routineHabits = (routineRes.habits || []).filter(
-              (h) => h.category === "night-routine",
-            );
-          } catch {}
+          const routineHabits = (routineRes?.habits || []).filter(
+            (h) => h.category === "night-routine",
+          );
 
           // Date labels
           document.getElementById("selectedDateInput").value = targetDate;
@@ -1510,8 +2241,16 @@
           if (profileEl) {
             const isExam = profile === "exam";
             profileEl.textContent = `Profile: ${profile.toUpperCase()}`;
-            profileEl.style.background = isExam ? "#fee2e2" : profile === "holiday" ? "#eff6ff" : "#f1f5f9";
-            profileEl.style.color = isExam ? "#991b1b" : profile === "holiday" ? "#1e40af" : "#334155";
+            profileEl.style.background = isExam
+              ? "color-mix(in srgb, #dc2626 15%, transparent)"
+              : profile === "holiday"
+                ? "var(--accent-blue-subtle)"
+                : "var(--bg-subtle)";
+            profileEl.style.color = isExam
+              ? "light-dark(#991b1b, #fca5a5)"
+              : profile === "holiday"
+                ? "var(--accent-blue)"
+                : "var(--text-ink)";
           }
 
           // 1. Capacity Gauge & Sidebar Focus Status
@@ -1523,12 +2262,16 @@
           const percent = Math.min(100, Math.round((allocated / target) * 100));
           document.getElementById("capacityBar").style.width = `${percent}%`;
 
-          const execPercent = target > 0 ? Math.min(100, Math.round((actualSpent / target) * 100)) : 0;
+          const execPercent =
+            target > 0
+              ? Math.min(100, Math.round((actualSpent / target) * 100))
+              : 0;
           const capTextEl = document.getElementById("sidebarStudyCapText");
           const capBarEl = document.getElementById("sidebarStudyCapProgress");
           const loggedEl = document.getElementById("sidebarLoggedMins");
           const targetEl = document.getElementById("sidebarTargetMins");
-          if (capTextEl) capTextEl.textContent = `${execPercent}% (${formatMinutes(actualSpent)} / ${formatMinutes(target)})`;
+          if (capTextEl)
+            capTextEl.textContent = `${execPercent}% (${formatMinutes(actualSpent)} / ${formatMinutes(target)})`;
           if (capBarEl) capBarEl.style.width = `${execPercent}%`;
           if (loggedEl) loggedEl.textContent = formatMinutes(actualSpent);
           if (targetEl) targetEl.textContent = formatMinutes(target);
@@ -1586,7 +2329,9 @@
             const s = res.slackDayStatus;
             const slackValEl = document.getElementById("slackDaysVal");
             slackValEl.textContent = `${s.remaining} / ${s.allowance}`;
-            slackValEl.style.color = s.isTodaySlackDay ? "#dc2626" : "var(--text-ink)";
+            slackValEl.style.color = s.isTodaySlackDay
+              ? "#dc2626"
+              : "var(--text-ink)";
             if (slackBanner) {
               slackBanner.style.display = s.isTodaySlackDay ? "flex" : "none";
             }
@@ -1597,14 +2342,21 @@
                 declListEl.innerHTML = `<div class="text-xs text-subtle">No Slack Days used this month.</div>`;
               } else {
                 declListEl.innerHTML = dates
-                  .map((d) => `<div class="slack-day-chip"><span><strong>${escapeHtml(d.date)}</strong></span><span>${escapeHtml(String(d.type || "buffer").replace(/_/g, " "))}</span></div>`)
+                  .map(
+                    (d) =>
+                      `<div class="slack-day-chip"><span><strong>${escapeHtml(d.date)}</strong></span><span>${escapeHtml(String(d.type || "buffer").replace(/_/g, " "))}</span></div>`,
+                  )
                   .join("");
               }
             }
             const btnDecl = document.getElementById("btnDeclareSlackDay");
             if (btnDecl) {
               btnDecl.disabled = s.isTodaySlackDay || s.remaining <= 0;
-              btnDecl.textContent = s.isTodaySlackDay ? "✓ Active Today" : s.remaining <= 0 ? "0 Left" : "🛡️ Declare";
+              btnDecl.textContent = s.isTodaySlackDay
+                ? "✓ Active Today"
+                : s.remaining <= 0
+                  ? "0 Left"
+                  : "🛡️ Declare";
             }
           }
 
@@ -1618,17 +2370,60 @@
                 document.getElementById("sundayLatestWeightVal").textContent =
                   `${res.latestWeightLog.weightKg} kg (${res.latestWeightLog.date})`;
               } else {
-                document.getElementById("sundayLatestWeightVal").textContent = "90.0 kg (Baseline)";
+                document.getElementById("sundayLatestWeightVal").textContent =
+                  "90.0 kg (Baseline)";
               }
             } else {
               sundayCard.style.display = "none";
             }
           }
 
+          // 5.2 Academic Intelligence: Today's College Lectures & Realistic Workload Advisory
+          try {
+            let acadBanner = document.getElementById("todayAcademicIntelCard");
+            if (!acadBanner) {
+              const host = document.getElementById("sundaySpecialCard")?.parentElement || document.querySelector(".page-container");
+              if (host) {
+                acadBanner = document.createElement("div");
+                acadBanner.id = "todayAcademicIntelCard";
+                acadBanner.className = "card";
+                acadBanner.style.cssText = "margin-bottom:14px;padding:12px 16px;display:none;";
+                host.prepend(acadBanner);
+              }
+            }
+            const ac = res.academicSummary;
+            const wf = res.workloadFeasibility || ac?.workloadFeasibility;
+            if (acadBanner && (ac?.scheduledToday > 0 || (wf && !wf.isRealistic))) {
+              const collegeHrs = ac?.collegeMinutesToday ? `${Math.round((ac.collegeMinutesToday / 60) * 10) / 10}h college` : "";
+              const attLine = ac?.scheduledToday > 0
+                ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                     <div><strong>College Today:</strong> ${ac.scheduledToday} session(s) ${collegeHrs ? `(${collegeHrs})` : ""} · <span style="color:${ac.pendingAttendance > 0 ? "#d97706" : "#059669"};font-weight:700;">${ac.pendingAttendance > 0 ? `${ac.pendingAttendance} attendance pending` : "All marked"}</span></div>
+                     <a href="academics.html" class="btn btn-outline btn-sm">Open Academics →</a>
+                   </div>`
+                : "";
+              const wfLine = wf && !wf.isRealistic
+                ? `<div style="margin-top:${attLine ? "8px" : "0"};padding:8px 10px;border-radius:10px;border-left:4px solid #d97706;background:rgba(217,119,6,0.09);font-size:0.84rem;">
+                     <strong>Workload Feasibility Alert:</strong> ${escapeHtml(wf.summary)}
+                     ${wf.recommendations?.length ? `<div class="text-xs text-subtle" style="margin-top:4px;">${wf.recommendations.map(r => escapeHtml(r)).join(" · ")}</div>` : ""}
+                   </div>`
+                : "";
+              acadBanner.innerHTML = attLine + wfLine;
+              acadBanner.style.display = "block";
+            } else if (acadBanner) {
+              acadBanner.style.display = "none";
+            }
+          } catch (acRenderErr) {
+            console.warn("[todayAcademicIntelCard]", acRenderErr.message);
+          }
+
           // 6. Day type badge
-          const dayTypeBadgeEl = document.getElementById("dayTypeBadgeRight") || document.getElementById("dayTypeBadge");
+          const dayTypeBadgeEl =
+            document.getElementById("dayTypeBadgeRight") ||
+            document.getElementById("dayTypeBadge");
           if (dayTypeBadgeEl) {
-            dayTypeBadgeEl.textContent = (res.dayType || "weekday").toUpperCase();
+            dayTypeBadgeEl.textContent = (
+              res.dayType || "weekday"
+            ).toUpperCase();
           }
 
           // 7. Unified Clock-Aligned Execution Timeline
@@ -1640,7 +2435,7 @@
             routineHabits,
             res.totalActualMinutesSpent || 0,
             res.targetCapacityMinutes || 0,
-            res.completedToday || []
+            res.completedToday || [],
           );
 
           // Keep background compatibility lists populated (isolated so secondary cards cannot block timeline)
@@ -1651,17 +2446,29 @@
               console.error(`[loadTodayData:${label}]`, subErr);
             }
           };
-          safeRender("timetable", () => renderTimetable(res.timetableBlocks || [], routineHabits, currentBlockAllocations));
-          safeRender("scheduledWork", () => renderScheduledWork(res.scheduledWork || []));
+          safeRender("timetable", () =>
+            renderTimetable(
+              res.timetableBlocks || [],
+              routineHabits,
+              currentBlockAllocations,
+            ),
+          );
+          safeRender("scheduledWork", () =>
+            renderScheduledWork(res.scheduledWork || []),
+          );
 
           // 9. Scheduled Tasks & Next Action
           safeRender("tasks", () => renderTasks(res.scheduledTasks || []));
 
           // 10. Completed Today
-          safeRender("completed", () => renderCompletedToday(res.completedToday || []));
+          safeRender("completed", () =>
+            renderCompletedToday(res.completedToday || []),
+          );
 
           // 11. Reflection Form
-          safeRender("reflection", () => renderReflection(res.reflection || {}));
+          safeRender("reflection", () =>
+            renderReflection(res.reflection || {}),
+          );
         } catch (err) {
           console.error("[loadTodayData]", err);
           showToast(err.message || "Failed to load today data", "error");
@@ -1670,6 +2477,17 @@
 
       function renderScheduledWork(workList) {
         const container = document.getElementById("scheduledWorkList");
+
+        // ── DEDUPLICATION: drop repeat entries by id/activityId ──────────────
+        const seenWork = new Set();
+        workList = (workList || []).filter((item) => {
+          const key = String(item.id || item.activityId || item.title);
+          if (seenWork.has(key)) return false;
+          seenWork.add(key);
+          return true;
+        });
+        // ─────────────────────────────────────────────────────────────────────
+
         if (!workList || workList.length === 0) {
           container.innerHTML =
             '<p class="text-muted text-sm" style="padding: var(--space-2) 0;">No curriculum activities or academic commitments scheduled for this day.</p>';
@@ -1727,7 +2545,7 @@
                 : 0;
 
             return `
-          <div class="work-item-card ${item.type}" style="display: block; padding: var(--space-4);">
+          <div class="work-item-card ${item.type}" data-sarthi-card data-sarthi-key="${item.courseSlug || ""}" style="display: block; padding: var(--space-4);">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); flex-wrap: wrap;">
               <div style="flex: 1; min-width: 0;">
                 <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: 4px; flex-wrap: wrap;">
@@ -1745,7 +2563,7 @@
                   isCourseOrExplore
                     ? `
                   <button class="btn btn-success btn-sm btn-complete-act" data-id="${item.id}" data-rem="${item.remainingMinutes || item.totalEffortMinutes}" title="Mark completed and advance">✓ Mark Done</button>
-                  <button class="btn btn-outline btn-sm btn-partial-act" data-id="${item.id}" data-title="${escapeHtml(item.title)}" data-rem="${item.remainingMinutes || item.totalEffortMinutes}" title="Log partial minutes">⏱ Log Minutes</button>
+                  <button class="btn btn-outline btn-sm btn-partial-act" data-id="${item.id}" data-title="${escapeHtml(item.title)}" data-rem="${item.remainingMinutes || item.totalEffortMinutes}" data-effort="${item.totalEffortMinutes || item.remainingMinutes || 30}" title="Log partial minutes">⏱ Log Minutes</button>
                 `
                     : item.type === "reading"
                       ? `
@@ -1762,11 +2580,11 @@
                 ? `
               <div style="margin-top: 8px;">
                 <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 2px;">
-                  <span style="font-weight: 600; color: #b45309;">⚠️ In Progress: ${item.remainingMinutes}m remaining to finish</span>
+                  <span style="font-weight: 600; color: var(--accent-amber);">⚠️ In Progress: ${item.remainingMinutes}m remaining to finish</span>
                   <span>${item.actualMinutes}m / ${item.totalEffortMinutes}m total (${progressPercent}%)</span>
                 </div>
                 <div class="progress-bar" style="height: 6px; background: rgba(245, 158, 11, 0.2);">
-                  <div class="progress-fill" style="width: ${progressPercent}%; background: #f59e0b;"></div>
+                  <div class="progress-fill" style="width: ${progressPercent}%; background: var(--accent-amber);"></div>
                 </div>
               </div>
             `
@@ -1776,11 +2594,11 @@
             ${
               item.coachingGuidance
                 ? `
-              <div style="background: rgba(245, 158, 11, 0.08); border-left: 3px solid #f59e0b; padding: 8px 12px; border-radius: 4px; margin-top: 8px; font-size: 0.8125rem; color: #92400e;">
+              <div style="background: rgba(245, 158, 11, 0.08); border-left: 3px solid var(--accent-amber); padding: 8px 12px; border-radius: 4px; margin-top: 8px; font-size: 0.8125rem; color: var(--accent-amber);">
                 <div style="font-weight: 700; margin-bottom: 2px;">💡 Pacing & Momentum Guidance:</div>
                 <div>${escapeHtml(item.coachingGuidance.message)}</div>
                 <div style="margin-top: 3px; font-weight: 600;">${escapeHtml(item.coachingGuidance.suggestedPacing)}</div>
-                <div style="margin-top: 3px; font-style: italic; color: #b45309;">${escapeHtml(item.coachingGuidance.p3Tip)}</div>
+                <div style="margin-top: 3px; font-style: italic; color: var(--accent-amber);">${escapeHtml(item.coachingGuidance.p3Tip)}</div>
               </div>
             `
                 : ""
@@ -1789,7 +2607,7 @@
             ${
               item.type === "reading"
                 ? `
-              <div class="text-subtle text-xs" style="margin-top: 6px; font-size: 0.75rem; color: #64748b;">
+              <div class="text-subtle text-xs" style="margin-top: 6px; font-size: 0.75rem; color: var(--text-subtle);">
                 💡 P3 Habit Protection: Keep at least 5–10m of daily reading to preserve your habit streak even when core technical subjects run tight.
               </div>
             `
@@ -1804,7 +2622,7 @@
                   <span style="font-weight: 700; color: var(--accent-blue);">⏭ Next Lecture:</span> ${escapeHtml(item.nextActivity.title)} 
                   <span class="text-subtle text-xs">(${item.nextActivity.remainingMinutes}m effort · <span class="badge badge-neutral" style="font-size: 0.65rem;">Scheduled for Tomorrow</span>)</span>
                 </div>
-                <button class="btn btn-outline btn-sm btn-advance-act" data-id="${item.nextActivity.id}" data-title="${escapeHtml(item.nextActivity.title)}" data-rem="${item.nextActivity.remainingMinutes}" style="font-size: 0.75rem; padding: 2px 8px;">
+                <button class="btn btn-outline btn-sm btn-advance-act" data-id="${item.nextActivity.id}" data-title="${escapeHtml(item.nextActivity.title)}" data-rem="${item.nextActivity.remainingMinutes}" data-effort="${item.nextActivity.totalEffortMinutes || item.nextActivity.remainingMinutes || 30}" style="font-size: 0.75rem; padding: 2px 8px;">
                   + Work in Advance
                 </button>
               </div>
@@ -1845,6 +2663,7 @@
               btn.dataset.id,
               btn.dataset.title,
               btn.dataset.rem,
+              btn.dataset.effort,
             );
           });
         });
@@ -1855,6 +2674,7 @@
               btn.dataset.id,
               btn.dataset.title,
               btn.dataset.rem,
+              btn.dataset.effort,
             );
           });
         });
@@ -1926,6 +2746,16 @@
         const container = document.getElementById("tasksList");
         const completionBanner = document.getElementById("completionBanner");
 
+        // ── DEDUPLICATION: drop repeat entries with the same _id ──────────────
+        const seenIds = new Set();
+        tasks = tasks.filter((t) => {
+          const key = String(t._id || t.id || t.title);
+          if (seenIds.has(key)) return false;
+          seenIds.add(key);
+          return true;
+        });
+        // ─────────────────────────────────────────────────────────────────────
+
         if (tasks.length === 0) {
           if (completionBanner) {
             completionBanner.style.display = "none";
@@ -1960,10 +2790,10 @@
                   <span class="badge badge-success">Daily Target Reached</span>
                   <span class="text-xs" style="color: var(--accent-green); font-weight: 700;">100% EXECUTED</span>
                 </div>
-                <h3 style="font-size: 1.125rem; font-weight: 700; color: #064E3B; margin-bottom: var(--space-1);">
+                <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--accent-green); margin-bottom: var(--space-1);">
                   Day's planned execution complete. The horizon is clear.
                 </h3>
-                <p class="text-subtle text-sm" style="color: #047857; margin: 0;">
+                <p class="text-subtle text-sm" style="color: var(--accent-green); margin: 0;">
                   All scheduled commitments have been honored. Rest or engage in creative exploration without cognitive baggage.
                 </p>
               </div>
@@ -2065,24 +2895,37 @@
         routineHabits = [],
         totalActualMinutesSpent = 0,
         targetCapacityMinutes = 0,
-        completedToday = []
+        completedToday = [],
       ) {
         const heroEl = document.getElementById("liveExecutionHero");
         const remainingEl = document.getElementById("remainingTimelineList");
         const remainingBadge = document.getElementById("remainingCountBadge");
-        const earlierContainer = document.getElementById("earlierTodayContainer");
+        const earlierContainer = document.getElementById(
+          "earlierTodayContainer",
+        );
         const earlierListEl = document.getElementById("earlierTimelineList");
-        const earlierBadge = document.getElementById("earlierPassedCountBadge") || document.getElementById("earlierCountBadge");
+        const earlierBadge =
+          document.getElementById("earlierPassedCountBadge") ||
+          document.getElementById("earlierCountBadge");
 
         if (!heroEl || !remainingEl) return;
 
         // Update capacity gauge in the right sidebar
         const focusCapacityGauge = document.getElementById("todayFocusGauge");
         if (focusCapacityGauge) {
-          const pct = targetCapacityMinutes > 0 ? Math.min(100, Math.round((totalActualMinutesSpent / targetCapacityMinutes) * 100)) : 0;
+          const pct =
+            targetCapacityMinutes > 0
+              ? Math.min(
+                  100,
+                  Math.round(
+                    (totalActualMinutesSpent / targetCapacityMinutes) * 100,
+                  ),
+                )
+              : 0;
           focusCapacityGauge.style.width = `${pct}%`;
           const minsEl = document.getElementById("todayFocusMins");
-          if (minsEl) minsEl.textContent = `${totalActualMinutesSpent}m / ${targetCapacityMinutes}m (${pct}%)`;
+          if (minsEl)
+            minsEl.textContent = `${totalActualMinutesSpent}m / ${targetCapacityMinutes}m (${pct}%)`;
         }
 
         // Current time in Asia/Kolkata
@@ -2091,79 +2934,122 @@
           hour: "2-digit",
           minute: "2-digit",
           hourCycle: "h23",
-        }).format(new Date()).split(":").map(Number);
+        })
+          .format(new Date())
+          .split(":")
+          .map(Number);
         const now = parts[0] * 60 + parts[1];
 
         const toMin = (t) => {
-          const [h, m] = String(t || "00:00").split(":").map(Number);
+          const [h, m] = String(t || "00:00")
+            .split(":")
+            .map(Number);
           return h * 60 + m;
         };
 
-        const serverCoursePlans = (currentDayData?.dailyPlan?.coursePlans) || [];
-        const activeBooks = (currentDayData?.reading?.activeBooks) || [];
+        const serverCoursePlans = currentDayData?.dailyPlan?.coursePlans || [];
+        const activeBooks = currentDayData?.reading?.activeBooks || [];
         const nearFinishBook = activeBooks.find(
-          (bk) => bk.totalPages && bk.currentPage && (bk.totalPages - bk.currentPage) <= 25 && (bk.totalPages - bk.currentPage) > 0
+          (bk) =>
+            bk.totalPages &&
+            bk.currentPage &&
+            bk.totalPages - bk.currentPage <= 25 &&
+            bk.totalPages - bk.currentPage > 0,
         );
 
-        const processed = (blocks || []).map((b) => {
-          const rawSMin = toMin(b.startTime);
-          const rawEMin = toMin(b.endTime);
-          const isPostMidnightBlock = rawSMin < 240 && now >= 240;
-          const sMin = isPostMidnightBlock ? rawSMin + 1440 : rawSMin;
-          let eMin = rawEMin <= rawSMin ? rawEMin + 1440 : rawEMin;
-          if (isPostMidnightBlock && eMin < 1440) eMin += 1440;
-          const isNightRoutine = /night routine/i.test(b.label);
-          const isGym = b.category === "gym" || /gym/i.test(b.label);
-          const isMealOrRest = ["rest", "routine", "college"].includes(b.category) && !b.isTrackable && !isGym && !isNightRoutine;
-          
-          const matchingAlloc = (blockAllocations || []).find(
-            (ba) => ba.blockId === b.blockId || (ba.startTime === b.startTime && ba.endTime === b.endTime)
-          );
-          const assignedActs = matchingAlloc ? (matchingAlloc.assignedActivities || []) : [];
+        const processed = (blocks || [])
+          .map((b) => {
+            const rawSMin = toMin(b.startTime);
+            const rawEMin = toMin(b.endTime);
+            const isPostMidnightBlock = rawSMin < 240 && now >= 240;
+            const sMin = isPostMidnightBlock ? rawSMin + 1440 : rawSMin;
+            let eMin = rawEMin <= rawSMin ? rawEMin + 1440 : rawEMin;
+            if (isPostMidnightBlock && eMin < 1440) eMin += 1440;
+            const isNightRoutine = /night routine/i.test(b.label);
+            const isGym = b.category === "gym" || /gym/i.test(b.label);
+            const isMealOrRest =
+              ["rest", "routine", "college"].includes(b.category) &&
+              !b.isTrackable &&
+              !isGym &&
+              !isNightRoutine;
 
-          // Authoritative Server-Allocated CoursePlan (NO client-side calculation)
-          const matchedCoursePlan = serverCoursePlans.find((cp) => 
-            (b.courseSlug && cp.courseSlug && cp.courseSlug.toLowerCase() === b.courseSlug.toLowerCase()) ||
-            (b.category === "oratory" && cp.courseSlug === "oratory") ||
-            (b.category && cp.category && cp.category.toLowerCase() === b.category.toLowerCase())
-          );
+            const matchingAlloc = (blockAllocations || []).find(
+              (ba) =>
+                ba.blockId === b.blockId ||
+                (ba.startTime === b.startTime && ba.endTime === b.endTime),
+            );
+            const assignedActs = matchingAlloc
+              ? matchingAlloc.assignedActivities || []
+              : [];
 
-          // Match scheduledWork for reading or course activities
-          const matchingWork = (scheduledWork || []).filter((w) => {
-            if (b.courseSlug && w.courseSlug && w.courseSlug.toLowerCase() === b.courseSlug.toLowerCase()) return true;
-            if (b.category === "reading" && w.type === "reading") return true;
-            return false;
-          });
+            // Authoritative Server-Allocated CoursePlan (NO client-side calculation)
+            const matchedCoursePlan = serverCoursePlans.find(
+              (cp) =>
+                (b.courseSlug &&
+                  cp.courseSlug &&
+                  cp.courseSlug.toLowerCase() === b.courseSlug.toLowerCase()) ||
+                (b.category === "oratory" && cp.courseSlug === "oratory") ||
+                (b.category &&
+                  cp.category &&
+                  cp.category.toLowerCase() === b.category.toLowerCase()),
+            );
 
-          const canonicalType = ["course", "reading", "night_routine", "checklist", "rest"].includes(b.blockType)
-            ? b.blockType
-            : isNightRoutine
-              ? "night_routine"
-              : b.category === "rest" || (b.label || "").toLowerCase().includes("sleep")
-                ? "rest"
-                : b.category === "reading" || (b.label || "").toLowerCase().includes("reading")
-                  ? "reading"
-                  : b.courseSlug && b.courseSlug !== "oratory"
-                    ? "course"
-                    : ["study", "webdev", "dsa", "exploration"].includes(b.category) || b.blockType === "learning" || b.blockType === "exploration"
+            // Match scheduledWork for reading or course activities
+            const matchingWork = (scheduledWork || []).filter((w) => {
+              if (
+                b.courseSlug &&
+                w.courseSlug &&
+                w.courseSlug.toLowerCase() === b.courseSlug.toLowerCase()
+              )
+                return true;
+              if (b.category === "reading" && w.type === "reading") return true;
+              return false;
+            });
+
+            const canonicalType = [
+              "course",
+              "reading",
+              "night_routine",
+              "checklist",
+              "rest",
+            ].includes(b.blockType)
+              ? b.blockType
+              : isNightRoutine
+                ? "night_routine"
+                : b.category === "rest" ||
+                    (b.label || "").toLowerCase().includes("sleep")
+                  ? "rest"
+                  : b.category === "reading" ||
+                      (b.label || "").toLowerCase().includes("reading")
+                    ? "reading"
+                    : b.courseSlug && b.courseSlug !== "oratory"
                       ? "course"
-                      : "checklist";
-          const isCompleted = assignedActs.length > 0 && assignedActs.every((a) => a.status === "completed");
+                      : ["study", "webdev", "dsa", "exploration"].includes(
+                            b.category,
+                          ) ||
+                          b.blockType === "learning" ||
+                          b.blockType === "exploration"
+                        ? "course"
+                        : "checklist";
+            const isCompleted =
+              assignedActs.length > 0 &&
+              assignedActs.every((a) => a.status === "completed");
 
-          return {
-            ...b,
-            canonicalType,
-            sMin,
-            eMin,
-            isNightRoutine: canonicalType === "night_routine",
-            isGym,
-            isMealOrRest: canonicalType === "rest",
-            assignedActs,
-            matchedCoursePlan,
-            matchingWork,
-            isCompleted,
-          };
-        }).sort((a, b) => a.sMin - b.sMin);
+            return {
+              ...b,
+              canonicalType,
+              sMin,
+              eMin,
+              isNightRoutine: canonicalType === "night_routine",
+              isGym,
+              isMealOrRest: canonicalType === "rest",
+              assignedActs,
+              matchedCoursePlan,
+              matchingWork,
+              isCompleted,
+            };
+          })
+          .sort((a, b) => a.sMin - b.sMin);
 
         const pastBlocks = [];
         const upcomingBlocks = [];
@@ -2187,24 +3073,35 @@
         if (activeBlock) {
           const remWindow = activeBlock.eMin - now;
           const assignedActs = activeBlock.assignedActs;
-          const uncompletedAct = assignedActs.find((a) => a.status !== "completed");
-          const hasDiscrete = assignedActs.some((a) => !String(a.activityId || "").startsWith("manual_"));
+          const uncompletedAct = assignedActs.find(
+            (a) => a.status !== "completed",
+          );
+          const hasDiscrete = assignedActs.some(
+            (a) => !String(a.activityId || "").startsWith("manual_"),
+          );
           const nextInLine = upcomingBlocks[0];
 
           let mainActivityHtml = "";
 
           if (activeBlock.matchedCoursePlan) {
             const cp = activeBlock.matchedCoursePlan;
-            const isOratory = cp.courseSlug === "oratory" || activeBlock.category === "oratory";
+            const isOratory =
+              cp.courseSlug === "oratory" || activeBlock.category === "oratory";
             const badgeSky = isOratory
-              ? `<span class="badge text-xs" style="background: rgba(147, 51, 234, 0.12); color: #7e22ce; font-weight: 700;">🎙️ ORATORY · WEEKLY SPEECH MASTERY</span>`
+              ? `<span class="badge text-xs" style="background: rgba(147, 51, 234, 0.12); color: var(--accent-academic); font-weight: 700;">🎙️ ORATORY · WEEKLY SPEECH MASTERY</span>`
               : `<span class="badge badge-sky text-xs">${cp.courseSlug.toUpperCase()}</span>`;
             const icon = isOratory ? "🎙️" : "📖";
-            const carryoverTag = cp.carryoverMin > 0 ? `<span class="badge badge-warning text-xs">⚠️ +${cp.carryoverMin}m carryover first</span>` : "";
-            const defaultTag = cp.source && cp.source !== "timetable" ? `<span class="badge badge-neutral text-xs" title="${escapeHtml(cp.source)}">${escapeHtml(cp.source)}</span>` : "";
+            const carryoverTag =
+              cp.carryoverMin > 0
+                ? `<span class="badge badge-warning text-xs">⚠️ +${cp.carryoverMin}m carryover first</span>`
+                : "";
+            const defaultTag =
+              cp.source && cp.source !== "timetable"
+                ? `<span class="badge badge-neutral text-xs" title="${escapeHtml(cp.source)}">${escapeHtml(cp.source)}</span>`
+                : "";
 
             mainActivityHtml = `
-              <div style="background: #ffffff; border: 1.5px solid ${isOratory ? '#9333ea' : '#0284c7'}; border-radius: 8px; padding: 12px 14px; margin-top: 10px; box-shadow: 0 2px 4px rgba(2, 132, 199, 0.08);">
+              <div style="background: var(--bg-surface); border: 1.5px solid ${isOratory ? "#9333ea" : "#0284c7"}; border-radius: 8px; padding: 12px 14px; margin-top: 10px; box-shadow: 0 2px 4px rgba(2, 132, 199, 0.08);">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;">
                   <div>
                     <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap;">
@@ -2221,45 +3118,67 @@
                     <div class="text-subtle text-xs">
                       ${uncompletedAct ? `${uncompletedAct.remainingMinutes || cp.effortMinTarget}m remaining in this session.` : `Target range: ${cp.startPosition} to ${cp.endPosition}`}
                     </div>
-                    ${Array.isArray(cp.lectureBreakdown) && cp.lectureBreakdown.length > 0 ? `
-                      <div style="margin-top: 6px; font-size: 0.75rem; color: #0369a1;">
-                        ${cp.lectureBreakdown.map(lb => `<div>• <strong>Lec ${lb.lectureNumber}: ${escapeHtml(lb.title)}</strong> (${lb.videoMinutes}m video / ${lb.effortMinutes}m effort)</div>`).join("")}
+                    ${
+                      Array.isArray(cp.lectureBreakdown) &&
+                      cp.lectureBreakdown.length > 0
+                        ? `
+                      <div style="margin-top: 6px; font-size: 0.75rem; color: var(--accent-blue);">
+                        ${cp.lectureBreakdown.map((lb) => `<div>• <strong>Lec ${lb.lectureNumber}: ${escapeHtml(lb.title)}</strong> (${lb.videoMinutes}m video / ${lb.effortMinutes}m effort)</div>`).join("")}
                       </div>
-                    ` : ""}
+                    `
+                        : ""
+                    }
                   </div>
                   <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    ${uncompletedAct ? `
+                    ${
+                      uncompletedAct
+                        ? `
                       <button type="button" class="btn btn-success btn-sm btn-complete-act" data-id="${uncompletedAct.activityId}" data-rem="${uncompletedAct.remainingMinutes || cp.effortMinTarget}" style="padding: 6px 14px; font-weight: 700;">
                         ✓ Mark Lecture Done
                       </button>
                       <button type="button" class="btn btn-outline btn-sm btn-act-headway" data-id="${uncompletedAct.activityId}" data-title="${escapeHtml(uncompletedAct.title)}" data-rem="${uncompletedAct.remainingMinutes || cp.effortMinTarget}" data-effort="${cp.effortMinTarget}" style="padding: 6px 12px;">
                         ⏱ Log %
                       </button>
-                    ` : `
+                    `
+                        : `
                       <button type="button" class="btn btn-success btn-sm btn-complete-manual-session" data-slug="${cp.courseSlug}" data-mins="${cp.effortMinTarget}" style="padding: 6px 14px; font-weight: 700;">
                         ✓ Mark Session Done
                       </button>
-                    `}
+                    `
+                    }
                     ${isOratory ? `<a href="oratory.html" class="btn btn-outline btn-sm" style="padding: 6px 10px; font-size: 0.75rem;">Studio →</a>` : ""}
                   </div>
                 </div>
 
-                ${remWindow >= 15 ? `
-                  <div style="background: rgba(59, 130, 246, 0.08); border-left: 3px solid #3b82f6; padding: 8px 12px; border-radius: 6px; margin-top: 10px; font-size: 0.8125rem; color: #1e40af;">
+                ${
+                  remWindow >= 15
+                    ? `
+                  <div style="background: rgba(59, 130, 246, 0.08); border-left: 3px solid var(--accent-blue); padding: 8px 12px; border-radius: 6px; margin-top: 10px; font-size: 0.8125rem; color: var(--accent-blue);">
                     💡 <strong>Clock Notice:</strong> ${remWindow}m remaining in this block window! You have extra time: start the next section halfway or review key concepts to keep momentum.
                   </div>
-                ` : ""}
+                `
+                    : ""
+                }
               </div>
             `;
           } else if (uncompletedAct && hasDiscrete) {
             const mult = uncompletedAct.practiceMultiplier || 2.0;
-            const contentM = Math.round(uncompletedAct.contentDurationMinutes || (uncompletedAct.allocatedMinutes / mult));
-            const effortM = uncompletedAct.allocatedMinutes || uncompletedAct.totalEffortMinutes || 30;
+            const contentM = Math.round(
+              uncompletedAct.contentDurationMinutes ||
+                uncompletedAct.allocatedMinutes / mult,
+            );
+            const effortM =
+              uncompletedAct.allocatedMinutes ||
+              uncompletedAct.totalEffortMinutes ||
+              30;
             const remainingEffort = uncompletedAct.remainingMinutes || effortM;
 
-            const isOratory = uncompletedAct.courseSlug === "oratory" || activeBlock.category === "oratory" || activeBlock.courseSlug === "oratory";
+            const isOratory =
+              uncompletedAct.courseSlug === "oratory" ||
+              activeBlock.category === "oratory" ||
+              activeBlock.courseSlug === "oratory";
             const badgeSky = isOratory
-              ? `<span class="badge text-xs" style="background: rgba(147, 51, 234, 0.12); color: #7e22ce; font-weight: 700;">🎙️ ORATORY · WEEK ${uncompletedAct.activityNumber || 1} OF 13</span>`
+              ? `<span class="badge text-xs" style="background: rgba(147, 51, 234, 0.12); color: var(--accent-academic); font-weight: 700;">🎙️ ORATORY · WEEK ${uncompletedAct.activityNumber || 1} OF 13</span>`
               : `<span class="badge badge-sky text-xs">${(activeBlock.courseSlug || "COURSE").toUpperCase()}</span>`;
             const icon = isOratory ? "🎙️" : "📖";
             const metaInfo = isOratory
@@ -2268,11 +3187,15 @@
             const effortNotice = isOratory
               ? `${remainingEffort}m speech drill and recording remaining for Week ${uncompletedAct.activityNumber || 1}.`
               : `${remainingEffort}m effort remaining to complete this lecture.`;
-            const completeLabel = isOratory ? "✓ Mark Week Done" : "✓ Mark 100% Done";
-            const logLabel = isOratory ? "⏱ Log Speech Practice" : "⏱ Log Progress / %";
+            const completeLabel = isOratory
+              ? "✓ Mark Week Done"
+              : "✓ Mark 100% Done";
+            const logLabel = isOratory
+              ? "⏱ Log Speech Practice"
+              : "⏱ Log Progress / %";
 
             mainActivityHtml = `
-              <div style="background: #ffffff; border: 1.5px solid ${isOratory ? '#9333ea' : '#0284c7'}; border-radius: 8px; padding: 12px 14px; margin-top: 10px; box-shadow: 0 2px 4px rgba(2, 132, 199, 0.08);">
+              <div style="background: var(--bg-surface); border: 1.5px solid ${isOratory ? "#9333ea" : "#0284c7"}; border-radius: 8px; padding: 12px 14px; margin-top: 10px; box-shadow: 0 2px 4px rgba(2, 132, 199, 0.08);">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;">
                   <div>
                     <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
@@ -2297,17 +3220,21 @@
                   </div>
                 </div>
 
-                ${remWindow >= 15 ? `
-                  <div style="background: rgba(59, 130, 246, 0.08); border-left: 3px solid #3b82f6; padding: 8px 12px; border-radius: 6px; margin-top: 10px; font-size: 0.8125rem; color: #1e40af;">
+                ${
+                  remWindow >= 15
+                    ? `
+                  <div style="background: rgba(59, 130, 246, 0.08); border-left: 3px solid var(--accent-blue); padding: 8px 12px; border-radius: 6px; margin-top: 10px; font-size: 0.8125rem; color: var(--accent-blue);">
                     💡 <strong>Clock Notice:</strong> ${remWindow}m remaining in this block window! You have extra time: start the next section halfway or review key concepts to keep momentum.
                   </div>
-                ` : ""}
+                `
+                    : ""
+                }
               </div>
             `;
           } else if (!hasDiscrete && assignedActs.length > 0) {
             const manualAct = assignedActs[0];
             mainActivityHtml = `
-              <div style="background: #ffffff; border: 1.5px solid #0284c7; border-radius: 8px; padding: 12px 14px; margin-top: 10px;">
+              <div style="background: var(--bg-surface); border: 1.5px solid var(--accent-blue); border-radius: 8px; padding: 12px 14px; margin-top: 10px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <div>
                     <div class="badge badge-sky text-xs" style="margin-bottom: 4px;">${(activeBlock.courseSlug || "STUDY").toUpperCase()}</div>
@@ -2315,7 +3242,7 @@
                       🎯 ${escapeHtml(manualAct.title || activeBlock.label)} (${activeBlock.durationMinutes}m planned study & practice)
                     </div>
                   </div>
-                  <button type="button" class="btn btn-success btn-sm btn-complete-manual-session" data-slug="${activeBlock.courseSlug || ''}" data-mins="${activeBlock.durationMinutes}" style="padding: 6px 14px; font-weight: 700;">
+                  <button type="button" class="btn btn-success btn-sm btn-complete-manual-session" data-slug="${activeBlock.courseSlug || ""}" data-mins="${activeBlock.durationMinutes}" style="padding: 6px 14px; font-weight: 700;">
                     ✓ Mark Session Done
                   </button>
                 </div>
@@ -2331,7 +3258,9 @@
               </div>
             `;
           } else if (activeBlock.isNightRoutine) {
-            const doneCount = (routineHabits || []).filter(h => h.checkedInToday).length;
+            const doneCount = (routineHabits || []).filter(
+              (h) => h.checkedInToday,
+            ).length;
             const totalCount = (routineHabits || []).length;
             mainActivityHtml = `
               <div style="margin-top: 10px;">
@@ -2352,10 +3281,15 @@
                 😴 Protected rest / sleep window — nothing to track.
               </div>
             `;
-          } else if (activeBlock.category === "reading" || activeBlock.canonicalType === "reading" || activeBlock.matchingWork.some((w) => w.type === "reading")) {
-            const rWork = activeBlock.matchingWork.find((w) => w.type === "reading") || {};
+          } else if (
+            activeBlock.category === "reading" ||
+            activeBlock.canonicalType === "reading" ||
+            activeBlock.matchingWork.some((w) => w.type === "reading")
+          ) {
+            const rWork =
+              activeBlock.matchingWork.find((w) => w.type === "reading") || {};
             mainActivityHtml = `
-              <div style="background: #ffffff; border: 1.5px solid #f59e0b; border-radius: 8px; padding: 12px 14px; margin-top: 10px;">
+              <div style="background: var(--bg-surface); border: 1.5px solid var(--accent-amber); border-radius: 8px; padding: 12px 14px; margin-top: 10px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <div>
                     <span class="badge badge-warning text-xs">P3 READING</span>
@@ -2366,7 +3300,7 @@
                       Phase 1: Foundations of Wealth & Psychology · 35m planned daily reading
                     </div>
                   </div>
-                  <button type="button" class="btn btn-primary btn-sm btn-complete-reading" data-id="${rWork.id || ''}">
+                  <button type="button" class="btn btn-primary btn-sm btn-complete-reading" data-id="${rWork.id || ""}">
                     ✓ Done Today (35m)
                   </button>
                 </div>
@@ -2397,14 +3331,18 @@
 
             ${mainActivityHtml}
 
-            ${nextInLine ? `
-              <div style="margin-top: 12px; padding: 8px 12px; background: rgba(0,0,0,0.03); border-radius: 6px; font-size: 0.8125rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+            ${
+              nextInLine
+                ? `
+              <div style="margin-top: 12px; padding: 8px 12px; background: var(--bg-subtle); border-radius: 6px; font-size: 0.8125rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
                 <span style="color: var(--text-muted);">
                   ⏳ <strong>Next in line (@ ${formatTime12(nextInLine.startTime)}):</strong> ${escapeHtml(nextInLine.label)} (${nextInLine.durationMinutes}m)
                 </span>
                 <span class="badge badge-neutral text-xs">Starts in ${nextInLine.sMin - now}m</span>
               </div>
-            ` : ""}
+            `
+                : ""
+            }
           `;
         } else if (upcomingBlocks.length > 0) {
           const nextTarget = upcomingBlocks[0];
@@ -2428,27 +3366,35 @@
               ${escapeHtml(nextTarget.label)}
             </h3>
 
-            ${firstAct ? `
-              <div style="background: #ffffff; border: 1.5px solid #0284c7; border-radius: 8px; padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            ${
+              firstAct
+                ? `
+              <div style="background: var(--bg-surface); border: 1.5px solid var(--accent-blue); border-radius: 8px; padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                 <div>
-                  <div style="font-size: 0.75rem; font-weight: 700; color: #0284c7; text-transform: uppercase;">Queued Next Lecture:</div>
+                  <div style="font-size: 0.75rem; font-weight: 700; color: var(--accent-blue); text-transform: uppercase;">Queued Next Lecture:</div>
                   <div style="font-size: 0.9375rem; font-weight: 700; color: var(--text-ink);">${escapeHtml(firstAct.title)} (${firstAct.allocatedMinutes}m effort)</div>
                 </div>
                 <button type="button" class="btn btn-outline btn-sm btn-advance-act" data-id="${firstAct.activityId}" data-title="${escapeHtml(firstAct.title)}" data-rem="${firstAct.allocatedMinutes}" data-effort="${firstAct.totalEffortMinutes || firstAct.allocatedMinutes}">
                   + Start Early / Focus
                 </button>
               </div>
-            ` : `
+            `
+                : `
               <div class="text-subtle text-xs" style="margin-top: 4px;">
                 Upcoming scheduled block for ${formatTimeRange(nextTarget.startTime, nextTarget.endTime)}.
               </div>
-            `}
+            `
+            }
 
-            ${subsequent ? `
+            ${
+              subsequent
+                ? `
               <div style="margin-top: 10px; font-size: 0.8125rem; color: var(--text-muted);">
                 ➡️ <strong>Subsequent:</strong> ${escapeHtml(subsequent.label)} @ ${formatTime12(subsequent.startTime)} (${subsequent.durationMinutes}m)
               </div>
-            ` : ""}
+            `
+                : ""
+            }
           `;
         } else {
           heroEl.innerHTML = `
@@ -2470,12 +3416,21 @@
         }
         if (upcomingBlocks.length === 0) {
           remainingEl.innerHTML = `
-            <div style="padding: 12px 14px; background: rgba(5, 150, 105, 0.05); border-radius: 8px; font-size: 0.875rem; color: #065f46; font-weight: 500;">
+            <div style="padding: 12px 14px; background: rgba(5, 150, 105, 0.05); border-radius: 8px; font-size: 0.875rem; color: var(--accent-green); font-weight: 500;">
               ✓ No more upcoming blocks remaining today. The horizon is clear!
             </div>
           `;
         } else {
-          remainingEl.innerHTML = upcomingBlocks.map((b) => renderTimelineItemHtml(b, routineHabits, scheduledWork, nearFinishBook)).join("");
+          remainingEl.innerHTML = upcomingBlocks
+            .map((b) =>
+              renderTimelineItemHtml(
+                b,
+                routineHabits,
+                scheduledWork,
+                nearFinishBook,
+              ),
+            )
+            .join("");
         }
 
         // 3. RENDER EARLIER TODAY (PAST BLOCKS)
@@ -2484,8 +3439,11 @@
             earlierContainer.style.display = "none";
           } else {
             earlierContainer.style.display = "block";
-            if (earlierBadge) earlierBadge.textContent = `${pastBlocks.length} passed`;
-            earlierListEl.innerHTML = pastBlocks.map((pb) => `
+            if (earlierBadge)
+              earlierBadge.textContent = `${pastBlocks.length} passed`;
+            earlierListEl.innerHTML = pastBlocks
+              .map(
+                (pb) => `
               <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--border-hairline); opacity: 0.72; font-size: 0.8125rem;">
                 <div>
                   <span style="text-decoration: line-through; color: var(--text-muted); font-weight: 500;">${escapeHtml(pb.label)}</span>
@@ -2493,7 +3451,9 @@
                 </div>
                 <span class="badge badge-neutral text-xs">${pb.isCompleted ? "✓ Done" : "Passed"}</span>
               </div>
-            `).join("");
+            `,
+              )
+              .join("");
           }
         }
 
@@ -2501,25 +3461,37 @@
         wireUnifiedTimelineEvents(heroEl, remainingEl, routineHabits);
       }
 
-      function renderTimelineItemHtml(b, routineHabits, scheduledWork, nearFinishBook = null) {
+      function renderTimelineItemHtml(
+        b,
+        routineHabits,
+        scheduledWork,
+        nearFinishBook = null,
+      ) {
         const bType = b.canonicalType || "course";
         const typeBadgeMap = {
           course: `<span class="badge badge-sky text-xs" style="font-size: 0.65rem;">${b.courseSlug ? b.courseSlug.toUpperCase() : "COURSE"}</span>`,
-          reading: '<span class="badge badge-warning text-xs" style="font-size: 0.65rem;">Reading</span>',
-          night_routine: '<span class="badge badge-sage text-xs" style="font-size: 0.65rem;">Night Routine</span>',
-          checklist: '<span class="badge badge-sage text-xs" style="font-size: 0.65rem;">Checklist</span>',
+          reading:
+            '<span class="badge badge-warning text-xs" style="font-size: 0.65rem;">Reading</span>',
+          night_routine:
+            '<span class="badge badge-sage text-xs" style="font-size: 0.65rem;">Night Routine</span>',
+          checklist:
+            '<span class="badge badge-sage text-xs" style="font-size: 0.65rem;">Checklist</span>',
           rest: '<span class="badge badge-neutral text-xs" style="font-size: 0.65rem;">Rest (Info)</span>',
         };
         const typeBadge = typeBadgeMap[bType] || "";
 
         const assignedActs = b.assignedActs || [];
-        const hasDiscrete = assignedActs.some((a) => !String(a.activityId || "").startsWith("manual_"));
+        const hasDiscrete = assignedActs.some(
+          (a) => !String(a.activityId || "").startsWith("manual_"),
+        );
 
         let innerContent = "";
         if (bType === "rest") {
           innerContent = `<div class="text-subtle text-xs" style="margin-top: 4px;">😴 Protected rest / sleep window (info only)</div>`;
         } else if (bType === "night_routine" || b.isNightRoutine) {
-          const doneCount = (routineHabits || []).filter(h => h.isCompletedToday || h.checkedInToday).length;
+          const doneCount = (routineHabits || []).filter(
+            (h) => h.isCompletedToday || h.checkedInToday,
+          ).length;
           const totalCount = (routineHabits || []).length;
           innerContent = `
             <div style="margin-top: 8px;">
@@ -2540,70 +3512,100 @@
           `;
         } else if (b.matchedCoursePlan) {
           const cp = b.matchedCoursePlan;
-          const isOratory = cp.courseSlug === "oratory" || b.category === "oratory";
-          const firstUncompleted = assignedActs.find((a) => a.status !== "completed");
+          const isOratory =
+            cp.courseSlug === "oratory" || b.category === "oratory";
+          const firstUncompleted = assignedActs.find(
+            (a) => a.status !== "completed",
+          );
           const min75 = Math.round((cp.effortMinTarget || 60) * 0.75);
           innerContent = `
-            <div style="margin-top: 8px; padding: 8px 10px; background: ${isOratory ? 'rgba(147, 51, 234, 0.04)' : 'rgba(2, 132, 199, 0.04)'}; border: 1px solid ${isOratory ? 'rgba(147, 51, 234, 0.25)' : 'rgba(2, 132, 199, 0.2)'}; border-radius: 6px;">
-              ${cp.carryoverMin > 0 ? `
-                <div style="margin-bottom: 6px; padding: 5px 8px; background: rgba(245, 158, 11, 0.12); border-left: 3px solid #f59e0b; border-radius: 4px; font-size: 0.75rem; color: #92400e; font-weight: 600;">
+            <div style="margin-top: 8px; padding: 8px 10px; background: ${isOratory ? "rgba(147, 51, 234, 0.04)" : "rgba(2, 132, 199, 0.04)"}; border: 1px solid ${isOratory ? "rgba(147, 51, 234, 0.25)" : "rgba(2, 132, 199, 0.2)"}; border-radius: 6px;">
+              ${
+                cp.carryoverMin > 0
+                  ? `
+                <div style="margin-bottom: 6px; padding: 5px 8px; background: rgba(245, 158, 11, 0.12); border-left: 3px solid var(--accent-amber); border-radius: 4px; font-size: 0.75rem; color: var(--accent-amber); font-weight: 600;">
                   ⏱ Finish yesterday's ${cp.carryoverMin} min first, here, in this block (75% minimum mark: ${min75}m).
                 </div>
-              ` : ''}
+              `
+                  : ""
+              }
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <div>
                   <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-ink);">
-                    ${isOratory ? '🎙️' : '📖'} <strong>${escapeHtml(cp.courseTitle)}</strong>
+                    ${isOratory ? "🎙️" : "📖"} <strong>${escapeHtml(cp.courseTitle)}</strong>
                     <span class="text-subtle text-xs">(${cp.effortMinTarget}m effort, ${cp.lectureMinTarget}m lecture · 75% min: ${min75}m)</span>
                   </div>
                   <div class="text-subtle text-xs" style="margin-top: 2px;">
                     Target: <strong>${cp.startPosition} ➔ up to ${cp.endPosition}</strong>
-                    ${cp.source && cp.source !== 'timetable' ? `<span class="badge badge-neutral text-xs" style="margin-left: 4px;">${escapeHtml(cp.source)}</span>` : ''}
+                    ${cp.source && cp.source !== "timetable" ? `<span class="badge badge-neutral text-xs" style="margin-left: 4px;">${escapeHtml(cp.source)}</span>` : ""}
                   </div>
-                  ${Array.isArray(cp.lectureBreakdown) && cp.lectureBreakdown.length > 0 ? `
-                    <div style="margin-top: 4px; font-size: 0.73rem; color: #0369a1;">
-                      ${cp.lectureBreakdown.map(lb => `<div>• <strong>Lec ${lb.lectureNumber}: ${escapeHtml(lb.title)}</strong> (${lb.videoMinutes}m video / ${lb.effortMinutes}m effort)</div>`).join('')}
+                  ${
+                    Array.isArray(cp.lectureBreakdown) &&
+                    cp.lectureBreakdown.length > 0
+                      ? `
+                    <div style="margin-top: 4px; font-size: 0.73rem; color: var(--accent-blue);">
+                      ${cp.lectureBreakdown.map((lb) => `<div>• <strong>Lec ${lb.lectureNumber}: ${escapeHtml(lb.title)}</strong> (${lb.videoMinutes}m video / ${lb.effortMinutes}m effort)</div>`).join("")}
                     </div>
-                  ` : ''}
+                  `
+                      : ""
+                  }
                 </div>
                 <div style="display: flex; align-items: center; gap: 6px;">
                   <input type="number" class="form-input input-course-mins" data-slug="${cp.courseSlug}" min="1" max="480" value="${cp.effortMinTarget}" style="width: 64px; padding: 2px 6px; font-size: 0.75rem;" title="Minutes completed">
                   <button type="button" class="btn btn-outline btn-sm btn-log-course-mins" data-slug="${cp.courseSlug}" style="padding: 2px 8px; font-size: 0.75rem;">Log min</button>
-                  ${firstUncompleted ? `
+                  ${
+                    firstUncompleted
+                      ? `
                     <button type="button" class="btn btn-success btn-sm btn-complete-act" data-id="${firstUncompleted.activityId}" data-rem="${firstUncompleted.allocatedMinutes || cp.effortMinTarget}" style="padding: 2px 8px; font-size: 0.75rem;">✓ Done</button>
-                  ` : `
+                  `
+                      : `
                     <button type="button" class="btn btn-success btn-sm btn-complete-manual-session" data-slug="${cp.courseSlug}" data-mins="${cp.effortMinTarget}" style="padding: 2px 8px; font-size: 0.75rem;">✓ Done</button>
-                  `}
+                  `
+                  }
                 </div>
               </div>
             </div>
           `;
         } else if (assignedActs.length > 0) {
           if (hasDiscrete) {
-            const firstUncompleted = assignedActs.find((a) => a.status !== "completed");
-            const isOratory = firstUncompleted?.courseSlug === "oratory" || b.category === "oratory" || b.courseSlug === "oratory";
+            const firstUncompleted = assignedActs.find(
+              (a) => a.status !== "completed",
+            );
+            const isOratory =
+              firstUncompleted?.courseSlug === "oratory" ||
+              b.category === "oratory" ||
+              b.courseSlug === "oratory";
             innerContent = `
-              <div style="margin-top: 8px; padding: 8px 10px; background: ${isOratory ? 'rgba(147, 51, 234, 0.04)' : 'rgba(2, 132, 199, 0.04)'}; border: 1px solid ${isOratory ? 'rgba(147, 51, 234, 0.25)' : 'rgba(2, 132, 199, 0.2)'}; border-radius: 6px;">
-                ${firstUncompleted ? `
+              <div style="margin-top: 8px; padding: 8px 10px; background: ${isOratory ? "rgba(147, 51, 234, 0.04)" : "rgba(2, 132, 199, 0.04)"}; border: 1px solid ${isOratory ? "rgba(147, 51, 234, 0.25)" : "rgba(2, 132, 199, 0.2)"}; border-radius: 6px;">
+                ${
+                  firstUncompleted
+                    ? `
                   <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-ink);">
-                      ${isOratory ? '🎙️' : '📖'} ${escapeHtml(firstUncompleted.title)} <span class="text-subtle text-xs">(${firstUncompleted.allocatedMinutes}m)</span>
-                      ${isOratory ? `<span class="badge text-xs" style="background: rgba(147, 51, 234, 0.12); color: #7e22ce; margin-left: 4px;">Week ${firstUncompleted.activityNumber || 1} of 13</span>` : ''}
+                      ${isOratory ? "🎙️" : "📖"} ${escapeHtml(firstUncompleted.title)} <span class="text-subtle text-xs">(${firstUncompleted.allocatedMinutes}m)</span>
+                      ${isOratory ? `<span class="badge text-xs" style="background: rgba(147, 51, 234, 0.12); color: var(--accent-academic); margin-left: 4px;">Week ${firstUncompleted.activityNumber || 1} of 13</span>` : ""}
                     </div>
                     <div style="display: flex; align-items: center; gap: 6px;">
-                      <button type="button" class="btn btn-success btn-sm btn-complete-act" data-id="${firstUncompleted.activityId}" data-rem="${firstUncompleted.allocatedMinutes}" style="padding: 2px 8px; font-size: 0.75rem;">${isOratory ? '✓ Mark Week Done' : '✓ Mark Done'}</button>
+                      <button type="button" class="btn btn-success btn-sm btn-complete-act" data-id="${firstUncompleted.activityId}" data-rem="${firstUncompleted.allocatedMinutes}" style="padding: 2px 8px; font-size: 0.75rem;">${isOratory ? "✓ Mark Week Done" : "✓ Mark Done"}</button>
                       <button type="button" class="btn btn-outline btn-sm btn-act-headway" data-id="${firstUncompleted.activityId}" data-title="${escapeHtml(firstUncompleted.title)}" data-rem="${firstUncompleted.allocatedMinutes}" data-effort="${firstUncompleted.totalEffortMinutes || firstUncompleted.allocatedMinutes}" style="padding: 2px 6px; font-size: 0.7rem;">⏱ Log %</button>
                     </div>
                   </div>
-                ` : `
-                  <span class="text-xs" style="color: #047857; font-weight: 600;">✓ All scheduled items for this block completed!</span>
-                `}
-                ${assignedActs.filter((a) => a !== firstUncompleted).map((act) => `
+                `
+                    : `
+                  <span class="text-xs" style="color: var(--accent-green); font-weight: 600;">✓ All scheduled items for this block completed!</span>
+                `
+                }
+                ${assignedActs
+                  .filter((a) => a !== firstUncompleted)
+                  .map(
+                    (act) => `
                   <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 0; margin-top: 4px; font-size: 0.75rem; color: var(--text-muted); border-top: 1px dashed rgba(0,0,0,0.06);">
                     <span>${act.status === "completed" ? "✓ Done:" : "⏱ Next:"} <strong>${escapeHtml(act.title)}</strong> (${act.allocatedMinutes}m)</span>
                     ${act.status === "completed" ? '<span class="badge badge-success text-xs">Done</span>' : `<button type="button" class="btn btn-outline btn-sm btn-complete-act" data-id="${act.activityId}" data-rem="${act.allocatedMinutes}" style="padding: 1px 6px; font-size: 0.7rem;">✓ Mark Done</button>`}
                   </div>
-                `).join("")}
+                `,
+                  )
+                  .join("")}
               </div>
             `;
           } else {
@@ -2613,34 +3615,39 @@
                 <span style="font-size: 0.8125rem; font-weight: 600; color: var(--text-ink);">
                   🎯 ${escapeHtml(manualAct.title || b.label)} (${b.durationMinutes}m study session)
                 </span>
-                <button type="button" class="btn btn-success btn-sm btn-complete-manual-session" data-slug="${b.courseSlug || ''}" data-mins="${b.durationMinutes}" style="padding: 3px 8px; font-size: 0.75rem;">✓ Mark Done</button>
+                <button type="button" class="btn btn-success btn-sm btn-complete-manual-session" data-slug="${b.courseSlug || ""}" data-mins="${b.durationMinutes}" style="padding: 3px 8px; font-size: 0.75rem;">✓ Mark Done</button>
               </div>
             `;
           }
-        } else if (b.category === "reading" || b.matchingWork?.some((w) => w.type === "reading")) {
+        } else if (
+          b.category === "reading" ||
+          b.matchingWork?.some((w) => w.type === "reading")
+        ) {
           const rWork = b.matchingWork?.find((w) => w.type === "reading") || {};
-          const finishPromptHtml = nearFinishBook ? `
-            <div style="margin-bottom: 6px; padding: 6px 10px; background: rgba(16, 185, 129, 0.12); border-left: 3px solid #10b981; border-radius: 4px; font-size: 0.8125rem; color: #065f46; font-weight: 600;">
+          const finishPromptHtml = nearFinishBook
+            ? `
+            <div style="margin-bottom: 6px; padding: 6px 10px; background: rgba(16, 185, 129, 0.12); border-left: 3px solid var(--accent-green); border-radius: 4px; font-size: 0.8125rem; color: var(--accent-green); font-weight: 600;">
               🎉 <strong>Book Finish Prompt:</strong> Only ${nearFinishBook.totalPages - nearFinishBook.currentPage} pages left! Push through and finish "${escapeHtml(nearFinishBook.title)}" today!
             </div>
-          ` : "";
+          `
+            : "";
           innerContent = `
             <div style="margin-top: 8px; padding: 8px 10px; background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 6px;">
               ${finishPromptHtml}
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <div>
                   <div style="font-size: 0.8125rem; font-weight: 700; color: var(--text-ink);">
-                    📖 ${escapeHtml(nearFinishBook ? nearFinishBook.title : (rWork.title || "The Psychology of Money by Morgan Housel"))}
+                    📖 ${escapeHtml(nearFinishBook ? nearFinishBook.title : rWork.title || "The Psychology of Money by Morgan Housel")}
                   </div>
                   <div class="text-subtle text-xs">
                     ${nearFinishBook ? `Page ${nearFinishBook.currentPage} of ${nearFinishBook.totalPages} · Home stretch!` : "Phase 1: Foundations of Wealth & Psychology · 35m planned target"}
                   </div>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm btn-complete-reading" data-id="${nearFinishBook?._id || rWork.id || ''}" style="padding: 3px 10px; font-size: 0.75rem;">
+                <button type="button" class="btn btn-primary btn-sm btn-complete-reading" data-id="${nearFinishBook?._id || rWork.id || ""}" style="padding: 3px 10px; font-size: 0.75rem;">
                   ✓ Done Today (35m)
                 </button>
               </div>
-              <div class="text-subtle text-xs" style="margin-top: 4px; font-size: 0.72rem; color: #b45309;">
+              <div class="text-subtle text-xs" style="margin-top: 4px; font-size: 0.72rem; color: var(--accent-amber);">
                 💡 P3 Habit Protection: Keep at least 5–10m daily reading to preserve habit momentum.
               </div>
             </div>
@@ -2670,7 +3677,7 @@
         }
 
         return `
-          <div class="timetable-item ${b.category || ""} ${b.isProtected ? "protected" : ""}" style="display: block; padding: 0.75rem 0.875rem; margin-bottom: 8px; border: 1px solid var(--border-hairline); border-radius: 8px; background: var(--bg-surface);">
+          <div class="timetable-item ${b.category || ""} ${b.isProtected ? "protected" : ""}" data-sarthi-card data-sarthi-key="${b.courseSlug || ""}" style="display: block; padding: 0.75rem 0.875rem; margin-bottom: 8px; border: 1px solid var(--border-hairline); border-radius: 8px; background: var(--bg-surface);">
             <div style="display: flex; align-items: center; justify-content: space-between;">
               <div style="flex: 1; min-width: 0;">
                 <div style="display: flex; align-items: center; gap: var(--space-2);">
@@ -2701,8 +3708,13 @@
             try {
               btn.disabled = true;
               btn.textContent = "Completing...";
-              await api.put(`/courses/activities/${id}/complete`, { actualMinutes: rem });
-              showToast("Lecture marked complete! Synced to tracker & next lecture queued.", "success");
+              await api.put(`/courses/activities/${id}/complete`, {
+                actualMinutes: rem,
+              });
+              showToast(
+                "Lecture marked complete! Synced to tracker & next lecture queued.",
+                "success",
+              );
               await loadTodayData(selectedDate);
             } catch (err) {
               showToast(err.message || "Failed to complete lecture", "error");
@@ -2713,12 +3725,19 @@
         });
 
         // Partial / Headway
-        root.querySelectorAll(".btn-act-headway, .btn-advance-act").forEach((btn) => {
-          btn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            openActPartialModal(btn.dataset.id, btn.dataset.title, btn.dataset.rem, btn.dataset.effort);
+        root
+          .querySelectorAll(".btn-act-headway, .btn-advance-act")
+          .forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              openActPartialModal(
+                btn.dataset.id,
+                btn.dataset.title,
+                btn.dataset.rem,
+                btn.dataset.effort,
+              );
+            });
           });
-        });
 
         // Complete manual session
         root.querySelectorAll(".btn-complete-manual-session").forEach((btn) => {
@@ -2818,7 +3837,10 @@
         root.querySelectorAll(".btn-gym-missed").forEach((btn) => {
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            showToast("Gym session marked missed for today. Rest and recover!", "info");
+            showToast(
+              "Gym session marked missed for today. Rest and recover!",
+              "info",
+            );
           });
         });
 
@@ -2827,7 +3849,9 @@
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
             const parent = btn.parentElement;
-            const details = parent ? parent.querySelector(".night-routine-details") : null;
+            const details = parent
+              ? parent.querySelector(".night-routine-details")
+              : null;
             const arrow = btn.querySelector(".night-arrow");
             if (!details) return;
             const isHidden = details.style.display === "none";
@@ -2856,7 +3880,11 @@
         });
       }
 
-      function renderTimetable(blocks, routineHabits = [], blockAllocations = []) {
+      function renderTimetable(
+        blocks,
+        routineHabits = [],
+        blockAllocations = [],
+      ) {
         const container = document.getElementById("timetableList");
         if (blocks.length === 0) {
           container.innerHTML =
@@ -2886,21 +3914,36 @@
             const isGym = b.category === "gym" || /gym/i.test(b.label);
 
             // Find any assigned lectures/activities for this block
-            const matchingAlloc = blockAllocations.find((ba) => ba.blockId === b.blockId || (ba.startTime === b.startTime && ba.endTime === b.endTime));
-            const assignedActs = matchingAlloc ? matchingAlloc.assignedActivities || [] : [];
+            const matchingAlloc = blockAllocations.find(
+              (ba) =>
+                ba.blockId === b.blockId ||
+                (ba.startTime === b.startTime && ba.endTime === b.endTime),
+            );
+            const assignedActs = matchingAlloc
+              ? matchingAlloc.assignedActivities || []
+              : [];
 
             let assignedActsHtml = "";
             if (assignedActs.length > 0) {
-              const hasDiscrete = assignedActs.some((a) => !String(a.activityId || '').startsWith('manual_'));
+              const hasDiscrete = assignedActs.some(
+                (a) => !String(a.activityId || "").startsWith("manual_"),
+              );
               if (hasDiscrete) {
-                const totalMins = assignedActs.reduce((s, a) => s + (a.allocatedMinutes || 0), 0);
-                const firstUncompleted = assignedActs.find((a) => a.status !== 'completed');
-                const completedCount = assignedActs.filter((a) => a.status === 'completed').length;
+                const totalMins = assignedActs.reduce(
+                  (s, a) => s + (a.allocatedMinutes || 0),
+                  0,
+                );
+                const firstUncompleted = assignedActs.find(
+                  (a) => a.status !== "completed",
+                );
+                const completedCount = assignedActs.filter(
+                  (a) => a.status === "completed",
+                ).length;
 
                 assignedActsHtml = `
                   <div style="margin-top: 8px; padding: 10px 12px; background: rgba(2, 132, 199, 0.05); border: 1px solid rgba(2, 132, 199, 0.28); border-radius: 8px;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-                      <span style="font-size: 0.75rem; font-weight: 700; color: #0284c7; text-transform: uppercase; letter-spacing: 0.3px;">
+                      <span style="font-size: 0.75rem; font-weight: 700; color: var(--accent-blue); text-transform: uppercase; letter-spacing: 0.3px;">
                         📢 Target: ${escapeHtml(b.label)} (${b.durationMinutes}m block · ${totalMins}m planned)
                       </span>
                       <span class="badge badge-sky text-xs">${completedCount} / ${assignedActs.length} Completed</span>
@@ -2909,9 +3952,11 @@
                       Start with this lecture, complete it, mark done, and proceed sequentially:
                     </div>
 
-                    ${firstUncompleted ? `
-                      <div style="padding: 8px 10px; background: #ffffff; border: 1.5px solid #0284c7; border-radius: 6px; margin-bottom: 6px; box-shadow: 0 1px 3px rgba(2, 132, 199, 0.1);">
-                        <div style="font-size: 0.7rem; font-weight: 700; color: #0284c7; margin-bottom: 2px;">▶ START WITH THIS LECTURE:</div>
+                    ${
+                      firstUncompleted
+                        ? `
+                      <div style="padding: 8px 10px; background: var(--bg-surface); border: 1.5px solid var(--accent-blue); border-radius: 6px; margin-bottom: 6px; box-shadow: 0 1px 3px rgba(2, 132, 199, 0.1);">
+                        <div style="font-size: 0.7rem; font-weight: 700; color: var(--accent-blue); margin-bottom: 2px;">▶ START WITH THIS LECTURE:</div>
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
                           <span style="font-size: 0.8125rem; font-weight: 600; color: var(--text-ink);">
                             📖 ${escapeHtml(firstUncompleted.title)} <span class="text-subtle text-xs">(${firstUncompleted.allocatedMinutes}m)</span>
@@ -2919,20 +3964,29 @@
                           <button type="button" class="btn btn-success btn-sm btn-complete-act" data-id="${firstUncompleted.activityId}" data-rem="${firstUncompleted.allocatedMinutes}" style="padding: 3px 10px; font-size: 0.75rem; font-weight: 600; white-space: nowrap;">✓ Mark Done</button>
                         </div>
                       </div>
-                    ` : `
-                      <div style="padding: 6px 8px; background: rgba(16, 185, 129, 0.08); border-radius: 6px; font-size: 0.8125rem; color: #047857; font-weight: 600; margin-bottom: 6px;">
+                    `
+                        : `
+                      <div style="padding: 6px 8px; background: rgba(16, 185, 129, 0.08); border-radius: 6px; font-size: 0.8125rem; color: var(--accent-green); font-weight: 600; margin-bottom: 6px;">
                         ✓ All scheduled lectures for this block are completed! Excellent execution.
                       </div>
-                    `}
+                    `
+                    }
 
-                    ${assignedActs.filter((a) => a !== firstUncompleted).map((act) => `
+                    ${assignedActs
+                      .filter((a) => a !== firstUncompleted)
+                      .map(
+                        (act) => `
                       <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; font-size: 0.75rem; color: var(--text-muted); border-top: 1px dashed rgba(0,0,0,0.08);">
-                        <span>${act.status === 'completed' ? '✓ Completed:' : '⏱️ Next in sequence:'} <strong>${escapeHtml(act.title)}</strong> (${act.allocatedMinutes}m)</span>
-                        ${act.status === 'completed'
-                          ? '<span class="badge badge-success text-xs">Done</span>'
-                          : `<button type="button" class="btn btn-outline btn-sm btn-complete-act" data-id="${act.activityId}" data-rem="${act.allocatedMinutes}" style="padding: 1px 6px; font-size: 0.7rem;">✓ Mark Done</button>`}
+                        <span>${act.status === "completed" ? "✓ Completed:" : "⏱️ Next in sequence:"} <strong>${escapeHtml(act.title)}</strong> (${act.allocatedMinutes}m)</span>
+                        ${
+                          act.status === "completed"
+                            ? '<span class="badge badge-success text-xs">Done</span>'
+                            : `<button type="button" class="btn btn-outline btn-sm btn-complete-act" data-id="${act.activityId}" data-rem="${act.allocatedMinutes}" style="padding: 1px 6px; font-size: 0.7rem;">✓ Mark Done</button>`
+                        }
                       </div>
-                    `).join('')}
+                    `,
+                      )
+                      .join("")}
                   </div>
                 `;
               } else {
@@ -2940,14 +3994,14 @@
                 const manualAct = assignedActs[0];
                 assignedActsHtml = `
                   <div style="margin-top: 8px; padding: 10px 12px; background: rgba(2, 132, 199, 0.05); border: 1px solid rgba(2, 132, 199, 0.28); border-radius: 8px;">
-                    <div style="font-size: 0.75rem; font-weight: 700; color: #0284c7; margin-bottom: 4px; text-transform: uppercase;">
+                    <div style="font-size: 0.75rem; font-weight: 700; color: var(--accent-blue); margin-bottom: 4px; text-transform: uppercase;">
                       📢 Target: ${escapeHtml(b.label)} (${b.durationMinutes}m planned study & practice session)
                     </div>
                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
                       <span style="font-size: 0.8125rem; font-weight: 600; color: var(--text-ink);">
                         🎯 ${escapeHtml(manualAct.title || b.label)} (${b.durationMinutes}m)
                       </span>
-                      <button type="button" class="btn btn-success btn-sm btn-complete-manual-session" data-slug="${manualAct.courseSlug || b.courseSlug || ''}" data-mins="${b.durationMinutes}" style="padding: 3px 10px; font-size: 0.75rem; font-weight: 600; white-space: nowrap;">✓ Mark Session Done</button>
+                      <button type="button" class="btn btn-success btn-sm btn-complete-manual-session" data-slug="${manualAct.courseSlug || b.courseSlug || ""}" data-mins="${b.durationMinutes}" style="padding: 3px 10px; font-size: 0.75rem; font-weight: 600; white-space: nowrap;">✓ Mark Session Done</button>
                     </div>
                   </div>
                 `;
@@ -2955,7 +4009,7 @@
             }
 
             return `
-          <div class="timetable-item ${b.category || ""} ${b.isProtected ? "protected" : ""}" style="display: block; padding: 0.65rem 0.75rem;">
+          <div class="timetable-item ${b.category || ""} ${b.isProtected ? "protected" : ""}" data-sarthi-card data-sarthi-key="${b.courseSlug || ""}" style="display: block; padding: 0.65rem 0.75rem;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
               <div style="flex: 1; min-width: 0;">
                 <div style="display: flex; align-items: center; gap: var(--space-2);">
@@ -3061,7 +4115,10 @@
               await api.put(`/courses/activities/${id}/complete`, {
                 actualMinutes: rem,
               });
-              showToast("Lecture marked complete! Synced to tracker & next lecture queued.", "success");
+              showToast(
+                "Lecture marked complete! Synced to tracker & next lecture queued.",
+                "success",
+              );
               await loadTodayData(selectedDate);
             } catch (err) {
               showToast(err.message || "Failed to complete lecture", "error");
@@ -3071,29 +4128,31 @@
           });
         });
 
-        container.querySelectorAll(".btn-complete-manual-session").forEach((btn) => {
-          btn.addEventListener("click", async (e) => {
-            e.stopPropagation();
-            const slug = btn.dataset.slug;
-            const mins = parseInt(btn.dataset.mins, 10) || 45;
-            try {
-              btn.disabled = true;
-              btn.textContent = "Saving...";
-              await api.post("/execution/work", {
-                category: slug || "general",
-                minutesSpent: mins,
-                date: selectedDate,
-                notes: `Completed timetable block study session (${mins}m)`
-              });
-              showToast("Session logged and marked complete!", "success");
-              await loadTodayData(selectedDate);
-            } catch (err) {
-              showToast(err.message || "Failed to log session", "error");
-              btn.disabled = false;
-              btn.textContent = "✓ Mark Session Done";
-            }
+        container
+          .querySelectorAll(".btn-complete-manual-session")
+          .forEach((btn) => {
+            btn.addEventListener("click", async (e) => {
+              e.stopPropagation();
+              const slug = btn.dataset.slug;
+              const mins = parseInt(btn.dataset.mins, 10) || 45;
+              try {
+                btn.disabled = true;
+                btn.textContent = "Saving...";
+                await api.post("/execution/work", {
+                  category: slug || "general",
+                  minutesSpent: mins,
+                  date: selectedDate,
+                  notes: `Completed timetable block study session (${mins}m)`,
+                });
+                showToast("Session logged and marked complete!", "success");
+                await loadTodayData(selectedDate);
+              } catch (err) {
+                showToast(err.message || "Failed to log session", "error");
+                btn.disabled = false;
+                btn.textContent = "✓ Mark Session Done";
+              }
+            });
           });
-        });
 
         container.querySelectorAll(".today-routine-check").forEach((input) =>
           input.addEventListener("change", async () => {
@@ -3122,10 +4181,15 @@
           journaling: "11:30 PM–11:40 PM",
           "whole-routine": "10:30 PM–11:40 PM",
         };
-        return `<div style="margin-top:8px;padding:8px 10px;background:var(--color-bg-base);border-radius:8px">${habits.map((h) => `<label style="display:flex;align-items:center;gap:7px;padding:2px 0;font-size:.75rem"><input class="today-routine-check" type="checkbox" data-id="${h._id}" ${(h.isCompletedToday || h.checkedInToday) ? "checked" : ""} ${h.isTrackable === false ? "disabled" : ""}><span>${escapeHtml(h.title || h.name)} <span class="text-subtle">${slots[h.routineGroup] || ""}</span></span></label>`).join("")}</div>`;
+        return `<div style="margin-top:8px;padding:8px 10px;background:var(--color-bg-base);border-radius:8px">${habits.map((h) => `<label style="display:flex;align-items:center;gap:7px;padding:2px 0;font-size:.75rem"><input class="today-routine-check" type="checkbox" data-id="${h._id}" ${h.isCompletedToday || h.checkedInToday ? "checked" : ""} ${h.isTrackable === false ? "disabled" : ""}><span>${escapeHtml(h.title || h.name)} <span class="text-subtle">${slots[h.routineGroup] || ""}</span></span></label>`).join("")}</div>`;
       }
 
-      function updateNextUp(blocks, tasks, routineHabits, blockAllocations = []) {
+      function updateNextUp(
+        blocks,
+        tasks,
+        routineHabits,
+        blockAllocations = [],
+      ) {
         const box = document.getElementById("nextUpBox");
         if (box) box.style.display = "none";
       }
@@ -3164,9 +4228,9 @@
                 h.isCompletedToday ||
                 h.checkedInToday ||
                 (h.completionHistory || []).some((entry) =>
-                  String(typeof entry === "string" ? entry : entry?.date || "").startsWith(
-                    todayStr,
-                  ),
+                  String(
+                    typeof entry === "string" ? entry : entry?.date || "",
+                  ).startsWith(todayStr),
                 ),
               );
               return `
@@ -3290,12 +4354,21 @@
           .addEventListener("submit", async (e) => {
             e.preventDefault();
             const id = document.getElementById("partialTaskId").value;
-            const minutesSpent = document.getElementById(
-              "partialMinutesInput",
-            ).value;
+            const minutesSpent =
+              Number(document.getElementById("partialMinutesInput").value) || 0;
             const notes = document.getElementById("partialNoteInput").value;
+            const submitBtn = document.getElementById("btnSavePartialTask");
+
+            if (minutesSpent <= 0) {
+              showToast("Enter at least 1 minute spent.", "error");
+              return;
+            }
 
             try {
+              if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Saving...";
+              }
               await api.post(`/tasks/${id}/partial`, {
                 minutesSpent,
                 notes,
@@ -3306,6 +4379,11 @@
               await loadTodayData(selectedDate);
             } catch (err) {
               showToast(err.message, "error");
+            } finally {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Save Progress";
+              }
             }
           });
 
@@ -3355,9 +4433,14 @@
         document.querySelectorAll(".act-pct-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             const pct = parseInt(btn.dataset.pct, 10);
-            const effort = parseInt(document.getElementById("actPartialTotalEffort").value, 10) || 30;
+            const effort =
+              parseInt(
+                document.getElementById("actPartialTotalEffort").value,
+                10,
+              ) || 30;
             const computedMins = Math.max(1, Math.round(effort * (pct / 100)));
-            document.getElementById("actPartialMinutesInput").value = computedMins;
+            document.getElementById("actPartialMinutesInput").value =
+              computedMins;
             const labelEl = document.getElementById("actPartialPctLabel");
             if (labelEl) {
               labelEl.textContent = `${pct}% (~${computedMins}m of ${effort}m total)`;
@@ -3375,7 +4458,11 @@
                 document.getElementById("actPartialMinutesInput").value,
                 10,
               ) || 20;
-            const totalEffort = parseInt(document.getElementById("actPartialTotalEffort").value, 10) || 0;
+            const totalEffort =
+              parseInt(
+                document.getElementById("actPartialTotalEffort").value,
+                10,
+              ) || 0;
             const notes = document.getElementById("actPartialNoteInput").value;
             const btnSave = document.getElementById("btnSaveActPartial");
 
@@ -3461,49 +4548,64 @@
           document.getElementById("slackDayDate").value = selectedDate;
           slackDayModal?.classList.remove("hidden");
         };
-        document.getElementById("btnDeclareSlackDay")?.addEventListener("click", openSlackDayModal);
-        document.getElementById("btnOpenSlackDayTop")?.addEventListener("click", openSlackDayModal);
-        document.getElementById("closeSlackDayModalBtn")?.addEventListener("click", () => {
-          slackDayModal?.classList.add("hidden");
-        });
-        document.getElementById("cancelSlackDayBtn")?.addEventListener("click", () => {
-          slackDayModal?.classList.add("hidden");
-        });
-        document.getElementById("slackDayForm")?.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const confirmBtn = document.getElementById("confirmSlackDayBtn");
-          try {
-            if (confirmBtn) {
-              confirmBtn.disabled = true;
-              confirmBtn.textContent = "Applying...";
+        document
+          .getElementById("btnDeclareSlackDay")
+          ?.addEventListener("click", openSlackDayModal);
+        document
+          .getElementById("btnOpenSlackDayTop")
+          ?.addEventListener("click", openSlackDayModal);
+        document
+          .getElementById("closeSlackDayModalBtn")
+          ?.addEventListener("click", () => {
+            slackDayModal?.classList.add("hidden");
+          });
+        document
+          .getElementById("cancelSlackDayBtn")
+          ?.addEventListener("click", () => {
+            slackDayModal?.classList.add("hidden");
+          });
+        document
+          .getElementById("slackDayForm")
+          ?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const confirmBtn = document.getElementById("confirmSlackDayBtn");
+            try {
+              if (confirmBtn) {
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = "Applying...";
+              }
+              const res = await api.post("/planner/slack-days", {
+                date: document.getElementById("slackDayDate").value,
+                type: document.getElementById("slackDayType").value,
+                reason:
+                  document.getElementById("slackDayReason").value ||
+                  "Slack Day buffer",
+              });
+              if (res.success) {
+                const rem = res.slackDayStatus?.remaining ?? "?";
+                showToast(
+                  res.alreadyDeclared
+                    ? `Slack Day already declared for this date.`
+                    : `Slack Day declared! ${rem} remaining this month.`,
+                  "success",
+                );
+                slackDayModal?.classList.add("hidden");
+                await loadTodayData(selectedDate);
+              } else {
+                showToast(
+                  res.message || "Could not declare Slack Day",
+                  "error",
+                );
+              }
+            } catch (err) {
+              showToast(err.message || "Could not declare Slack Day", "error");
+            } finally {
+              if (confirmBtn) {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = "🛡️ Confirm Slack Day";
+              }
             }
-            const res = await api.post("/planner/slack-days", {
-              date: document.getElementById("slackDayDate").value,
-              type: document.getElementById("slackDayType").value,
-              reason: document.getElementById("slackDayReason").value || "Slack Day buffer",
-            });
-            if (res.success) {
-              const rem = res.slackDayStatus?.remaining ?? "?";
-              showToast(
-                res.alreadyDeclared
-                  ? `Slack Day already declared for this date.`
-                  : `Slack Day declared! ${rem} remaining this month.`,
-                "success",
-              );
-              slackDayModal?.classList.add("hidden");
-              await loadTodayData(selectedDate);
-            } else {
-              showToast(res.message || "Could not declare Slack Day", "error");
-            }
-          } catch (err) {
-            showToast(err.message || "Could not declare Slack Day", "error");
-          } finally {
-            if (confirmBtn) {
-              confirmBtn.disabled = false;
-              confirmBtn.textContent = "🛡️ Confirm Slack Day";
-            }
-          }
-        });
+          });
       }
 
       function openTaskModal() {
@@ -3528,9 +4630,13 @@
         document.getElementById("actPartialTitleDisplay").textContent =
           title || "Curriculum Activity";
         const effortVal = Number(totalEffort || remaining) || 30;
-        const remainingVal = Number(remaining) > 0 ? Number(remaining) : effortVal;
+        const remainingVal =
+          Number(remaining) > 0 ? Number(remaining) : effortVal;
         document.getElementById("actPartialTotalEffort").value = effortVal;
-        document.getElementById("actPartialMinutesInput").value = Math.min(remainingVal, 30);
+        document.getElementById("actPartialMinutesInput").value = Math.min(
+          remainingVal,
+          30,
+        );
         document.getElementById("actPartialNoteInput").value = "";
         const labelEl = document.getElementById("actPartialPctLabel");
         if (labelEl) labelEl.textContent = "Custom Minutes";
@@ -3541,6 +4647,79 @@
       }
 
       init();
+    </script>
+    <script type="module">
+      import { ceremony } from "../assets/js/sarthi-fx.js";
+
+      ceremony({
+        page: "dashboard",
+        title: "Aaj ka Ran",
+        line: "Today’s circle has a way through. Take the first step.",
+        draw(ctx, p, w, h, c) {
+          const clamp = (v) => Math.max(0, Math.min(v, 1));
+          const ease = (v) => 1 - Math.pow(1 - clamp(v), 3);
+          const x = w / 2,
+            rise = ease(p / 0.3),
+            y = h * (0.9 - 0.48 * rise),
+            R = Math.min(w, h) * 0.36;
+          const sun = ctx.createRadialGradient(x, y, 0, x, y, R * 1.6);
+          sun.addColorStop(0, c.gold);
+          sun.addColorStop(0.18, c.gold);
+          sun.addColorStop(0.3, "rgba(255,154,92,0.35)");
+          sun.addColorStop(1, "transparent");
+          ctx.fillStyle = sun;
+          ctx.fillRect(0, 0, w, h);
+          ctx.lineCap = "round";
+          ctx.lineWidth = 2.5;
+          for (let i = 0; i < 7; i++) {
+            const open = ease((p - 0.16 - i * 0.045) / 0.2),
+              gap = 0.15 + open * 1.5;
+            const turn = (1 - open) * (i % 2 ? 4 : -4) + Math.PI;
+            ctx.strokeStyle = i % 2 ? c.accent : c.gold;
+            ctx.beginPath();
+            ctx.arc(
+              x,
+              y,
+              R * (0.3 + i * 0.13) * rise,
+              turn + gap / 2,
+              turn - gap / 2 + Math.PI * 2,
+            );
+            ctx.stroke();
+          }
+          const fly = clamp((p - 0.48) / 0.22);
+          if (!fly) return;
+          const card = document
+            .getElementById("nextActionBox")
+            ?.getBoundingClientRect();
+          const tx = card?.width ? card.left + card.width / 2 : w * 0.8;
+          const ty = card?.width
+            ? Math.min(card.top + card.height / 2, h - 40)
+            : h * 0.3;
+          const k = ease(fly),
+            hx = tx * k,
+            hy = y + (ty - y) * k * k;
+          const angle = Math.atan2((ty - y) * 2 * k, tx);
+          ctx.translate(hx, hy);
+          ctx.rotate(angle);
+          const trail = ctx.createLinearGradient(-w * 0.35, 0, 0, 0);
+          trail.addColorStop(0, "transparent");
+          trail.addColorStop(1, c.gold);
+          ctx.strokeStyle = trail;
+          ctx.shadowColor = c.gold;
+          ctx.shadowBlur = 20;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.35, 0);
+          ctx.lineTo(0, 0);
+          ctx.lineTo(-18, -10);
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-18, 10);
+          ctx.stroke();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          const d = Math.min(devicePixelRatio || 1, w < 769 ? 1.5 : 2);
+          ctx.scale(d, d);
+        },
+      });
     </script>
   </body>
 </html>

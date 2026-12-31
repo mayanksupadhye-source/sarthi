@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import { randomUUID } from "node:crypto";
 import { User } from "../models/User.js";
-import { Setting } from "../models/Setting.js";
+import { Setting, normalizeTheme } from "../models/Setting.js";
 import { config } from "../config/env.js";
 import { seedUserData } from "../services/courseSeeder.js";
 
@@ -97,6 +97,9 @@ export async function register(req, res, next) {
 
     const token = createToken(user);
     setCookie(res, token);
+    const setting = await Setting.findOne({ userId: user._id })
+      .select("theme")
+      .lean();
 
     return res.status(201).json({
       success: true,
@@ -106,6 +109,9 @@ export async function register(req, res, next) {
         name: user.name,
         email: user.email,
         role: user.role,
+      },
+      settings: {
+        theme: normalizeTheme(setting?.theme) || "light",
       },
     });
   } catch (err) {
@@ -137,7 +143,10 @@ export async function login(req, res, next) {
     }
 
     user.lastLogin = new Date();
-    await user.save();
+    const [, setting] = await Promise.all([
+      user.save(),
+      Setting.findOne({ userId: user._id }).select("theme").lean(),
+    ]);
 
     const token = createToken(user);
     setCookie(res, token);
@@ -151,6 +160,9 @@ export async function login(req, res, next) {
         email: user.email,
         role: user.role,
       },
+      settings: {
+        theme: normalizeTheme(setting?.theme) || "light",
+      },
     });
   } catch (err) {
     next(err);
@@ -158,7 +170,11 @@ export async function login(req, res, next) {
 }
 
 export async function logout(req, res) {
-  res.clearCookie("sarthi_token");
+  res.clearCookie("sarthi_token", {
+    httpOnly: true,
+    secure: config.nodeEnv === "production",
+    sameSite: "lax",
+  });
   return res.json({ success: true, message: "Signed out successfully." });
 }
 
@@ -205,6 +221,9 @@ export async function tokenLogin(req, res, next) {
     });
 
     await user.save();
+    const setting = await Setting.findOne({ userId: user._id })
+      .select("theme")
+      .lean();
 
     return res.json({
       success: true,
@@ -217,6 +236,9 @@ export async function tokenLogin(req, res, next) {
         name: user.name,
         email: user.email,
         role: user.role,
+      },
+      settings: {
+        theme: normalizeTheme(setting?.theme) || "light",
       },
     });
   } catch (err) {
@@ -324,17 +346,22 @@ export async function tokenLogout(req, res, next) {
 
 export async function getMe(req, res, next) {
   try {
-    const user = await User.findById(req.user.id).select("-passwordHash");
+    const [user, settings] = await Promise.all([
+      User.findById(req.user.id).select("-passwordHash -refreshTokens").lean(),
+      Setting.findOne({ userId: req.user.id }).lean(),
+    ]);
     if (!user) {
       return res.status(404).json({ success: false, error: "User not found." });
     }
 
-    const settings = await Setting.findOne({ userId: user._id });
+    const normalizedSettings = settings
+      ? { ...settings, theme: normalizeTheme(settings.theme) || "light" }
+      : { theme: "light" };
 
     return res.json({
       success: true,
       user,
-      settings,
+      settings: normalizedSettings,
     });
   } catch (err) {
     next(err);

@@ -2,42 +2,345 @@
 <html lang="en">
   <head>
     <script src="../assets/js/route-guard.js"></script>
-
-<meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Evidence Locker — SARTHI</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover" />
+    <title>Evidence Locker — SARTHI (सारथी)</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
     <link rel="stylesheet" href="../assets/css/reset.css" />
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
-      .evidence-grid {
+      /* Vijay Stambh — Living Presentation Layer */
+      [data-sarthi="evidence"] .page-headline {
+        font-family: var(--font-display);
+        letter-spacing: 0.03em;
+      }
+
+      /* Hero Pillar Scene */
+      .ev-hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(18px, 3vw, 28px);
+        margin-bottom: var(--space-6);
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 1rem;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: clamp(16px, 3vw, 28px);
+        align-items: center;
+        isolation: isolate;
       }
-      .evidence-card {
-        padding: 1.1rem;
-        border: 1px solid var(--color-border);
+      .ev-hero-glow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        background: radial-gradient(
+          320px circle at var(--mx, 78%) var(--my, 30%),
+          color-mix(in srgb, var(--gold) 22%, transparent),
+          transparent 70%
+        );
+      }
+      .ev-kicker {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent-amber);
+        margin-bottom: 6px;
+      }
+      .ev-hero-title {
+        font-family: var(--font-display);
+        font-size: clamp(1.35rem, 3vw, 1.9rem);
+        font-weight: 800;
+        color: var(--text-ink);
+        line-height: 1.25;
+        margin: 0 0 8px;
+      }
+      .ev-hero-sub {
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+        line-height: 1.55;
+        margin: 0 0 14px;
+      }
+      .ev-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .ev-stat-pill {
+        flex: 1 1 120px;
+        min-width: 112px;
+        padding: 10px 14px;
         border-radius: var(--radius-md);
-        background: var(--color-bg-paper);
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
       }
-      .evidence-card h3 {
-        margin: 0 0 0.4rem;
+      .ev-stat-pill span {
+        display: block;
+        font-size: 12px;
+        color: var(--text-muted);
+        font-weight: 600;
       }
-      .evidence-card p {
-        white-space: pre-wrap;
+      .ev-stat-pill strong {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-ink);
+        line-height: 1.2;
       }
+      .ev-verse-wrap {
+        padding-top: 10px;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+      .ev-verse-wrap .sarthi-verse {
+        display: block;
+        font-size: 1.02rem;
+        line-height: 1.7;
+      }
+
+      /* Interactive Vijay Stambh SVG */
+      .ev-stage {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        min-height: 200px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-hairline);
+        background: linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--accent-blue) 12%, var(--bg-subtle)),
+          var(--bg-surface)
+        );
+        overflow: hidden;
+      }
+      .ev-stage svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .ev-parallax {
+        transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+        transform: translate(
+          calc(var(--px, 0) * var(--z, 10px)),
+          calc(var(--py, 0) * var(--z, 10px))
+        );
+      }
+      .ev-wheel {
+        transform-origin: 180px 108px;
+        transform: rotate(var(--turn, 0deg));
+        transition: transform 0.12s linear;
+      }
+      .ev-band {
+        cursor: pointer;
+        transition:
+          opacity 0.35s ease,
+          filter 0.35s ease,
+          transform 0.3s ease;
+        transform-origin: 180px center;
+      }
+      .ev-band:hover,
+      .ev-band:focus-visible {
+        filter: drop-shadow(0 0 8px var(--gold));
+        outline: none;
+      }
+      .ev-band.is-lit {
+        opacity: 1;
+      }
+      .ev-band.is-unlit {
+        opacity: 0.28;
+      }
+      .ev-pillar-cap {
+        transform-origin: 180px 44px;
+        transition: transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+      }
+      .ev-hero.is-idle .ev-pillar-cap {
+        animation: evBreathe 5.5s ease-in-out infinite;
+      }
+      @keyframes evBreathe {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-3px) scale(1.04);
+        }
+      }
+
+      /* Form card with gold line focus & traveling spark */
       .evidence-form {
-        max-width: 680px;
+        position: relative;
+        max-width: 740px;
+        padding: clamp(18px, 3vw, 26px);
+        overflow: hidden;
+        isolation: isolate;
+      }
+      .evidence-form h2 {
+        margin: 0 0 4px;
+        font-size: 1.25rem;
       }
       .evidence-form .form-group {
         margin-bottom: 1rem;
+        padding-bottom: 4px;
+        background: linear-gradient(90deg, var(--gold), var(--gold)) left bottom / 0
+          2px no-repeat;
+        transition: background-size 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .evidence-form .form-group:focus-within {
+        background-size: 100% 2px;
+      }
+      .evidence-form .form-input.ev-soft-invalid {
+        border-color: var(--accent-amber);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent);
+      }
+
+      /* Section Divider that draws on scroll */
+      .ev-section-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 2rem 0 1rem;
+        padding-bottom: 10px;
+        position: relative;
+      }
+      .ev-section-head::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1px;
+        background: linear-gradient(90deg, var(--gold), var(--border-hairline), transparent);
+        transform-origin: left;
+        transform: scaleX(var(--line-draw, 1));
+        transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .ev-section-head h2 {
+        margin: 0;
+      }
+
+      /* Evidence Grid & Carved Pillar Cards */
+      .evidence-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1rem;
+      }
+      .evidence-card {
+        position: relative;
+        padding: 1.2rem;
+        border: 1px solid var(--border-hairline);
+        border-top: 3px solid var(--sarthi-accent, var(--gold));
+        border-radius: var(--radius-lg);
+        background: var(--bg-surface);
+        color: var(--text-ink);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+        transition:
+          transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+          box-shadow 0.28s ease,
+          border-color 0.28s ease;
+        transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      }
+      .evidence-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          200px circle at var(--mx, 50%) var(--my, 0%),
+          color-mix(in srgb, var(--gold) 18%, transparent),
+          transparent 70%
+        );
+        opacity: 0;
+        transition: opacity 0.25s;
+      }
+      .evidence-card:hover::before,
+      .evidence-card:active::before {
+        opacity: 1;
+      }
+      .evidence-card:hover {
+        box-shadow: var(--shadow-lg);
+      }
+      .evidence-card.ev-pulse {
+        box-shadow:
+          0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent),
+          var(--shadow-lg);
+      }
+      .evidence-card h3 {
+        margin: 0.35rem 0 0.45rem;
+        font-family: var(--font-display);
+        font-size: 1.05rem;
+        color: var(--text-ink);
+        overflow-wrap: anywhere;
+      }
+      .evidence-card p {
+        white-space: pre-wrap;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.55;
+        margin: 0 0 0.6rem;
+        overflow-wrap: anywhere;
+      }
+      .evidence-card .btn {
+        min-height: 44px;
+      }
+
+      /* Empty scene */
+      .ev-empty {
+        grid-column: 1 / -1;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 28px 20px;
+        gap: 10px;
+      }
+      .ev-empty svg {
+        width: 96px;
+        height: 96px;
+      }
+      .ev-empty-ring {
+        transform-origin: 48px 48px;
+        animation: evSpin 24s linear infinite;
+      }
+      @keyframes evSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .ev-hero {
+          grid-template-columns: 1fr;
+        }
+        .evidence-grid {
+          grid-template-columns: 1fr;
+        }
+        .evidence-card {
+          transform: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ev-pillar-cap,
+        .ev-empty-ring {
+          animation: none !important;
+        }
+        .evidence-card,
+        .ev-parallax,
+        .ev-wheel {
+          transition: none !important;
+          transform: none !important;
+        }
       }
     </style>
   </head>
-  <body>
+  <body data-sarthi="evidence">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -45,10 +348,73 @@
             <button class="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
             <div class="page-headline">Evidence Locker</div>
           </div>
-          <div id="topbarFocusWidget"></div>
+          <div class="topbar-right">
+            <div id="topbarFocusWidget"></div>
+          </div>
         </header>
         <div class="page-container">
-          <section class="card evidence-form">
+          <!-- Living Hero: Vijay Stambh -->
+          <section class="card card-hero ev-hero" id="evHero">
+            <i class="ev-hero-glow" aria-hidden="true"></i>
+            <div>
+              <div class="ev-kicker">Vijay Stambh · विजय स्तंभ</div>
+              <h1 class="ev-hero-title">Proof that you showed up.</h1>
+              <p class="ev-hero-sub">
+                Every milestone carved here stays in your chronicle — quiet proof for the days you forget how far you have climbed.
+              </p>
+              <div class="ev-stats">
+                <div class="ev-stat-pill">
+                  <span>Carved Stones</span>
+                  <strong id="evCountStat">0</strong>
+                </div>
+                <div class="ev-stat-pill">
+                  <span>Auto-Recorded</span>
+                  <strong id="evAutoStat">0</strong>
+                </div>
+              </div>
+              <div class="ev-verse-wrap">
+                <span class="sarthi-verse">नेहाभिक्रमनाशोऽस्ति प्रत्यवायो न विद्यते</span>
+                <span>Gita 2.40 · Nothing begun in earnest is ever lost.</span>
+              </div>
+            </div>
+
+            <div class="ev-stage" id="evStage" aria-label="Interactive Vijay Stambh pillar">
+              <svg viewBox="0 0 360 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="evPillarGrad" x1="150" y1="40" x2="210" y2="230" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="var(--gold)" stop-opacity="0.95" />
+                    <stop offset="55%" stop-color="var(--accent-blue)" stop-opacity="0.45" />
+                    <stop offset="100%" stop-color="var(--accent-green)" stop-opacity="0.35" />
+                  </linearGradient>
+                </defs>
+                <!-- Depth 1: Sun wheel -->
+                <g class="ev-parallax" style="--z: 6px">
+                  <g class="ev-wheel" stroke="var(--gold)" stroke-opacity="0.35" stroke-width="1.2">
+                    <circle cx="180" cy="108" r="82" stroke-dasharray="14 8" />
+                    <circle cx="180" cy="108" r="62" stroke-dasharray="6 6" />
+                    <circle cx="180" cy="108" r="40" />
+                  </g>
+                </g>
+                <!-- Depth 2: Temple base & steps -->
+                <g class="ev-parallax" style="--z: 10px">
+                  <rect x="92" y="216" width="176" height="12" rx="4" fill="var(--bg-subtle)" stroke="var(--border-hairline)" />
+                  <rect x="116" y="204" width="128" height="12" rx="3" fill="var(--bg-surface)" stroke="var(--gold)" stroke-opacity="0.6" />
+                  <rect x="136" y="192" width="88" height="12" rx="3" fill="var(--bg-surface)" stroke="var(--gold)" stroke-opacity="0.8" />
+                </g>
+                <!-- Depth 3: Pillar & Interactive Carved Bands -->
+                <g class="ev-parallax" style="--z: 15px">
+                  <path d="M156 192 L162 56 L198 56 L204 192 Z" fill="url(#evPillarGrad)" fill-opacity="0.24" stroke="var(--gold)" stroke-width="1.5" />
+                  <g class="ev-pillar-cap">
+                    <polygon points="180,22 204,54 156,54" fill="var(--gold)" fill-opacity="0.85" stroke="var(--text-ink)" stroke-opacity="0.3" />
+                    <circle cx="180" cy="18" r="4" fill="var(--gold)" />
+                  </g>
+                  <g id="evBandsGroup"></g>
+                </g>
+              </svg>
+            </div>
+          </section>
+
+          <section class="card evidence-form" data-sarthi-card data-sarthi-key="evidence-form">
             <h2>Keep a record of what you’ve done</h2>
             <p class="text-subtle">
               Save real milestones, effort, and moments you want to remember.
@@ -97,13 +463,18 @@
               </button>
             </form>
           </section>
-          <h2 style="margin: 2rem 0 1rem">Saved evidence</h2>
+
+          <div class="ev-section-head">
+            <h2>Saved evidence</h2>
+            <span class="text-xs text-subtle" id="evHelperStatus">Tap a pillar band above to jump to a milestone</span>
+          </div>
           <div id="evidenceList" class="evidence-grid">
             <p class="text-subtle">Loading…</p>
           </div>
         </div>
       </main>
     </div>
+
     <script type="module">
       import { checkAuth } from "../assets/js/auth.js";
       import { renderLayout } from "../assets/js/nav.js";
@@ -112,8 +483,8 @@
       let profile;
       let editId = "";
       async function init() {
-        if (!(await checkAuth())) return;
         renderLayout("evidence");
+        if (!(await checkAuth())) return;
         await load();
         document
           .getElementById("evidenceForm")
@@ -137,10 +508,10 @@
               .reverse()
               .map(
                 (x) =>
-                  `<article class="evidence-card"><div class="text-xs text-subtle">${esc(x.period || "Evidence")} ${x.autoAdded ? "· Recorded automatically" : ""}</div><h3>${esc(x.title)}</h3><p>${esc(x.note || "")}</p><div class="text-xs text-subtle">${(x.tags || []).map(esc).join(" · ")}</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-outline btn-sm evidence-edit" data-id="${x._id}">Edit</button><button class="btn btn-outline btn-sm evidence-archive" data-id="${x._id}">Archive</button></div></article>`,
+                  `<article class="evidence-card" data-sarthi-card data-sarthi-key="${esc(x._id || x.title)}"><div class="text-xs text-subtle">${esc(x.period || "Evidence")} ${x.autoAdded ? "· Recorded automatically" : ""}</div><h3>${esc(x.title)}</h3><p>${esc(x.note || "")}</p><div class="text-xs text-subtle">${(x.tags || []).map(esc).join(" · ")}</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-outline btn-sm evidence-edit" data-id="${x._id}">Edit</button><button class="btn btn-outline btn-sm evidence-archive" data-id="${x._id}">Archive</button></div></article>`,
               )
               .join("")
-          : '<div class="card text-subtle">No evidence saved yet. Add a milestone when you have one to keep.</div>';
+          : `<div class="card ev-empty"><svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><circle class="ev-empty-ring" cx="48" cy="48" r="38" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="10 7"/><path d="M40 72h16M42 72V34l6-10 6 10v38" stroke="var(--accent-blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>The pillar awaits its first carving</strong><span class="text-subtle text-sm">Save one quiet win above — big or small, every stone counts.</span></div>`;
         list.querySelectorAll(".evidence-edit").forEach((b) =>
           b.addEventListener("click", () => {
             const x = rows.find((i) => i._id === b.dataset.id);
@@ -214,6 +585,260 @@
         );
       }
       init();
+    </script>
+
+    <script type="module">
+      try {
+        const still = () =>
+          matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const hero = document.getElementById("evHero");
+        const stage = document.getElementById("evStage");
+        const bandsGroup = document.getElementById("evBandsGroup");
+        const list = document.getElementById("evidenceList");
+        const form = document.getElementById("evidenceForm");
+        const countEl = document.getElementById("evCountStat");
+        const autoEl = document.getElementById("evAutoStat");
+
+        let prevCount = 0;
+        let prevAuto = 0;
+        let knownIds = new Set();
+
+        function rollNumber(el, fromVal, toVal) {
+          if (!el) return;
+          if (still() || fromVal === toVal) {
+            el.textContent = String(toVal);
+            return;
+          }
+          const start = performance.now();
+          const dur = 480;
+          const step = (now) => {
+            const p = Math.min(1, (now - start) / dur);
+            const eased = 1 - (1 - p) ** 3;
+            el.textContent = String(Math.round(fromVal + (toVal - fromVal) * eased));
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }
+
+        function syncPillarFromDOM() {
+          const cards = [...list.querySelectorAll(".evidence-card")];
+          const total = cards.length;
+          const autoCount = cards.filter((c) =>
+            c.textContent.includes("Recorded automatically"),
+          ).length;
+
+          rollNumber(countEl, prevCount, total);
+          rollNumber(autoEl, prevAuto, autoCount);
+          prevCount = total;
+          prevAuto = autoCount;
+
+          // Draw 7 carved bands along the pillar representing evidence stones
+          if (bandsGroup) {
+            bandsGroup.innerHTML = "";
+            const slots = 7;
+            for (let i = 0; i < slots; i++) {
+              const lit = i < total;
+              const y = 174 - i * 18;
+              const w = 38 - i * 1.4;
+              const x = 180 - w / 2;
+              const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+              rect.setAttribute("x", String(x));
+              rect.setAttribute("y", String(y));
+              rect.setAttribute("width", String(w));
+              rect.setAttribute("height", "11");
+              rect.setAttribute("rx", "3");
+              rect.setAttribute("tabindex", lit ? "0" : "-1");
+              rect.setAttribute("data-band-idx", String(i));
+              rect.setAttribute(
+                "fill",
+                lit ? "var(--gold)" : "var(--bg-surface)",
+              );
+              rect.setAttribute(
+                "stroke",
+                lit ? "var(--accent-amber)" : "var(--border-hairline)",
+              );
+              rect.setAttribute("class", `ev-band ${lit ? "is-lit" : "is-unlit"}`);
+              if (lit && cards[i]) {
+                const targetCard = cards[i];
+                const jump = () => {
+                  targetCard.scrollIntoView({
+                    behavior: still() ? "auto" : "smooth",
+                    block: "center",
+                  });
+                  targetCard.classList.add("ev-pulse");
+                  setTimeout(() => targetCard.classList.remove("ev-pulse"), 1400);
+                };
+                rect.addEventListener("click", jump);
+                rect.addEventListener("keydown", (ev) => {
+                  if (ev.key === "Enter" || ev.key === " ") {
+                    ev.preventDefault();
+                    jump();
+                  }
+                });
+              }
+              bandsGroup.appendChild(rect);
+            }
+          }
+
+          // Animate newly carved cards like landing arrows
+          const nextIds = new Set();
+          cards.forEach((card, idx) => {
+            const id = card.querySelector("[data-id]")?.dataset.id || String(idx);
+            nextIds.add(id);
+            if (knownIds.size > 0 && !knownIds.has(id) && !still()) {
+              card.animate(
+                [
+                  { opacity: 0, transform: "translateY(18px) scale(0.96)" },
+                  { opacity: 1, transform: "none" },
+                ],
+                { duration: 360, easing: "cubic-bezier(0.2, 1.3, 0.4, 1)" },
+              );
+            }
+            if (!card.dataset.evTiltReady) {
+              card.dataset.evTiltReady = "1";
+              card.addEventListener("pointermove", (e) => {
+                const r = card.getBoundingClientRect();
+                const mx = ((e.clientX - r.left) / r.width) * 100;
+                const my = ((e.clientY - r.top) / r.height) * 100;
+                card.style.setProperty("--mx", `${mx}%`);
+                card.style.setProperty("--my", `${my}%`);
+                if (!still() && e.pointerType === "mouse") {
+                  const nx = (mx - 50) / 50;
+                  const ny = (my - 50) / 50;
+                  card.style.setProperty("--ry", `${nx * 3}deg`);
+                  card.style.setProperty("--rx", `${-ny * 2.5}deg`);
+                }
+              });
+              card.addEventListener("pointerleave", () => {
+                card.style.removeProperty("--rx");
+                card.style.removeProperty("--ry");
+              });
+            }
+          });
+          knownIds = nextIds;
+        }
+
+        // Capture ghost petal burst when archive button is clicked
+        list?.addEventListener(
+          "click",
+          (e) => {
+            const archBtn = e.target.closest(".evidence-archive");
+            if (!archBtn || still()) return;
+            const card = archBtn.closest(".evidence-card");
+            if (!card) return;
+            const r = card.getBoundingClientRect();
+            window._evPendingGhost = { r, html: card.innerHTML };
+          },
+          true,
+        );
+
+        let ignoreObs = false;
+        const listObs = new MutationObserver(() => {
+          if (ignoreObs) return;
+          ignoreObs = true;
+          try {
+            if (window._evPendingGhost && list.children.length < prevCount && !still()) {
+              const g = document.createElement("div");
+              const { r, html } = window._evPendingGhost;
+              g.className = "evidence-card";
+              g.setAttribute("aria-hidden", "true");
+              g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;pointer-events:none;z-index:200;margin:0;`;
+              g.innerHTML = html;
+              g.querySelectorAll("[id],[name]").forEach((el) => {
+                el.removeAttribute("id");
+                el.removeAttribute("name");
+              });
+              document.body.appendChild(g);
+              g.animate(
+                [
+                  { opacity: 0.9, transform: "scale(1)" },
+                  { opacity: 0, transform: "translateY(-18px) scale(0.92)" },
+                ],
+                { duration: 340, easing: "ease-out" },
+              ).onfinish = () => g.remove();
+            }
+            window._evPendingGhost = null;
+            syncPillarFromDOM();
+          } finally {
+            ignoreObs = false;
+          }
+        });
+        if (list) listObs.observe(list, { childList: true });
+
+        // Toast-confirmed pillar carving flare
+        new MutationObserver((records) => {
+          records.forEach((rec) =>
+            rec.addedNodes.forEach((n) => {
+              if (!n.matches) return;
+              if (n.matches(".toast-success") || n.querySelector?.(".toast-success")) {
+                if (stage && !still()) {
+                  stage.animate(
+                    [
+                      { boxShadow: "0 0 0 0 color-mix(in srgb, var(--gold) 65%, transparent)" },
+                      { boxShadow: "0 0 0 18px transparent" },
+                    ],
+                    { duration: 680, easing: "ease-out" },
+                  );
+                }
+              }
+            }),
+          );
+        }).observe(document.body, { childList: true, subtree: true });
+
+        // Gentle invalid cue & form scroll on edit
+        form?.addEventListener(
+          "invalid",
+          (e) => {
+            e.target.classList.add("ev-soft-invalid");
+            setTimeout(() => e.target.classList.remove("ev-soft-invalid"), 1800);
+          },
+          true,
+        );
+        list?.addEventListener("click", (e) => {
+          if (e.target.closest(".evidence-edit")) {
+            form?.scrollIntoView({
+              behavior: still() ? "auto" : "smooth",
+              block: "nearest",
+            });
+          }
+        });
+
+        // Hero parallax & scroll wheel
+        hero?.addEventListener("pointermove", (e) => {
+          const r = hero.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width;
+          const y = (e.clientY - r.top) / r.height;
+          hero.style.setProperty("--mx", `${x * 100}%`);
+          hero.style.setProperty("--my", `${y * 100}%`);
+          if (!still() && stage) {
+            stage.style.setProperty("--px", (x - 0.5).toFixed(3));
+            stage.style.setProperty("--py", (y - 0.5).toFixed(3));
+          }
+        });
+        addEventListener(
+          "scroll",
+          () => {
+            if (!still() && stage) {
+              stage.style.setProperty("--turn", `${scrollY / 6}deg`);
+            }
+          },
+          { passive: true },
+        );
+
+        // Idle breathing
+        let idleTimer;
+        const wake = () => {
+          hero?.classList.remove("is-idle");
+          clearTimeout(idleTimer);
+          idleTimer = setTimeout(() => hero?.classList.add("is-idle"), 16000);
+        };
+        ["pointerdown", "keydown", "pointermove", "scroll"].forEach((ev) =>
+          addEventListener(ev, wake, { passive: true }),
+        );
+        wake();
+      } catch (err) {
+        console.warn("Evidence motion skipped", err);
+      }
     </script>
   </body>
 </html>

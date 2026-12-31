@@ -4,7 +4,7 @@
     <script src="../assets/js/route-guard.js"></script>
 
 <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Hackathons & Projects — SARTHI</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,11 +12,142 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
-      .hackathon-intro {
-        border-left: 4px solid var(--accent-hackathon);
-        margin-bottom: var(--space-5);
+      /* Ranbheri — Living Presentation Layer */
+      [data-sarthi="hackathons"] .page-headline {
+        font-family: var(--font-display);
+        letter-spacing: 0.03em;
       }
+      .rb-hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(18px, 3vw, 28px);
+        margin-bottom: var(--space-5);
+        border-left: 4px solid var(--flame-1);
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+        gap: clamp(16px, 3vw, 26px);
+        align-items: center;
+        isolation: isolate;
+      }
+      .rb-hero-glow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        background: radial-gradient(
+          340px circle at var(--mx, 76%) var(--my, 28%),
+          color-mix(in srgb, var(--flame-1) 20%, transparent),
+          transparent 70%
+        );
+      }
+      .rb-kicker {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent-ember);
+        margin-bottom: 6px;
+      }
+      .rb-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 12px 0;
+      }
+      .rb-stat-pill {
+        flex: 1 1 110px;
+        min-width: 100px;
+        padding: 9px 12px;
+        border-radius: var(--radius-md);
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
+      }
+      .rb-stat-pill span {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+      .rb-stat-pill strong {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--text-ink);
+        line-height: 1.2;
+      }
+      .rb-verse-wrap {
+        padding-top: 10px;
+        margin-top: 12px;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+      .rb-verse-wrap .sarthi-verse {
+        display: block;
+        font-size: 1.02rem;
+        line-height: 1.7;
+      }
+      .rb-stage {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        min-height: 190px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-hairline);
+        background: linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--flame-1) 12%, var(--bg-subtle)),
+          var(--bg-surface)
+        );
+        overflow: hidden;
+      }
+      .rb-stage svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .rb-parallax {
+        transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+        transform: translate(
+          calc(var(--px, 0) * var(--z, 10px)),
+          calc(var(--py, 0) * var(--z, 10px))
+        );
+      }
+      .rb-ripple-ring {
+        transform-origin: 180px 115px;
+        transform: rotate(var(--turn, 0deg));
+        transition: transform 0.12s linear;
+      }
+      .rb-hero.is-idle .rb-conch {
+        animation: rbBreathe 5.2s ease-in-out infinite;
+      }
+      @keyframes rbBreathe {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-3px) scale(1.04);
+        }
+      }
+      .rb-badge-sprint {
+        margin-bottom: var(--space-2);
+        background: color-mix(in srgb, var(--flame-1) 15%, transparent);
+        color: var(--accent-ember);
+      }
+      .rb-beacon-node {
+        cursor: pointer;
+        transition: transform 0.25s ease, filter 0.25s ease;
+      }
+      .rb-beacon-node:hover,
+      .rb-beacon-node:focus-visible {
+        filter: drop-shadow(0 0 8px var(--gold));
+        outline: none;
+      }
+
       .hackathon-section {
         margin: 0 auto var(--space-5);
         max-width: 1120px;
@@ -29,8 +160,34 @@
         margin-bottom: var(--space-3);
       }
       .hackathon-card {
-        border-left: 4px solid var(--accent-hackathon);
+        position: relative;
+        overflow: hidden;
+        border-left: 4px solid var(--flame-1);
         margin-bottom: var(--space-4);
+        transition:
+          transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+          box-shadow 0.25s ease;
+      }
+      .hackathon-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          240px circle at var(--mx, 50%) var(--my, 0%),
+          color-mix(in srgb, var(--gold) 16%, transparent),
+          transparent 70%
+        );
+        opacity: 0;
+        transition: opacity 0.25s;
+      }
+      .hackathon-card:hover::before {
+        opacity: 1;
+      }
+      .hackathon-card.rb-pulse {
+        box-shadow:
+          0 0 0 3px color-mix(in srgb, var(--gold) 65%, transparent),
+          var(--shadow-lg);
       }
       .hackathon-card[data-status="expired"],
       .hackathon-card[data-status="submitted"],
@@ -46,6 +203,7 @@
       }
       .hackathon-title {
         margin: var(--space-2) 0 var(--space-1);
+        font-family: var(--font-display);
         font-size: 1.25rem;
       }
       .hackathon-meta {
@@ -62,8 +220,11 @@
         flex-wrap: wrap;
         gap: var(--space-2);
       }
+      .hackathon-actions .btn {
+        min-height: 44px;
+      }
       .hackathon-progress {
-        height: 7px;
+        height: 8px;
         overflow: hidden;
         border-radius: 99px;
         background: var(--bg-subtle);
@@ -73,8 +234,8 @@
         display: block;
         height: 100%;
         border-radius: inherit;
-        background: var(--accent-hackathon);
-        transition: width 0.2s ease;
+        background: linear-gradient(90deg, var(--flame-1), var(--gold));
+        transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .hackathon-stage-grid {
         display: grid;
@@ -87,11 +248,13 @@
         padding: var(--space-3);
         border: 1px solid var(--border-hairline);
         border-radius: var(--radius-md);
-        background: var(--bg-canvas);
+        background: var(--bg-subtle);
+        transition: border-color 0.2s ease, transform 0.2s ease;
       }
       .hackathon-stage.is-current {
-        border-color: var(--accent-hackathon);
-        box-shadow: inset 0 0 0 1px var(--accent-hackathon);
+        border-color: var(--flame-1);
+        box-shadow: inset 0 0 0 1px var(--flame-1);
+        background: color-mix(in srgb, var(--flame-1) 8%, var(--bg-surface));
       }
       .hackathon-stage-name {
         font-weight: 700;
@@ -122,8 +285,8 @@
         border-radius: var(--radius-md);
       }
       .hackathon-alert.unread {
-        border-left: 3px solid var(--accent-hackathon);
-        background: var(--bg-canvas);
+        border-left: 3px solid var(--flame-1);
+        background: var(--bg-subtle);
       }
       .hackathon-alert p {
         margin: var(--space-1) 0 0;
@@ -138,7 +301,8 @@
         display: grid;
         place-items: start center;
         padding: 4vh 14px;
-        background: rgba(15, 23, 42, 0.55);
+        background: rgba(12, 7, 32, 0.65);
+        backdrop-filter: blur(4px);
       }
       .hackathon-modal-backdrop.hidden {
         display: none;
@@ -148,6 +312,17 @@
         max-height: 92vh;
         overflow: auto;
         padding: var(--space-6);
+        animation: rbUnroll 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      @keyframes rbUnroll {
+        from {
+          opacity: 0;
+          transform: translateY(14px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
       }
       .hackathon-modal-head {
         position: sticky;
@@ -158,7 +333,7 @@
         justify-content: space-between;
         gap: var(--space-3);
         padding: var(--space-3) 0;
-        background: var(--bg-elevated);
+        background: var(--bg-surface);
         border-bottom: 1px solid var(--border-hairline);
         margin-bottom: var(--space-4);
       }
@@ -199,10 +374,19 @@
         color: var(--color-p1);
       }
       .hackathon-priority[data-priority="P2"] {
-        color: var(--accent-hackathon);
+        color: var(--accent-ember);
       }
       .hackathon-priority[data-priority="P3"] {
         color: var(--text-muted);
+      }
+      .rb-soft-invalid {
+        border-color: var(--accent-amber);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent);
+      }
+      @media (max-width: 768px) {
+        .rb-hero {
+          grid-template-columns: 1fr;
+        }
       }
       @media (max-width: 760px) {
         .hackathon-stage-grid {
@@ -233,9 +417,23 @@
           flex-direction: column;
         }
       }
+      @media (prefers-reduced-motion: reduce) {
+        .rb-conch {
+          animation: none !important;
+        }
+        .rb-parallax,
+        .rb-ripple-ring,
+        .hackathon-card,
+        .hackathon-progress > span,
+        .hackathon-modal {
+          animation: none !important;
+          transition: none !important;
+          transform: none !important;
+        }
+      }
     </style>
   </head>
-  <body>
+  <body data-sarthi="hackathons">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -251,23 +449,67 @@
           </div>
         </header>
         <div class="page-container">
-          <section class="card card-hero-wave wave-motif-surge hackathon-intro">
-            <span
-              class="badge badge-primary"
-              style="
-                margin-bottom: var(--space-2);
-                background: rgba(234, 88, 12, 0.12);
-                color: var(--accent-hackathon);
-              "
-              >HIGH-VELOCITY SPRINT</span
-            >
-            <h2 style="font-size: 1.25rem; margin-bottom: var(--space-1)">
-              Project & Competition Execution
-            </h2>
-            <p class="text-subtle text-sm" style="margin: 0; max-width: 680px">
-              Coordinate stages, submission dates, repository links, and weekly
-              effort while keeping academic attendance and sleep in view.
-            </p>
+          <!-- Ranbheri Living Hero -->
+          <section class="card card-hero rb-hero" id="rbHero">
+            <i class="rb-hero-glow" aria-hidden="true"></i>
+            <div>
+              <div class="rb-kicker">Ranbheri · रणभेरी</div>
+              <span class="badge badge-primary rb-badge-sprint"
+                >HIGH-VELOCITY SPRINT</span
+              >
+              <h2 style="font-size: clamp(1.25rem, 2.8vw, 1.7rem); margin: 0 0 6px">
+                Project & Competition Execution
+              </h2>
+              <p class="text-subtle text-sm" style="margin: 0; max-width: 680px; line-height: 1.55">
+                Coordinate stages, submission dates, repository links, and weekly
+                effort while keeping academic attendance and sleep in view.
+              </p>
+
+              <div class="rb-stats">
+                <div class="rb-stat-pill">
+                  <span>Active Sprints</span>
+                  <strong id="rbActiveStat">0</strong>
+                </div>
+                <div class="rb-stat-pill">
+                  <span>Submitted / Done</span>
+                  <strong id="rbHistoryStat">0</strong>
+                </div>
+                <div class="rb-stat-pill">
+                  <span>Open Alerts</span>
+                  <strong id="rbAlertStat">0</strong>
+                </div>
+              </div>
+
+              <div class="rb-verse-wrap">
+                <span class="sarthi-verse">नियतं कुरु कर्म त्वं कर्म ज्यायो ह्यकर्मणः</span>
+                <span>Gita 3.8 · Perform your appointed duty; action is superior to inaction.</span>
+              </div>
+            </div>
+
+            <div class="rb-stage" id="rbStage" aria-label="Interactive Ranbheri War Conch">
+              <svg viewBox="0 0 360 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="rb-parallax" style="--z: 7px">
+                  <g class="rb-ripple-ring" stroke="var(--gold)" stroke-opacity="0.35" stroke-width="1.4">
+                    <circle cx="180" cy="115" r="82" stroke-dasharray="14 8" />
+                    <circle cx="180" cy="115" r="60" stroke-dasharray="8 8" />
+                  </g>
+                </g>
+                <g class="rb-parallax" style="--z: 14px">
+                  <g class="rb-conch" style="transform-origin: 180px 115px">
+                    <path
+                      d="M118 134 C112 92, 168 62, 224 88 C250 100, 248 142, 212 152 C176 162, 146 138, 166 116 C182 100, 210 108, 200 128"
+                      stroke="var(--gold)"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      fill="var(--flame-1)"
+                      fill-opacity="0.16"
+                    />
+                    <path d="M118 134 L144 166 L170 150" stroke="var(--gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  </g>
+                  <g id="rbBeaconsGroup"></g>
+                </g>
+              </svg>
+            </div>
           </section>
 
           <section
@@ -513,9 +755,10 @@
         "Active";
 
       async function init() {
+        renderLayout("hackathons");
         const user = await checkAuth();
         if (!user) return;
-        renderLayout("hackathons");
+
         renderStageInputs();
         setupEvents();
         await loadHackathons();
@@ -960,6 +1203,188 @@
       }
 
       init();
+    </script>
+
+    <script type="module">
+      try {
+        const still = () =>
+          matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const hero = document.getElementById("rbHero");
+        const stage = document.getElementById("rbStage");
+        const beaconsGroup = document.getElementById("rbBeaconsGroup");
+        const activeEl = document.getElementById("activeHackathons");
+        const historyEl = document.getElementById("hackathonHistory");
+        const alertsEl = document.getElementById("hackathonAlerts");
+        const activeStatEl = document.getElementById("rbActiveStat");
+        const historyStatEl = document.getElementById("rbHistoryStat");
+        const alertStatEl = document.getElementById("rbAlertStat");
+
+        let prevActive = 0,
+          prevHistory = 0,
+          prevAlerts = 0;
+
+        function rollNum(el, from, to) {
+          if (!el) return;
+          if (still() || from === to) {
+            el.textContent = String(to);
+            return;
+          }
+          const start = performance.now();
+          const tick = (now) => {
+            const p = Math.min(1, (now - start) / 460);
+            const e = 1 - (1 - p) ** 3;
+            el.textContent = String(Math.round(from + (to - from) * e));
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+
+        function syncArena() {
+          const activeCards = [...(activeEl?.querySelectorAll(".hackathon-card") || [])];
+          const historyCards = [...(historyEl?.querySelectorAll(".hackathon-card") || [])];
+          const unreadAlerts = (alertsEl?.querySelectorAll(".hackathon-alert.unread") || []).length;
+
+          rollNum(activeStatEl, prevActive, activeCards.length);
+          rollNum(historyStatEl, prevHistory, historyCards.length);
+          rollNum(alertStatEl, prevAlerts, unreadAlerts);
+          prevActive = activeCards.length;
+          prevHistory = historyCards.length;
+          prevAlerts = unreadAlerts;
+
+          [...activeCards, ...historyCards].forEach((card, idx) => {
+            if (!still() && !card.dataset.rbEntered) {
+              card.dataset.rbEntered = "1";
+              card.animate(
+                [
+                  { opacity: 0, transform: "translateY(14px) scale(0.98)" },
+                  { opacity: 1, transform: "none" },
+                ],
+                {
+                  duration: 320,
+                  delay: Math.min(idx * 45, 220),
+                  easing: "cubic-bezier(0.2, 1.2, 0.4, 1)",
+                  fill: "backwards",
+                },
+              );
+            }
+            if (!card.dataset.rbSpotReady) {
+              card.dataset.rbSpotReady = "1";
+              card.addEventListener("pointermove", (e) => {
+                const r = card.getBoundingClientRect();
+                card.style.setProperty(
+                  "--mx",
+                  `${((e.clientX - r.left) / r.width) * 100}%`,
+                );
+                card.style.setProperty(
+                  "--my",
+                  `${((e.clientY - r.top) / r.height) * 100}%`,
+                );
+              });
+            }
+          });
+
+          if (beaconsGroup) {
+            beaconsGroup.innerHTML = "";
+            const shown = activeCards.slice(0, 7);
+            shown.forEach((card, i) => {
+              const cx = 78 + i * 34;
+              const dot = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "circle",
+              );
+              dot.setAttribute("cx", String(cx));
+              dot.setAttribute("cy", "202");
+              dot.setAttribute("r", "6");
+              dot.setAttribute("tabindex", "0");
+              dot.setAttribute("fill", "var(--flame-1)");
+              dot.setAttribute("stroke", "var(--gold)");
+              dot.setAttribute("stroke-width", "2");
+              dot.setAttribute("class", "rb-beacon-node");
+              const jump = () => {
+                card.scrollIntoView({
+                  behavior: still() ? "auto" : "smooth",
+                  block: "center",
+                });
+                card.classList.add("rb-pulse");
+                setTimeout(() => card.classList.remove("rb-pulse"), 1400);
+              };
+              dot.addEventListener("click", jump);
+              dot.addEventListener("keydown", (ev) => {
+                if (ev.key === "Enter" || ev.key === " ") {
+                  ev.preventDefault();
+                  jump();
+                }
+              });
+              beaconsGroup.appendChild(dot);
+            });
+          }
+        }
+
+        [activeEl, historyEl, alertsEl].forEach((el) => {
+          if (el) new MutationObserver(syncArena).observe(el, { childList: true });
+        });
+
+        document.addEventListener(
+          "invalid",
+          (e) => {
+            if (e.target?.classList) {
+              e.target.classList.add("rb-soft-invalid");
+              setTimeout(() => e.target.classList.remove("rb-soft-invalid"), 1800);
+            }
+          },
+          true,
+        );
+
+        new MutationObserver((records) => {
+          records.forEach((rec) =>
+            rec.addedNodes.forEach((n) => {
+              if (n.matches?.(".toast-success") && stage && !still()) {
+                stage.animate(
+                  [
+                    { boxShadow: "0 0 0 0 color-mix(in srgb, var(--gold) 65%, transparent)" },
+                    { boxShadow: "0 0 0 18px transparent" },
+                  ],
+                  { duration: 680, easing: "ease-out" },
+                );
+              }
+            }),
+          );
+        }).observe(document.body, { childList: true, subtree: true });
+
+        hero?.addEventListener("pointermove", (e) => {
+          const r = hero.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width;
+          const y = (e.clientY - r.top) / r.height;
+          hero.style.setProperty("--mx", `${x * 100}%`);
+          hero.style.setProperty("--my", `${y * 100}%`);
+          if (!still() && stage) {
+            stage.style.setProperty("--px", (x - 0.5).toFixed(3));
+            stage.style.setProperty("--py", (y - 0.5).toFixed(3));
+          }
+        });
+        addEventListener(
+          "scroll",
+          () => {
+            if (!still() && stage) {
+              stage.style.setProperty("--turn", `${scrollY / 6}deg`);
+            }
+          },
+          { passive: true },
+        );
+
+        let idleTimer;
+        const wake = () => {
+          hero?.classList.remove("is-idle");
+          clearTimeout(idleTimer);
+          idleTimer = setTimeout(() => hero?.classList.add("is-idle"), 16000);
+        };
+        ["pointerdown", "keydown", "pointermove", "scroll"].forEach((ev) =>
+          addEventListener(ev, wake, { passive: true }),
+        );
+        wake();
+      } catch (err) {
+        console.warn("Hackathons motion skipped", err);
+      }
     </script>
   </body>
 </html>

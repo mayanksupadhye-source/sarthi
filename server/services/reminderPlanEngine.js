@@ -5,10 +5,20 @@
  */
 
 import { ScheduleTemplate } from '../models/ScheduleTemplate.js';
+import { ScheduleException } from '../models/ScheduleException.js';
+import { TimetableActivation } from '../models/TimetableActivation.js';
 import { Task } from '../models/Task.js';
 import { Hackathon } from '../models/Hackathon.js';
 import { Examination } from '../models/Examination.js';
+import { Assignment } from '../models/Assignment.js';
 import { Reward } from '../models/Reward.js';
+import {
+  ExpenseCategory,
+  MonthlyFinancialPeriod,
+  FinancialTransaction,
+  PiggyBank,
+} from '../models/Finance.js';
+import { computeMonthlyFinanceSummary } from './financeEngine.js';
 import { Setting } from '../models/Setting.js';
 import { UserProfile } from '../models/UserProfile.js';
 import { formatTime12 } from '../utils/timeFormat.js';
@@ -154,77 +164,141 @@ export async function generateReminderPlan({
     }
   }
 
-  // 2. Timetable Blocks (Templates)
-  const templates = await ScheduleTemplate.find({ userId }).lean().catch(() => []);
+  // 2. Timetable Blocks (Respecting TimetableActivation, ScheduleException, Active Custom Timetables & Days)
+  const [templates, activations, exceptions] = await Promise.all([
+    ScheduleTemplate.find({ userId }).lean().catch(() => []),
+    TimetableActivation.find({ userId }).sort({ createdAt: -1 }).lean().catch(() => []),
+    ScheduleException.find({ userId, date: { $in: dateList } }).lean().catch(() => []),
+  ]);
+
   if (templates && templates.length > 0) {
+    const activeCustoms = templates.filter(
+      (t) => t.isActive && !['weekday', 'saturday', 'sunday', 'holiday', 'exam'].includes(t.dayType)
+    );
+    const dowShortList = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
     for (const dateStr of dateList) {
-      const d = new Date(`${dateStr}T12:00:00.000+05:30`);
-      const dayOfWeek = d.getDay(); // 0 is Sunday, 6 is Saturday
-      const dayType = dayOfWeek === 0 ? 'sunday' : dayOfWeek === 6 ? 'saturday' : 'weekday';
+      const [y, mo, da] = dateStr.split('-').map(Number);
+      const dayOfWeek = new Date(Date.UTC(y, mo - 1, da)).getUTCDay();
+      const dowShort = dowShortList[dayOfWeek];
+      const defaultDayType = dayOfWeek === 0 ? 'sunday' : dayOfWeek === 6 ? 'saturday' : 'weekday';
 
-      const template = templates.find(t => t.dayType === dayType) || templates.find(t => t.isDefault) || templates[0];
-      if (template && Array.isArray(template.blocks)) {
-        for (const block of template.blocks) {
-          // Skip general rest or flexible blocks
-          if (['rest', 'flexible'].includes(block.category)) continue;
+      const activeRange = activations.find((a) => a.startDate <= dateStr && dateStr <= a.endDate);
+      const exc = exceptions.find((e) => e.date === dateStr);
 
-          // Compute lead time: 10 minutes prior to block start
-          const [hStr, mStr] = block.startTime.split(':');
-          let h = parseInt(hStr, 10);
-          let m = parseInt(mStr, 10) - 10;
-          if (m < 0) {
-            m += 60;
-            h -= 1;
-          }
-          if (h < 0) h = 0;
-          const leadTimeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      let blocks = [];
+      if (exc?.customBlocks?.length) {
+        blocks = exc.customBlocks;
+      } else {
+        const targetType = activeRange?.profileId || exc?.templateOverride || defaultDayType;
+        const matchedCustom = !activeRange && !exc
+          ? activeCustoms.find((t) => !Array.isArray(t.days) || t.days.length === 0 || t.days.includes(dowShort))
+          : null;
+        const template =
+          matchedCustom ||
+          templates.find((t) => t.slug === targetType || t.dayType === targetType) ||
+          templates.find((t) => t.isDefault) ||
+          templates[0];
+        blocks = template?.blocks || [];
+      }
 
-          if (isQuietTime(leadTimeStr, quietStart, quietEnd)) continue;
-
-          const at = kolkataToISO(dateStr, leadTimeStr);
-          const key = `timetable-${dateStr}-${block.startTime}-${(block.label || 'block').toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
-          reminders.push({
-            id: hashKeyToId(key),
-            key,
-            at,
-            title: `Upcoming: ${block.label}`,
-            body: `Scheduled ${block.durationMinutes}m block starting at ${formatTime12(block.startTime)}.`,
-            route: 'pages/timetable.html',
-            channel: 'focus',
-            kind: 'timetable'
-          });
+      for (const block of blocks) {
+        if (block.completed) continue;
+        if (['rest', 'flexible', 'breaks'].includes(String(block.category || '').toLowerCase())) continue;
+        if (Array.isArray(block.daysOfWeek) && block.daysOfWeek.length > 0 && !block.daysOfWeek.includes(dowShort)) {
+          continue;
         }
+
+        // Compute lead time: 10 minutes prior to block start
+        const [hStr, mStr] = String(block.startTime || '09:00').split(':');
+        let h = parseInt(hStr, 10);
+        let m = parseInt(mStr, 10) - 10;
+        if (m < 0) {
+          m += 60;
+          h -= 1;
+        }
+        if (h < 0) h = 0;
+        const leadTimeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+
+        if (isQuietTime(leadTimeStr, quietStart, quietEnd)) continue;
+
+        const at = kolkataToISO(dateStr, leadTimeStr);
+        const key = `timetable-${dateStr}-${block.startTime}-${(block.label || 'block').toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
+        reminders.push({
+          id: hashKeyToId(key),
+          key,
+          at,
+          title: `Upcoming: ${block.label}`,
+          body: `Scheduled ${block.durationMinutes}m block (${block.priority || 'P2'}) starting at ${formatTime12(block.startTime)}.`,
+          route: 'pages/timetable.html',
+          channel: 'focus',
+          kind: 'timetable'
+        });
       }
     }
   }
 
-  // 3. Essential P1 Tasks
-  const p1Tasks = await Task.find({
+  // 3. Priority P1 & High P2 Tasks
+  const priorityTasks = await Task.find({
     userId,
-    priority: 'P1',
-    status: { $ne: 'completed' },
+    priority: { $in: ['P1', 'P2'] },
+    status: { $nin: ['completed', 'cancelled'] },
     $or: [
       { scheduledDate: { $in: dateList } },
       { deadline: { $in: dateList } }
     ]
   }).lean().catch(() => []);
 
-  for (const task of p1Tasks) {
+  for (const task of priorityTasks) {
     const taskDate = task.scheduledDate || task.deadline;
     if (!taskDate) continue;
 
     if (!isQuietTime('10:00', quietStart, quietEnd)) {
       const at = kolkataToISO(taskDate, '10:00');
-      const key = `task-p1-${task._id.toString()}-${taskDate}`;
+      const key = `task-${(task.priority || 'p2').toLowerCase()}-${task._id.toString()}-${taskDate}`;
       reminders.push({
         id: hashKeyToId(key),
         key,
         at,
-        title: `P1 Essential: ${task.title}`,
-        body: `High-priority commitment: ${task.remainingMinutes || task.estimatedMinutes}m remaining.`,
+        title: `${task.priority || 'P1'} Target: ${task.title}`,
+        body: `Commitment scheduled: ${task.remainingMinutes || task.estimatedMinutes || 30}m remaining.`,
         route: 'pages/tasks.html',
         channel: 'deadlines',
         kind: 'focus'
+      });
+    }
+  }
+
+  // 3b. Academic Assignments (with configurable reminderDaysBefore)
+  const assignments = await Assignment.find({
+    userId,
+    status: { $nin: ['completed', 'cancelled'] },
+  }).lean().catch(() => []);
+
+  for (const asg of assignments) {
+    if (!asg.dueDate) continue;
+    const leadDays = Array.isArray(asg.reminderDaysBefore) && asg.reminderDaysBefore.length
+      ? [...new Set([0, ...asg.reminderDaysBefore])]
+      : [3, 2, 0];
+
+    for (const daysBefore of leadDays) {
+      const d = new Date(`${asg.dueDate}T00:00:00.000Z`);
+      d.setUTCDate(d.getUTCDate() - Number(daysBefore || 0));
+      const remindDate = d.toISOString().slice(0, 10);
+      if (!dateList.includes(remindDate) || isQuietTime('09:30', quietStart, quietEnd)) continue;
+
+      const at = kolkataToISO(remindDate, '09:30');
+      const key = `assignment-${asg._id.toString()}-${remindDate}-${daysBefore}`;
+      const duePhrase = daysBefore === 0 ? 'due today' : `due in ${daysBefore} day${daysBefore === 1 ? '' : 's'}`;
+      reminders.push({
+        id: hashKeyToId(key),
+        key,
+        at,
+        title: `Assignment ${duePhrase}: ${asg.title}`,
+        body: `Academic submission due on ${asg.dueDate}.`,
+        route: 'pages/academics.html',
+        channel: 'deadlines',
+        kind: 'deadline'
       });
     }
   }
@@ -311,15 +385,107 @@ export async function generateReminderPlan({
     }
   }
 
-  // 6. Unlocked Rewards Ready to Redeem
+  // 6. Financial Intelligence, Budget Thresholds, Gym & Piggy Bank Milestones
+  const activeMonthKey = todayKolkata.slice(0, 7);
+  const [finPeriod, finCats, finTxs, finPiggies] = await Promise.all([
+    MonthlyFinancialPeriod.findOne({ userId, monthKey: activeMonthKey }).lean().catch(() => null),
+    ExpenseCategory.find({ userId, isArchived: false }).lean().catch(() => []),
+    FinancialTransaction.find({ userId, monthKey: activeMonthKey }).lean().catch(() => []),
+    PiggyBank.find({ userId }).lean().catch(() => []),
+  ]);
+
+  if (finPeriod || finTxs.length > 0 || finPiggies.length > 0) {
+    const finSummary = computeMonthlyFinanceSummary({
+      monthKey: activeMonthKey,
+      period: finPeriod || { monthKey: activeMonthKey, incomeEntries: [], categoryBudgets: [] },
+      categories: finCats,
+      transactions: finTxs,
+      piggyBanks: finPiggies,
+      todayKey: todayKolkata,
+    });
+
+    const liveAlertAt = (preferredTime) => {
+      const scheduled = kolkataToISO(todayKolkata, preferredTime);
+      if (new Date(scheduled).getTime() > now.getTime() + 5000) return scheduled;
+      return new Date(now.getTime() + 25_000).toISOString();
+    };
+
+    const dismissed = new Set(finPeriod?.dismissedWarningKeys || []);
+
+    // 6a. Category 80% / Early-Month / 100% Budget Warnings & Low Balance
+    for (const w of finSummary.warnings) {
+      if (!['warning', 'exceeded'].includes(w.severity)) continue;
+      if (dismissed.has(w.key)) continue;
+      const alertTime = liveAlertAt('18:30');
+      reminders.push({
+        id: hashKeyToId(`fin-${w.key}`),
+        key: `fin-${w.key}`,
+        at: alertTime,
+        title: w.severity === 'exceeded' ? 'Budget Exceeded Alert' : 'Spending Pace Warning',
+        body: w.message,
+        route: 'pages/expenses.html#monthly',
+        channel: 'deadlines',
+        kind: 'finance',
+      });
+    }
+
+    // 6b. Monthly Income Reminder (Days 1-3 if missing)
+    if (!finSummary.hasIncome && finSummary.windowState.dayOfMonth <= 3 && !isQuietTime('10:00', quietStart, quietEnd)) {
+      const key = `fin-income-${activeMonthKey}-${todayKolkata}`;
+      reminders.push({
+        id: hashKeyToId(key),
+        key,
+        at: liveAlertAt('10:00'),
+        title: 'Log Monthly Income',
+        body: `Record your ${activeMonthKey} allowance in Expenses to activate live daily spending limits.`,
+        route: 'pages/expenses.html#income',
+        channel: 'checkin',
+        kind: 'finance',
+      });
+    }
+
+    // 6c. Recurring Gym Fee Reminder (after Day 3 if unpaid)
+    if (!finSummary.gymFeeStatus?.isPaid && finSummary.windowState.dayOfMonth >= 3 && !isQuietTime('19:00', quietStart, quietEnd)) {
+      const feeAmt = Number(finSummary.gymFeeStatus?.amount || 800);
+      const key = `fin-gym-${activeMonthKey}-${todayKolkata}`;
+      reminders.push({
+        id: hashKeyToId(key),
+        key,
+        at: liveAlertAt('19:00'),
+        title: 'Gym Fee Due This Month',
+        body: `Gym Membership (₹${feeAmt.toLocaleString('en-IN')}) is unmarked for ${activeMonthKey}.`,
+        route: 'pages/expenses.html#gym',
+        channel: 'focus',
+        kind: 'finance',
+      });
+    }
+
+    // 6d. Piggy Bank Goal Milestone Unlocked
+    for (const pb of finSummary.piggyBanks) {
+      if (pb.isLegacyUnassigned || pb.status !== 'completed') continue;
+      const key = `fin-piggy-milestone-${String(pb._id || pb.slug)}`;
+      reminders.push({
+        id: hashKeyToId(key),
+        key,
+        at: liveAlertAt('20:00'),
+        title: `Piggy Bank Goal Reached: ${pb.name}`,
+        body: `Saved ₹${Number(pb.currentBalance || 0).toLocaleString('en-IN')} of ₹${Number(pb.targetAmount || 0).toLocaleString('en-IN')}.`,
+        route: 'pages/expenses.html#piggybanks',
+        channel: 'rewards',
+        kind: 'finance',
+      });
+    }
+  }
+
+  // 7. Legacy Unlocked Rewards (fallback compatibility)
   const unlockedRewards = await Reward.find({
     userId,
     isUnlocked: true,
     isRedeemed: false
   }).lean().catch(() => []);
 
-  if (unlockedRewards.length > 0 && dateList.length > 0) {
-    const targetDate = dateList[0]; // Schedule on current day of plan
+  if (unlockedRewards.length > 0 && dateList.length > 0 && finPiggies.length === 0) {
+    const targetDate = dateList[0];
     if (!isQuietTime('20:00', quietStart, quietEnd)) {
       const at = kolkataToISO(targetDate, '20:00');
       for (const reward of unlockedRewards.slice(0, 2)) {
@@ -328,9 +494,9 @@ export async function generateReminderPlan({
           id: hashKeyToId(key),
           key,
           at,
-          title: 'Reward Unlocked!',
-          body: `You unlocked "${reward.title}". Take time to celebrate your progress.`,
-          route: 'pages/rewards.html',
+          title: 'Milestone Unlocked!',
+          body: `Saved progress from "${reward.title}" is available in Piggy Banks.`,
+          route: 'pages/expenses.html#piggybanks',
           channel: 'rewards',
           kind: 'reward'
         });

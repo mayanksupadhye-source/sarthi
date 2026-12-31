@@ -1,5 +1,31 @@
 import mongoose from "mongoose";
 
+export const VALID_PRIORITIES = ["P1", "P2", "P3", "P4"];
+
+export const PREDEFINED_TIMETABLE_CATEGORIES = [
+  { value: "academics", label: "Academics", group: "Academic & Learning" },
+  { value: "programming", label: "Programming", group: "Tech & Engineering" },
+  { value: "dsa-cp", label: "DSA & Competitive Programming", group: "Tech & Engineering" },
+  { value: "software-dev", label: "Software Development", group: "Tech & Engineering" },
+  { value: "ai-ml", label: "AI & Machine Learning", group: "Tech & Engineering" },
+  { value: "research", label: "Research & Publications", group: "Academic & Learning" },
+  { value: "hackathons", label: "Hackathons & Competitions", group: "Tech & Engineering" },
+  { value: "project-dev", label: "Project Development", group: "Tech & Engineering" },
+  { value: "business", label: "Entrepreneurship & Business", group: "Career & Growth" },
+  { value: "career", label: "Career Development", group: "Career & Growth" },
+  { value: "interview-prep", label: "Interview Preparation", group: "Career & Growth" },
+  { value: "reading", label: "Reading & Learning", group: "Academic & Learning" },
+  { value: "exam-prep", label: "Revision & Examination Preparation", group: "Academic & Learning" },
+  { value: "fitness", label: "Physical Fitness", group: "Wellness & Routine" },
+  { value: "personal-dev", label: "Personal Development", group: "Wellness & Routine" },
+  { value: "creative", label: "Creative Work", group: "Career & Growth" },
+  { value: "admin", label: "Administrative Work", group: "Operations" },
+  { value: "breaks", label: "Breaks & Recreation", group: "Wellness & Routine" },
+  { value: "other", label: "Other / Custom", group: "Operations" },
+];
+
+export const VALID_DAYS_OF_WEEK = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
 const scheduleBlockSchema = new mongoose.Schema(
   {
     blockId: { type: String, required: true },
@@ -9,22 +35,20 @@ const scheduleBlockSchema = new mongoose.Schema(
     durationMinutes: { type: Number, required: true },
     category: {
       type: String,
-      enum: [
-        "study",
-        "academics",
-        "college",
-        "gym",
-        "routine",
-        "webdev",
-        "dsa",
-        "oratory",
-        "exploration",
-        "rest",
-        "personal",
-        "flexible",
-      ],
+      trim: true,
       default: "study",
     },
+    priority: {
+      type: String,
+      enum: ["P1", "P2", "P3", "P4"],
+      default: "P2",
+    },
+    subjectOrProject: { type: String, trim: true, default: "" },
+    description: { type: String, trim: true, default: "" },
+    daysOfWeek: { type: [String], default: [] },
+    tags: { type: [String], default: [] },
+    completed: { type: Boolean, default: false },
+    completedDates: { type: [String], default: [] },
     blockType: {
       type: String,
       enum: [
@@ -61,19 +85,27 @@ const scheduleTemplateSchema = new mongoose.Schema({
   },
   dayType: {
     type: String,
-    enum: ["weekday", "saturday", "sunday", "holiday", "exam", "custom"],
+    trim: true,
     required: true,
   },
-  title: { type: String, required: true },
+  slug: { type: String, trim: true },
+  title: { type: String, required: true, trim: true },
+  description: { type: String, trim: true, default: "" },
+  days: { type: [String], default: [] },
+  customCategories: { type: [String], default: [] },
   effectiveFrom: { type: String, default: "2026-01-01", index: true }, // "YYYY-MM-DD"
   version: { type: Number, default: 1 },
   blocks: [scheduleBlockSchema],
   isDefault: { type: Boolean, default: false },
+  isActive: { type: Boolean, default: false },
+  isSystem: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },
 });
 
 scheduleTemplateSchema.index({ userId: 1, dayType: 1, effectiveFrom: -1 });
+scheduleTemplateSchema.index({ userId: 1, isActive: 1 });
+scheduleTemplateSchema.index({ userId: 1, slug: 1 });
 
 export function normalizeBlockType(block = {}) {
   const lbl = String(block.label || "").toLowerCase();
@@ -135,16 +167,33 @@ export function normalizeBlockType(block = {}) {
     "personal",
     "tea break",
     "break",
+    "breaks",
+    "fitness",
     "hostel",
   ];
   if (checklistKeywords.some((kw) => lbl.includes(kw) || cat.includes(kw))) {
     return "checklist";
   }
 
-  // 5. Course maps to active courses (Web Dev, DSA, Exploration). Progress tracked in minutes.
+  // 5. Course maps to active courses (Web Dev, DSA, Exploration, Programming, AI/ML, Research, Exam Prep). Progress tracked in minutes.
   if (
     (slug && slug !== "oratory") ||
-    ["study", "webdev", "dsa", "exploration"].includes(cat) ||
+    [
+      "study",
+      "webdev",
+      "dsa",
+      "dsa-cp",
+      "programming",
+      "software-dev",
+      "ai-ml",
+      "research",
+      "hackathons",
+      "project-dev",
+      "interview-prep",
+      "academics",
+      "exam-prep",
+      "exploration",
+    ].includes(cat) ||
     lbl.includes("dsa") ||
     lbl.includes("web dev") ||
     lbl.includes("webdev") ||

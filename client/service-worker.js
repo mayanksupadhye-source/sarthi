@@ -8,7 +8,7 @@
  *   and require active connectivity. Offline mutation queueing is not supported.
  */
 
-const CACHE_NAME = "sarthi-shell-v2.2";
+const CACHE_NAME = "sarthi-shell-v2.3";
 const STATIC_ASSETS = [
   "/",
   "/favicon.svg",
@@ -19,9 +19,14 @@ const STATIC_ASSETS = [
   "/assets/css/typography.css",
   "/assets/css/components.css",
   "/assets/css/layout.css",
+  "/assets/css/sarthi-theme.css",
   "/assets/js/api.js",
   "/assets/js/auth.js",
+  "/assets/js/route-guard.js",
   "/assets/js/nav.js",
+  "/assets/js/sarthi-fx.js",
+  "/assets/js/course-ui.js",
+  "/assets/js/capacitor-bridge.js",
   "/assets/js/toast.js",
   "/assets/js/utils.js",
 ];

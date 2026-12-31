@@ -1,0 +1,2179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script src="../assets/js/route-guard.js"></script>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Expenses — SARTHI (सारथी)</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/variables.css" />
+    <link rel="stylesheet" href="../assets/css/reset.css" />
+    <link rel="stylesheet" href="../assets/css/typography.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
+    <style>
+      /* SARTHI Expenses & Piggy Banks — Theme-Native Layout */
+      .fin-hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(18px, 3vw, 28px);
+        margin-bottom: var(--space-5);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-4);
+        border-left: 4px solid var(--gold);
+      }
+
+      .fin-month-bar {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        flex-wrap: wrap;
+      }
+
+      .fin-tabs {
+        display: inline-flex;
+        gap: 6px;
+        padding: 4px;
+        border-radius: var(--radius-pill);
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
+        margin-bottom: var(--space-5);
+      }
+
+      .fin-tab-btn {
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.875rem;
+        padding: 9px 18px;
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        min-height: 44px;
+      }
+
+      .fin-tab-btn.active {
+        background: var(--accent-blue);
+        color: var(--text-on-accent, #ffffff);
+        box-shadow: var(--shadow-md);
+      }
+
+      .fin-metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-4);
+        margin-bottom: var(--space-5);
+      }
+
+      .fin-metric-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        padding: var(--space-4);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .fin-metric-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .fin-metric-val {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--text-ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .fin-metric-val.income { color: var(--accent-blue); }
+      .fin-metric-val.expense { color: var(--accent-ember); }
+      .fin-metric-val.savings { color: var(--accent-green); }
+      .fin-metric-val.danger { color: var(--color-p1, #dc2626); }
+
+      .fin-warnings-stack {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        margin-bottom: var(--space-5);
+      }
+
+      .fin-warning-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: 10px 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-hairline);
+        background: var(--bg-surface);
+        font-size: 0.85rem;
+      }
+
+      .fin-warning-item.exceeded {
+        border-left: 4px solid var(--color-p1, #dc2626);
+        background: color-mix(in srgb, var(--color-p1, #dc2626) 10%, var(--bg-surface));
+      }
+
+      .fin-warning-item.warning {
+        border-left: 4px solid var(--gold);
+        background: color-mix(in srgb, var(--gold) 14%, var(--bg-surface));
+      }
+
+      .fin-warning-item.caution {
+        border-left: 4px solid var(--accent-amber);
+        background: color-mix(in srgb, var(--accent-amber) 10%, var(--bg-surface));
+      }
+
+      .fin-split-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: var(--space-5);
+        margin-bottom: var(--space-6);
+      }
+
+      .fin-cat-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+      }
+
+      .fin-cat-row {
+        padding: 12px 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-hairline);
+        background: var(--bg-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .fin-cat-row.exceeded {
+        border-color: var(--color-p1, #dc2626);
+      }
+
+      .fin-cat-row.warning {
+        border-color: var(--gold);
+      }
+
+      .fin-progress-track {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--text-muted) 18%, transparent);
+        overflow: hidden;
+      }
+
+      .fin-progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: var(--accent-blue);
+        transition: width 0.35s ease;
+      }
+
+      .fin-progress-fill.caution { background: var(--accent-amber); }
+      .fin-progress-fill.warning { background: var(--gold); }
+      .fin-progress-fill.exceeded { background: var(--color-p1, #dc2626); }
+      .fin-progress-fill.savings { background: var(--accent-green); }
+
+      /* Expense Calendar */
+      .fin-cal-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: var(--space-4);
+      }
+
+      .fin-cal-scroll {
+        width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .fin-cal-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        min-width: 560px;
+        gap: 2px;
+        background: var(--border-hairline);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+      }
+
+      .fin-cal-head {
+        background: var(--bg-subtle);
+        padding: 8px 4px;
+        text-align: center;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .fin-cal-cell {
+        background: var(--bg-surface);
+        min-height: 76px;
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 4px;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+
+      .fin-cal-cell:hover {
+        background: var(--bg-subtle);
+      }
+
+      .fin-cal-cell.other-month {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      .fin-cal-cell.today {
+        border: 2px solid var(--accent-blue);
+      }
+
+      .fin-cal-cell.selected {
+        background: color-mix(in srgb, var(--accent-green) 14%, var(--bg-surface));
+        border: 2px solid var(--accent-green);
+      }
+
+      .fin-cal-cell.spend-low {
+        background: color-mix(in srgb, var(--accent-green) 8%, var(--bg-surface));
+      }
+
+      .fin-cal-cell.spend-high {
+        background: color-mix(in srgb, var(--gold) 16%, var(--bg-surface));
+      }
+
+      .fin-cal-cell.spend-warn {
+        background: color-mix(in srgb, var(--color-p1, #dc2626) 13%, var(--bg-surface));
+      }
+
+      .fin-cal-week {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      /* Piggy Banks */
+      .piggy-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+        gap: var(--space-5);
+        margin-bottom: var(--space-6);
+      }
+
+      .piggy-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-lg);
+        padding: var(--space-5);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        border-top: 4px solid var(--accent-green);
+      }
+
+      .piggy-card.completed {
+        border-top-color: var(--gold);
+      }
+
+      /* Ledger Table & Rows */
+      .tx-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border-hairline);
+        flex-wrap: wrap;
+      }
+
+      .tx-row:last-child {
+        border-bottom: none;
+      }
+
+      .tx-row.reversed {
+        opacity: 0.6;
+        text-decoration: line-through;
+      }
+
+      .fin-chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+
+      .fin-quick-amt {
+        border: 1px solid var(--border-hairline);
+        background: var(--bg-subtle);
+        color: var(--text-ink);
+        border-radius: var(--radius-pill);
+        padding: 4px 12px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        min-height: 36px;
+      }
+
+      .fin-quick-amt:hover {
+        border-color: var(--accent-blue);
+        color: var(--accent-blue);
+      }
+
+      .fin-mobile-fab {
+        display: none;
+      }
+
+      @media (max-width: 1024px) {
+        .fin-metrics-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .fin-split-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .fin-cal-week {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 560px) {
+        .fin-metrics-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+        .fin-metric-val {
+          font-size: 1.15rem;
+        }
+        .fin-cal-week {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .page-wrapper {
+          padding-bottom: calc(144px + env(safe-area-inset-bottom));
+        }
+        .fin-mobile-fab {
+          display: inline-flex;
+          position: fixed;
+          right: 16px;
+          bottom: calc(88px + env(safe-area-inset-bottom));
+          z-index: 60;
+          box-shadow: var(--shadow-lg);
+          border-radius: 999px;
+          padding: 12px 18px;
+          min-height: 46px;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .fin-metrics-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body data-sarthi="expenses">
+    <div class="app-layout">
+      <main class="app-main">
+        <header class="app-topbar">
+          <div class="topbar-left">
+            <button class="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+            <div class="page-headline">Expenses &amp; Personal Finance</div>
+          </div>
+          <div class="topbar-right">
+            <div id="topbarFocusWidget"></div>
+            <button id="btnTopAddExpense" class="btn btn-primary btn-sm">
+              + Add Expense
+            </button>
+          </div>
+        </header>
+
+        <div class="page-container">
+          <!-- Financial Hero Header + Month Selector -->
+          <section class="card card-hero fin-hero">
+            <div>
+              <div class="text-xs" style="font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-amber);">
+                Kosh · Personal Financial Diary
+              </div>
+              <h1 style="margin: 4px 0 6px; font-size: clamp(1.35rem, 3vw, 1.85rem);">
+                Monthly Cashflow &amp; Piggy Banks
+              </h1>
+              <p class="text-muted text-sm" id="paceIntelligenceText" style="margin: 0;">
+                Loading your monthly cashflow and daily allowance...
+              </p>
+            </div>
+            <div class="fin-month-bar">
+              <button id="btnPrevFinMonth" class="btn btn-outline btn-sm" type="button">← Prev</button>
+              <strong id="finCurrentMonthLabel" style="min-width: 130px; text-align: center;">Month</strong>
+              <button id="btnNextFinMonth" class="btn btn-outline btn-sm" type="button">Next →</button>
+              <button id="btnResetFinMonth" class="btn btn-outline btn-sm" type="button">This Month</button>
+            </div>
+          </section>
+
+          <!-- Primary Section Tabs -->
+          <div class="fin-tabs" role="tablist" aria-label="Expenses sections">
+            <button
+              type="button"
+              role="tab"
+              id="tabMonthlyExpenses"
+              class="fin-tab-btn active"
+              aria-selected="true"
+            >
+              💸 Monthly Expenses
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tabPiggyBanks"
+              class="fin-tab-btn"
+              aria-selected="false"
+            >
+              🐷 Piggy Banks
+            </button>
+          </div>
+
+          <!-- ==================== SECTION 1: MONTHLY EXPENSES ==================== -->
+          <section id="sectionMonthlyExpenses">
+            <!-- Missing Income Alert -->
+            <div
+              id="missingIncomeBanner"
+              class="alert alert-warning"
+              style="display: none; margin-bottom: var(--space-4); align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;"
+            >
+              <div>
+                <strong>Monthly income not recorded yet</strong> — Enter your monthly allowance or income received to track your real spendable balance and daily limit.
+              </div>
+              <button id="btnBannerRecordIncome" type="button" class="btn btn-primary btn-sm">
+                + Record Monthly Income
+              </button>
+            </div>
+
+            <!-- Main 8 Summary Metrics -->
+            <div class="fin-metrics-grid">
+              <div class="fin-metric-card" data-sarthi-card>
+                <span class="fin-metric-label">Monthly Income</span>
+                <span class="fin-metric-val income" id="metricIncome">₹0</span>
+                <span class="text-xs text-subtle" id="metricIncomeSub">No entry yet</span>
+              </div>
+              <div class="fin-metric-card" data-sarthi-card>
+                <span class="fin-metric-label">Total Monthly Budget</span>
+                <span class="fin-metric-val" id="metricBudget">₹0</span>
+                <span class="text-xs text-subtle">Category spending limit</span>
+              </div>
+              <div class="fin-metric-card" data-sarthi-card>
+                <span class="fin-metric-label">Total Expenses</span>
+                <span class="fin-metric-val expense" id="metricExpenses">₹0</span>
+                <span class="text-xs text-subtle" id="metricExpensesPace">Actual month spend</span>
+              </div>
+              <div class="fin-metric-card" data-sarthi-card>
+                <span class="fin-metric-label">Available Balance</span>
+                <span class="fin-metric-val" id="metricAvailable">₹0</span>
+                <span class="text-xs text-subtle">Income − Expenses − Savings</span>
+              </div>
+              <div class="fin-metric-card" data-sarthi-card>
+                <span class="fin-metric-label">Piggy Bank Transfers</span>
+                <span class="fin-metric-val savings" id="metricSavings">₹0</span>
+                <span class="text-xs text-subtle" id="metricSavingsNet">Net saved this month</span>
+              </div>
+              <div class="fin-metric-card" data-sarthi-card>
+                <span class="fin-metric-label">Budget Utilization</span>
+                <span class="fin-metric-val" id="metricUtilization">0%</span>
+                <div class="fin-progress-track" style="margin-top: 4px;">
+                  <div id="metricUtilizationBar" class="fin-progress-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+              <div class="fin-metric-card" data-sarthi-card>
+                <span class="fin-metric-label">Days Remaining</span>
+                <span class="fin-metric-val" id="metricDaysRemaining">0</span>
+                <span class="text-xs text-subtle" id="metricDaysSub">In current cycle</span>
+              </div>
+              <div class="fin-metric-card" data-sarthi-card>
+                <span class="fin-metric-label">Daily Spending Limit</span>
+                <span class="fin-metric-val income" id="metricDailyLimit">₹0</span>
+                <span class="text-xs text-subtle" id="metricProjected">Recommended allowance/day</span>
+              </div>
+            </div>
+
+            <!-- Spending Intelligence & Budget Warnings -->
+            <div id="spendingWarningsList" class="fin-warnings-stack" style="display: none;"></div>
+
+            <!-- Income + Gym Membership Row -->
+            <div class="fin-split-grid">
+              <!-- Monthly Income Management (#income) -->
+              <div class="card" id="income">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Monthly Income &amp; Allowance</div>
+                    <div class="text-subtle text-xs">
+                      Cycle begins on the 1st; past months are preserved forever
+                    </div>
+                  </div>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button id="btnViewIncomeHistory" type="button" class="btn btn-outline btn-sm">
+                      History
+                    </button>
+                    <button id="btnOpenIncomeModal" type="button" class="btn btn-primary btn-sm">
+                      + Add Income
+                    </button>
+                  </div>
+                </div>
+                <div id="incomeEntriesList" style="display: flex; flex-direction: column; gap: 8px;">
+                  <p class="text-muted text-sm">Loading monthly income...</p>
+                </div>
+              </div>
+
+              <!-- Gym Fee Variable Monthly Cost (#gym) -->
+              <div class="card" id="gym">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Gym Membership</div>
+                    <div class="text-subtle text-xs">
+                      Configurable variable monthly fee (editable anytime)
+                    </div>
+                  </div>
+                  <span id="gymStatusBadge" class="badge badge-neutral">Unpaid</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                  <div style="display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
+                    <div class="form-group" style="margin-bottom: 0; flex: 1 1 120px;">
+                      <label class="form-label" for="gymFeeAmountInput">Monthly Amount (₹)</label>
+                      <input type="number" id="gymFeeAmountInput" class="form-input" min="0" step="1" value="800" />
+                    </div>
+                    <button id="btnSaveGymAmount" type="button" class="btn btn-outline btn-sm">
+                      Save Fee
+                    </button>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label class="form-label" for="gymPaidDateInput">Payment Date</label>
+                      <input type="date" id="gymPaidDateInput" class="form-input" />
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label class="form-label" for="gymPaymentMethodSelect">Method</label>
+                      <select id="gymPaymentMethodSelect" class="form-select">
+                        <option value="Cash">Cash</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Card">Card</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <input
+                    type="text"
+                    id="gymNoteInput"
+                    class="form-input"
+                    placeholder="Optional note (e.g. Paid monthly gym renewal)"
+                  />
+
+                  <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--bg-subtle); border: 1px solid var(--border-hairline);">
+                    <input
+                      type="checkbox"
+                      id="chkGymPaidThisMonth"
+                      style="width: 18px; height: 18px; accent-color: var(--accent-green);"
+                    />
+                    <span style="font-weight: 700; font-size: 0.9rem;">Gym fee paid this month</span>
+                  </label>
+                  <div id="gymPaymentMetaText" class="text-xs text-subtle"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Expense Calendar -->
+            <div class="card" id="expenseCalendarCard" style="margin-bottom: var(--space-6);">
+              <div class="fin-cal-toolbar">
+                <div>
+                  <div class="card-title">Expense Calendar</div>
+                  <div class="text-subtle text-xs">
+                    Select any date to inspect transactions, category splits, or log a cash expense
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <div class="cal-view-switcher" role="group" aria-label="Expense calendar view">
+                    <button type="button" class="cal-view-btn active" data-fincal-view="month">Month</button>
+                    <button type="button" class="cal-view-btn" data-fincal-view="week">Week</button>
+                    <button type="button" class="cal-view-btn" data-fincal-view="day">Day</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="finCalMonthContainer" class="fin-cal-scroll">
+                <div id="finCalGrid" class="fin-cal-grid"></div>
+              </div>
+              <div id="finCalWeekContainer" class="fin-cal-week" style="display: none;"></div>
+              <div id="finCalDayContainer" style="display: none;"></div>
+
+              <!-- Day Transaction Inspector Drawer -->
+              <div
+                id="finDayInspector"
+                style="margin-top: var(--space-4); padding: var(--space-4); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); background: var(--bg-subtle); display: none;"
+              >
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: var(--space-3);">
+                  <div>
+                    <strong id="finInspectorTitle" style="font-size: 1rem;">Date Details</strong>
+                    <div id="finInspectorSub" class="text-xs text-muted"></div>
+                  </div>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button id="btnInspectorAddExpense" type="button" class="btn btn-primary btn-sm">
+                      + Add Expense for Date
+                    </button>
+                    <button id="btnInspectorClose" type="button" class="btn btn-outline btn-sm">
+                      ✕
+                    </button>
+                  </div>
+                </div>
+                <div id="finInspectorBreakdowns" class="text-xs text-muted" style="margin-bottom: 10px;"></div>
+                <div id="finInspectorTxList" style="background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm);"></div>
+              </div>
+            </div>
+
+            <!-- Category Budgets & Spending Analytics -->
+            <div class="card" style="margin-bottom: var(--space-6);">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Category Budgets &amp; Spending</div>
+                  <div class="text-subtle text-xs">
+                    Dynamic monthly limits — Normal (&lt;70%), Caution (70–79%), Warning (80–99%), Exceeded (100%+)
+                  </div>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button id="btnNewCategory" type="button" class="btn btn-outline btn-sm">
+                    + Custom Category
+                  </button>
+                  <button id="btnOpenBudgetModal" type="button" class="btn btn-primary btn-sm">
+                    Edit Monthly Budgets
+                  </button>
+                </div>
+              </div>
+              <div id="paymentBreakdownStrip" class="fin-chip-row" style="margin-bottom: var(--space-4);"></div>
+              <div id="categoryBudgetsList" class="fin-cat-list">
+                <p class="text-muted text-sm">Loading category budgets...</p>
+              </div>
+            </div>
+
+            <!-- Unified Transaction Ledger & CSV Export -->
+            <div class="card" id="ledgerCard">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Unified Financial Ledger</div>
+                  <div class="text-subtle text-xs">
+                    All income, cash/UPI expenses, piggy bank transfers &amp; audit reversals
+                  </div>
+                </div>
+                <button id="btnExportLedgerCsv" type="button" class="btn btn-outline btn-sm">
+                  ⬇ Export CSV
+                </button>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: var(--space-4);">
+                <input
+                  type="search"
+                  id="ledgerSearchInput"
+                  class="form-input"
+                  placeholder="Search merchant or note..."
+                />
+                <select id="ledgerTypeFilter" class="form-select">
+                  <option value="all">All Types</option>
+                  <option value="expense">Expenses</option>
+                  <option value="income">Income</option>
+                  <option value="savings_deposit">Savings Deposits</option>
+                  <option value="savings_withdrawal">Savings Withdrawals</option>
+                  <option value="reversal">Reversals</option>
+                </select>
+                <select id="ledgerCategoryFilter" class="form-select">
+                  <option value="all">All Categories</option>
+                </select>
+                <select id="ledgerMethodFilter" class="form-select">
+                  <option value="all">All Payment Methods</option>
+                  <option value="Cash">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Card">Card</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div id="ledgerTransactionsList" style="border: 1px solid var(--border-hairline); border-radius: var(--radius-md);">
+                <p class="text-muted text-sm" style="padding: 16px;">Loading transactions...</p>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-3); flex-wrap: wrap; gap: 8px;">
+                <span id="ledgerPaginationInfo" class="text-xs text-muted"></span>
+                <div style="display: flex; gap: 6px;">
+                  <button id="btnLedgerPrevPage" type="button" class="btn btn-outline btn-sm">← Prev</button>
+                  <button id="btnLedgerNextPage" type="button" class="btn btn-outline btn-sm">Next →</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== SECTION 2: PIGGY BANKS ==================== -->
+          <section id="sectionPiggyBanks" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: var(--space-4);">
+              <div>
+                <h2 style="margin: 0;">Piggy Banks &amp; Savings Goals</h2>
+                <div class="text-subtle text-sm">
+                  Independent savings goals separate from expenses. Deposits transfer out of your available monthly balance.
+                </div>
+              </div>
+              <button id="btnNewPiggyBank" type="button" class="btn btn-primary btn-sm">
+                + New Piggy Bank
+              </button>
+            </div>
+
+            <!-- Legacy Rewards Unassigned Savings Banner -->
+            <div
+              id="legacySavingsBanner"
+              class="card"
+              style="display: none; margin-bottom: var(--space-5); border-left: 4px solid var(--gold);"
+            >
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div>
+                  <div class="card-title">🪙 Legacy Rewards Savings Preserved</div>
+                  <div class="text-sm text-muted" id="legacySavingsText">
+                    You have unassigned historical savings preserved from the old Rewards vault.
+                  </div>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                  <select id="legacyTargetPiggySelect" class="form-select" style="width: auto;"></select>
+                  <input type="number" id="legacyAllocateAmtInput" class="form-input" style="width: 110px;" min="1" step="1" placeholder="Amount ₹" />
+                  <button id="btnAllocateLegacy" type="button" class="btn btn-primary btn-sm">
+                    Allocate to Goal
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="piggyBanksGrid" class="piggy-grid">
+              <p class="text-muted text-sm">Loading piggy banks...</p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Mobile Quick Add Floating Action Button -->
+    <button
+      id="btnMobileQuickExpense"
+      type="button"
+      class="btn btn-primary fin-mobile-fab"
+      aria-label="Quick Add Expense"
+    >
+      + Add Expense
+    </button>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Add / Edit Expense Modal -->
+    <div id="expenseModal" class="modal-backdrop hidden">
+      <div class="modal-box" style="max-width: 520px;">
+        <div class="card-header">
+          <div class="card-title" id="expenseModalTitle">Add Daily Expense</div>
+          <button type="button" id="closeExpenseModalBtn" class="btn btn-outline btn-sm">✕</button>
+        </div>
+        <form id="expenseForm">
+          <input type="hidden" id="editExpenseId" />
+          <div class="form-group">
+            <label class="form-label" for="expAmountInput">Amount (₹) *</label>
+            <input
+              type="number"
+              id="expAmountInput"
+              class="form-input"
+              min="0.01"
+              step="0.01"
+              placeholder="e.g. 80"
+              required
+            />
+            <div class="fin-chip-row">
+              <button type="button" class="fin-quick-amt" data-quick-amt="20">+₹20</button>
+              <button type="button" class="fin-quick-amt" data-quick-amt="50">+₹50</button>
+              <button type="button" class="fin-quick-amt" data-quick-amt="100">+₹100</button>
+              <button type="button" class="fin-quick-amt" data-quick-amt="200">+₹200</button>
+              <button type="button" class="fin-quick-amt" data-quick-amt="500">+₹500</button>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+            <div class="form-group">
+              <label class="form-label" for="expCategorySelect">Category *</label>
+              <select id="expCategorySelect" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="expMethodSelect">Payment Method</label>
+              <select id="expMethodSelect" class="form-select">
+                <option value="Cash" selected>Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+            <div class="form-group">
+              <label class="form-label" for="expDateInput">Date *</label>
+              <input type="date" id="expDateInput" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="expTimeInput">Time (Optional)</label>
+              <input type="time" id="expTimeInput" class="form-input" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="expMerchantInput">Merchant / Place (Optional)</label>
+            <input type="text" id="expMerchantInput" class="form-input" placeholder="e.g. Canteen, Metro, Supermarket" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="expDescriptionInput">Description / Note</label>
+            <input type="text" id="expDescriptionInput" class="form-input" placeholder="e.g. Lunch, auto fare, stationery" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="expTagsInput">Tags (Optional, comma-separated)</label>
+            <input type="text" id="expTagsInput" class="form-input" placeholder="e.g. daily, campus, urgent" />
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: var(--space-4);">
+            <button type="button" id="cancelExpenseModalBtn" class="btn btn-outline">Cancel</button>
+            <button type="submit" id="btnSubmitExpense" class="btn btn-primary">Save Expense</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Add / Edit Monthly Income Modal -->
+    <div id="incomeModal" class="modal-backdrop hidden">
+      <div class="modal-box" style="max-width: 460px;">
+        <div class="card-header">
+          <div class="card-title" id="incomeModalTitle">Record Monthly Income</div>
+          <button type="button" id="closeIncomeModalBtn" class="btn btn-outline btn-sm">✕</button>
+        </div>
+        <form id="incomeForm">
+          <input type="hidden" id="editIncomeId" />
+          <div class="form-group">
+            <label class="form-label" for="incAmountInput">Amount Received (₹) *</label>
+            <input type="number" id="incAmountInput" class="form-input" min="1" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="incDateInput">Received Date *</label>
+            <input type="date" id="incDateInput" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="incDescInput">Description</label>
+            <input type="text" id="incDescInput" class="form-input" placeholder="e.g. Monthly home allowance" />
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" id="cancelIncomeModalBtn" class="btn btn-outline">Cancel</button>
+            <button type="submit" id="btnSubmitIncome" class="btn btn-primary">Save Income</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Monthly Category Budgets Modal -->
+    <div id="budgetsModal" class="modal-backdrop hidden">
+      <div class="modal-box" style="max-width: 560px;">
+        <div class="card-header">
+          <div class="card-title">Monthly Category Budgets</div>
+          <button type="button" id="closeBudgetsModalBtn" class="btn btn-outline btn-sm">✕</button>
+        </div>
+        <form id="budgetsForm">
+          <div id="budgetsEditorRows" style="display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; padding-right: 4px;"></div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: var(--space-4);">
+            <button type="button" id="cancelBudgetsModalBtn" class="btn btn-outline">Cancel</button>
+            <button type="submit" id="btnSaveBudgets" class="btn btn-primary">Save Monthly Budgets</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Custom Category Modal -->
+    <div id="categoryModal" class="modal-backdrop hidden">
+      <div class="modal-box" style="max-width: 440px;">
+        <div class="card-header">
+          <div class="card-title" id="categoryModalTitle">Add Custom Category</div>
+          <button type="button" id="closeCategoryModalBtn" class="btn btn-outline btn-sm">✕</button>
+        </div>
+        <form id="categoryForm">
+          <input type="hidden" id="editCategorySlug" />
+          <div style="display: grid; grid-template-columns: 76px 1fr; gap: 10px;">
+            <div class="form-group">
+              <label class="form-label" for="catEmojiInput">Icon</label>
+              <input type="text" id="catEmojiInput" class="form-input" value="🏷️" maxlength="6" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="catNameInput">Category Name *</label>
+              <input type="text" id="catNameInput" class="form-input" required placeholder="e.g. Books, Subscriptions" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="catBudgetInput">Monthly Budget (₹)</label>
+            <input type="number" id="catBudgetInput" class="form-input" min="0" step="1" value="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="catDescInput">Description (Optional)</label>
+            <input type="text" id="catDescInput" class="form-input" placeholder="Optional budget notes" />
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" id="cancelCategoryModalBtn" class="btn btn-outline">Cancel</button>
+            <button type="submit" id="btnSubmitCategory" class="btn btn-primary">Save Category</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Piggy Bank Goal Create / Edit Modal -->
+    <div id="piggyGoalModal" class="modal-backdrop hidden">
+      <div class="modal-box" style="max-width: 460px;">
+        <div class="card-header">
+          <div class="card-title" id="piggyGoalModalTitle">Savings Goal</div>
+          <button type="button" id="closePiggyGoalModalBtn" class="btn btn-outline btn-sm">✕</button>
+        </div>
+        <form id="piggyGoalForm">
+          <input type="hidden" id="editPiggyId" />
+          <div style="display: grid; grid-template-columns: 76px 1fr; gap: 10px;">
+            <div class="form-group">
+              <label class="form-label" for="piggyEmojiInput">Icon</label>
+              <input type="text" id="piggyEmojiInput" class="form-input" value="🐷" maxlength="6" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="piggyNameInput">Goal Name *</label>
+              <input type="text" id="piggyNameInput" class="form-input" required />
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+            <div class="form-group">
+              <label class="form-label" for="piggyTargetInput">Goal Amount (₹) *</label>
+              <input type="number" id="piggyTargetInput" class="form-input" min="1" step="1" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="piggyTargetDateInput">Target Date</label>
+              <input type="date" id="piggyTargetDateInput" class="form-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="piggyDescInput">Description</label>
+            <input type="text" id="piggyDescInput" class="form-input" />
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" id="cancelPiggyGoalModalBtn" class="btn btn-outline">Cancel</button>
+            <button type="submit" id="btnSubmitPiggyGoal" class="btn btn-primary">Save Goal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Piggy Bank Deposit / Withdrawal Modal -->
+    <div id="piggyTxModal" class="modal-backdrop hidden">
+      <div class="modal-box" style="max-width: 460px;">
+        <div class="card-header">
+          <div class="card-title" id="piggyTxModalTitle">Deposit into Piggy Bank</div>
+          <button type="button" id="closePiggyTxModalBtn" class="btn btn-outline btn-sm">✕</button>
+        </div>
+        <form id="piggyTxForm">
+          <input type="hidden" id="piggyTxBankId" />
+          <input type="hidden" id="piggyTxMode" value="deposit" />
+          <p class="text-sm text-muted" id="piggyTxHelper" style="margin-bottom: var(--space-3);"></p>
+          <div class="form-group">
+            <label class="form-label" for="piggyTxAmountInput">Amount (₹) *</label>
+            <input type="number" id="piggyTxAmountInput" class="form-input" min="1" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="piggyTxDateInput">Date *</label>
+            <input type="date" id="piggyTxDateInput" class="form-input" required />
+          </div>
+          <div class="form-group" id="piggyTxSourceGroup">
+            <label class="form-label" for="piggyTxSourceInput">Source (Optional)</label>
+            <input type="text" id="piggyTxSourceInput" class="form-input" value="monthly-balance" placeholder="e.g. Monthly savings, Cash jar" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" id="piggyTxNoteLabel" for="piggyTxNoteInput">Optional Note</label>
+            <input type="text" id="piggyTxNoteInput" class="form-input" />
+          </div>
+          <label id="piggyReturnBalanceLabel" style="display: none; align-items: center; gap: 8px; margin-bottom: var(--space-4); cursor: pointer;">
+            <input type="checkbox" id="piggyReturnBalanceChk" checked style="width: 16px; height: 16px; accent-color: var(--accent-green);" />
+            <span class="text-sm">Return withdrawn amount to spendable monthly balance</span>
+          </label>
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" id="cancelPiggyTxModalBtn" class="btn btn-outline">Cancel</button>
+            <button type="submit" id="btnSubmitPiggyTx" class="btn btn-primary">Confirm</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Piggy History & Income History Modal -->
+    <div id="historyModal" class="modal-backdrop hidden">
+      <div class="modal-box" style="max-width: 560px;">
+        <div class="card-header">
+          <div class="card-title" id="historyModalTitle">History</div>
+          <button type="button" id="closeHistoryModalBtn" class="btn btn-outline btn-sm">✕</button>
+        </div>
+        <div id="historyModalBody" style="max-height: 60vh; overflow-y: auto;"></div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { checkAuth } from "../assets/js/auth.js";
+      import { renderLayout } from "../assets/js/nav.js";
+      import { api, apiFetchRaw, generateOperationId } from "../assets/js/api.js";
+      import { escapeHtml, getTodayString } from "../assets/js/utils.js";
+      import { showToast } from "../assets/js/toast.js";
+      import { celebrate } from "../assets/js/sarthi-fx.js";
+
+      const state = {
+        monthKey: getTodayString().slice(0, 7),
+        calView: "month",
+        selectedDate: getTodayString(),
+        summary: null,
+        calendarData: null,
+        categories: [],
+        ledgerPage: 1,
+        ledgerTotalPages: 1,
+      };
+
+      const inr = (v) =>
+        `₹${Number(v || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+      function shiftMonth(monthKey, delta) {
+        const [y, m] = monthKey.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
+        return dt.toISOString().slice(0, 7);
+      }
+
+      function formatMonthLabel(monthKey) {
+        const [y, m] = monthKey.split("-").map(Number);
+        return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-US", {
+          timeZone: "UTC",
+          month: "long",
+          year: "numeric",
+        });
+      }
+
+      function switchSection(section) {
+        const isPiggy = section === "piggybanks";
+        document.getElementById("sectionMonthlyExpenses").style.display = isPiggy ? "none" : "block";
+        document.getElementById("sectionPiggyBanks").style.display = isPiggy ? "block" : "none";
+        document.getElementById("tabMonthlyExpenses").classList.toggle("active", !isPiggy);
+        document.getElementById("tabPiggyBanks").classList.toggle("active", isPiggy);
+        document.getElementById("tabMonthlyExpenses").setAttribute("aria-selected", String(!isPiggy));
+        document.getElementById("tabPiggyBanks").setAttribute("aria-selected", String(isPiggy));
+      }
+
+      async function loadAll() {
+        document.getElementById("finCurrentMonthLabel").textContent = formatMonthLabel(state.monthKey);
+        const [sumRes, calRes, catRes] = await Promise.all([
+          api.get("/finance/summary", { month: state.monthKey }),
+          api.get("/finance/calendar", { month: state.monthKey }),
+          api.get("/finance/categories"),
+        ]);
+        if (sumRes?.success) state.summary = sumRes.summary;
+        if (calRes?.success) state.calendarData = calRes;
+        if (catRes?.success) state.categories = catRes.categories || [];
+        renderDashboard();
+        renderExpenseCalendar();
+        renderCategories();
+        renderPiggyBanks();
+        await loadLedger();
+      }
+
+      function renderDashboard() {
+        const s = state.summary;
+        if (!s) return;
+
+        document.getElementById("paceIntelligenceText").textContent = s.paceMessage || "";
+        const missingBanner = document.getElementById("missingIncomeBanner");
+        missingBanner.style.display = s.hasIncome ? "none" : "flex";
+
+        document.getElementById("metricIncome").textContent = s.hasIncome ? inr(s.totalIncome) : "Missing";
+        document.getElementById("metricIncomeSub").textContent = s.hasIncome
+          ? `${s.incomeEntries.length} income entry`
+          : "Record income received";
+        document.getElementById("metricBudget").textContent = inr(s.totalBudget);
+        document.getElementById("metricExpenses").textContent = inr(s.totalExpenses);
+        document.getElementById("metricExpensesPace").textContent = `Pace: ${inr(s.currentDailySpendPace)}/day`;
+
+        const availEl = document.getElementById("metricAvailable");
+        availEl.textContent = inr(s.availableBalance);
+        availEl.className = `fin-metric-val ${s.availableBalance < 0 ? "danger" : "savings"}`;
+
+        document.getElementById("metricSavings").textContent = inr(s.netSavingsTransfers);
+        document.getElementById("metricSavingsNet").textContent =
+          s.totalSavingsReturnedWithdrawals > 0
+            ? `${inr(s.totalSavingsDeposits)} in − ${inr(s.totalSavingsReturnedWithdrawals)} returned`
+            : "Transferred to piggy banks";
+
+        document.getElementById("metricUtilization").textContent = `${s.overallBudgetUtilization}%`;
+        const uBar = document.getElementById("metricUtilizationBar");
+        uBar.style.width = `${Math.min(100, s.overallBudgetUtilization)}%`;
+        uBar.className = `fin-progress-fill ${s.overallWarningLevel || ""}`;
+
+        document.getElementById("metricDaysRemaining").textContent = String(s.windowState?.daysRemaining ?? 0);
+        document.getElementById("metricDaysSub").textContent = s.windowState?.isCurrentMonth
+          ? `Day ${s.windowState.dayOfMonth} of ${s.windowState.totalDays}`
+          : s.monthKey;
+
+        document.getElementById("metricDailyLimit").textContent = s.hasIncome
+          ? inr(s.dailyRecommendedAllowance)
+          : "—";
+        document.getElementById("metricProjected").textContent = s.windowState?.isCurrentMonth
+          ? `Projected month: ${inr(s.projectedMonthEndExpenses)}`
+          : "Cycle finished";
+
+        // Spending Warnings
+        const warnHost = document.getElementById("spendingWarningsList");
+        const warnings = s.warnings || [];
+        if (warnings.length === 0) {
+          warnHost.style.display = "none";
+          warnHost.innerHTML = "";
+        } else {
+          warnHost.style.display = "flex";
+          warnHost.innerHTML = warnings
+            .map(
+              (w) => `
+              <div class="fin-warning-item ${escapeHtml(w.severity)}">
+                <div>
+                  <strong>${w.severity === "exceeded" ? "⚠ Overspent" : w.severity === "warning" ? "⚠ Alert" : "Notice"}:</strong>
+                  ${escapeHtml(w.message)}
+                </div>
+                <span class="badge badge-neutral">${escapeHtml(w.categorySlug)}</span>
+              </div>
+            `,
+            )
+            .join("");
+        }
+
+        // Income Entries
+        const incList = document.getElementById("incomeEntriesList");
+        if (!s.incomeEntries || s.incomeEntries.length === 0) {
+          incList.innerHTML =
+            '<p class="text-muted text-sm">No monthly income recorded yet. Click "+ Add Income" to record when you received your allowance.</p>';
+        } else {
+          incList.innerHTML = s.incomeEntries
+            .map(
+              (e) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:var(--radius-sm);background:var(--bg-subtle);border:1px solid var(--border-hairline);">
+                <div>
+                  <strong style="color:var(--accent-blue);">${inr(e.amount)}</strong>
+                  <span class="text-xs text-muted"> · ${escapeHtml(e.receivedDate)}</span>
+                  <div class="text-xs text-subtle">${escapeHtml(e.description || "Monthly income")}</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-outline btn-xs btn-edit-income" data-id="${e._id}" data-amt="${e.amount}" data-date="${escapeHtml(e.receivedDate)}" data-desc="${escapeHtml(e.description || "")}">Edit</button>
+                  <button type="button" class="btn btn-outline btn-xs btn-del-income" data-id="${e._id}">✕</button>
+                </div>
+              </div>
+            `,
+            )
+            .join("");
+
+          incList.querySelectorAll(".btn-edit-income").forEach((b) => {
+            b.addEventListener("click", () => {
+              document.getElementById("editIncomeId").value = b.dataset.id;
+              document.getElementById("incomeModalTitle").textContent = "Edit Income Entry";
+              document.getElementById("incAmountInput").value = b.dataset.amt;
+              document.getElementById("incDateInput").value = b.dataset.date;
+              document.getElementById("incDescInput").value = b.dataset.desc;
+              document.getElementById("incomeModal").classList.remove("hidden");
+            });
+          });
+          incList.querySelectorAll(".btn-del-income").forEach((b) => {
+            b.addEventListener("click", async () => {
+              if (!confirm("Remove this income entry? A correction entry will be preserved in the ledger.")) return;
+              try {
+                await api.delete(`/finance/income/${b.dataset.id}`);
+                showToast("Income entry adjusted in ledger.", "success");
+                await loadAll();
+              } catch (err) {
+                showToast(err.message, "error");
+              }
+            });
+          });
+        }
+
+        // Gym Membership
+        const g = s.gymFeeStatus || { amount: 800, isPaid: false };
+        document.getElementById("gymFeeAmountInput").value = g.amount ?? 800;
+        document.getElementById("gymPaidDateInput").value = g.paidDate || getTodayString();
+        document.getElementById("gymPaymentMethodSelect").value = g.paymentMethod || "Cash";
+        document.getElementById("gymNoteInput").value = g.note || "";
+        const chkGym = document.getElementById("chkGymPaidThisMonth");
+        chkGym.checked = Boolean(g.isPaid);
+        const gymBadge = document.getElementById("gymStatusBadge");
+        gymBadge.textContent = g.isPaid ? `Paid (${inr(g.amount)})` : "Unpaid";
+        gymBadge.className = `badge ${g.isPaid ? "badge-success" : "badge-neutral"}`;
+        document.getElementById("gymPaymentMetaText").textContent = g.isPaid
+          ? `Paid on ${g.paidDate} via ${g.paymentMethod}. Uncheck to safely log a reversal.`
+          : `Editable template (${inr(g.amount)}). Checking the box records a real Gym expense.`;
+      }
+
+      function renderExpenseCalendar() {
+        const calDays = state.calendarData?.days || {};
+        const dailyLimit = Number(state.summary?.dailyRecommendedAllowance || 0);
+        const [year, month] = state.monthKey.split("-").map(Number);
+        const todayStr = getTodayString();
+
+        document.querySelectorAll("[data-fincal-view]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.fincalView === state.calView);
+        });
+
+        const monthBox = document.getElementById("finCalMonthContainer");
+        const weekBox = document.getElementById("finCalWeekContainer");
+        const dayBox = document.getElementById("finCalDayContainer");
+
+        const intensityClass = (spent) => {
+          if (!spent || spent <= 0) return "";
+          if (dailyLimit > 0 && spent > dailyLimit * 1.5) return "spend-warn";
+          if (dailyLimit > 0 && spent > dailyLimit) return "spend-high";
+          if (spent >= 500) return "spend-high";
+          return "spend-low";
+        };
+
+        if (state.calView === "week") {
+          monthBox.style.display = "none";
+          dayBox.style.display = "none";
+          weekBox.style.display = "grid";
+          const [ay, am, ad] = (state.selectedDate || `${state.monthKey}-01`).split("-").map(Number);
+          const anchor = new Date(Date.UTC(ay, am - 1, ad));
+          const start = new Date(Date.UTC(ay, am - 1, ad - anchor.getUTCDay()));
+          weekBox.innerHTML = Array.from({ length: 7 }, (_, i) => {
+            const dk = new Date(start.getTime() + i * 86400000).toISOString().slice(0, 10);
+            const info = calDays[dk];
+            const spent = info?.totalSpent || 0;
+            const cls = [
+              "fin-cal-cell",
+              intensityClass(spent),
+              dk === todayStr ? "today" : "",
+              dk === state.selectedDate ? "selected" : "",
+            ].filter(Boolean).join(" ");
+            return `
+              <div class="${cls}" style="border-radius:var(--radius-sm);border:1px solid var(--border-hairline);min-height:110px;" data-cal-date="${dk}">
+                <div style="display:flex;justify-content:space-between;">
+                  <strong>${dk}</strong>
+                  <span class="text-xs text-subtle">${info?.txCount || 0} tx</span>
+                </div>
+                <strong style="font-size:1rem;color:${spent > 0 ? "var(--accent-ember)" : "var(--text-subtle)"};">${spent > 0 ? inr(spent) : "₹0"}</strong>
+              </div>
+            `;
+          }).join("");
+          weekBox.querySelectorAll("[data-cal-date]").forEach((c) => {
+            c.addEventListener("click", () => openDayInspector(c.dataset.calDate));
+          });
+          return;
+        }
+
+        if (state.calView === "day") {
+          monthBox.style.display = "none";
+          weekBox.style.display = "none";
+          dayBox.style.display = "block";
+          const dk = state.selectedDate || `${state.monthKey}-01`;
+          const info = calDays[dk];
+          dayBox.innerHTML = `
+            <div style="padding:12px;border:1px solid var(--border-hairline);border-radius:var(--radius-md);background:var(--bg-subtle);">
+              <strong>${escapeHtml(dk)}</strong> — Spent: <strong style="color:var(--accent-ember);">${inr(info?.totalSpent || 0)}</strong> (${info?.txCount || 0} expense(s))
+            </div>
+          `;
+          openDayInspector(dk);
+          return;
+        }
+
+        monthBox.style.display = "";
+        weekBox.style.display = "none";
+        dayBox.style.display = "none";
+
+        const grid = document.getElementById("finCalGrid");
+        const firstDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+        const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+        const prevDays = new Date(Date.UTC(year, month - 1, 0)).getUTCDate();
+
+        let html = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+          .map((d) => `<div class="fin-cal-head">${d}</div>`)
+          .join("");
+
+        for (let i = firstDow - 1; i >= 0; i--) {
+          html += `<div class="fin-cal-cell other-month"><span>${prevDays - i}</span></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dk = `${state.monthKey}-${String(d).padStart(2, "0")}`;
+          const info = calDays[dk];
+          const spent = info?.totalSpent || 0;
+          const cnt = info?.txCount || 0;
+          const cls = [
+            "fin-cal-cell",
+            intensityClass(spent),
+            dk === todayStr ? "today" : "",
+            dk === state.selectedDate ? "selected" : "",
+          ].filter(Boolean).join(" ");
+
+          html += `
+            <div class="${cls}" data-cal-date="${dk}">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:0.82rem;">${d}</strong>
+                ${cnt > 0 ? `<span class="badge badge-neutral" style="font-size:0.65rem;">${cnt}</span>` : ""}
+              </div>
+              <div style="font-size:0.78rem;font-weight:700;color:${spent > 0 ? "var(--accent-ember)" : "var(--text-subtle)"};">
+                ${spent > 0 ? inr(spent) : "—"}
+              </div>
+            </div>
+          `;
+        }
+
+        grid.innerHTML = html;
+        grid.querySelectorAll("[data-cal-date]").forEach((cell) => {
+          cell.addEventListener("click", () => {
+            state.selectedDate = cell.dataset.calDate;
+            renderExpenseCalendar();
+            openDayInspector(cell.dataset.calDate);
+          });
+        });
+      }
+
+      function openDayInspector(dateKey) {
+        const panel = document.getElementById("finDayInspector");
+        panel.style.display = "block";
+        const info = state.calendarData?.days?.[dateKey];
+        document.getElementById("finInspectorTitle").textContent = `Transactions on ${dateKey}`;
+        document.getElementById("finInspectorSub").textContent = info
+          ? `Day total spent: ${inr(info.totalSpent)} · ${info.txCount} active expense(s)`
+          : "No transactions recorded on this date.";
+
+        const cats = Object.entries(info?.categories || {})
+          .map(([k, v]) => `${k}: ${inr(v)}`)
+          .join(" · ");
+        const methods = Object.entries(info?.paymentMethods || {})
+          .map(([k, v]) => `${k}: ${inr(v)}`)
+          .join(" · ");
+        document.getElementById("finInspectorBreakdowns").textContent =
+          [cats && `Categories: ${cats}`, methods && `Methods: ${methods}`].filter(Boolean).join(" | ");
+
+        const list = document.getElementById("finInspectorTxList");
+        const txs = info?.transactions || [];
+        if (txs.length === 0) {
+          list.innerHTML = '<div class="text-sm text-muted" style="padding:12px;">No transactions on this date yet.</div>';
+        } else {
+          list.innerHTML = renderTransactionRowsHtml(txs);
+          wireTransactionRowButtons(list);
+        }
+
+        document.getElementById("btnInspectorAddExpense").onclick = () => openExpenseModal(null, dateKey);
+      }
+
+      function renderCategories() {
+        const s = state.summary;
+        const cats = s?.categoryBreakdown || [];
+        const filterSel = document.getElementById("ledgerCategoryFilter");
+        const currentFilter = filterSel.value;
+        filterSel.innerHTML =
+          '<option value="all">All Categories</option>' +
+          cats.map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name)}</option>`).join("");
+        filterSel.value = currentFilter || "all";
+
+        const pmStrip = document.getElementById("paymentBreakdownStrip");
+        const pmEntries = Object.entries(s?.paymentMethodBreakdown || {});
+        pmStrip.innerHTML = pmEntries.length
+          ? pmEntries
+              .map(([pm, amt]) => `<span class="badge badge-neutral">${escapeHtml(pm)}: ${inr(amt)}</span>`)
+              .join("")
+          : '<span class="text-xs text-subtle">No expenses logged this month yet.</span>';
+
+        const list = document.getElementById("categoryBudgetsList");
+        list.innerHTML = cats
+          .map((c) => {
+            const pct = Math.min(100, c.utilizationPercent || 0);
+            const remLabel =
+              c.allocatedBudget > 0
+                ? c.remainingBudget >= 0
+                  ? `${inr(c.remainingBudget)} left`
+                  : `${inr(Math.abs(c.remainingBudget))} over budget!`
+                : "No limit set (₹0 budget)";
+            return `
+              <div class="fin-cat-row ${escapeHtml(c.warningLevel)}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div>
+                    <strong>${escapeHtml(c.emoji || "💸")} ${escapeHtml(c.name)}</strong>
+                    ${c.description ? `<span class="text-xs text-subtle"> · ${escapeHtml(c.description)}</span>` : ""}
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="text-sm" style="font-weight:700;">${inr(c.actualSpent)} / ${inr(c.allocatedBudget)}</span>
+                    <span class="badge ${c.warningLevel === "exceeded" ? "badge-danger" : c.warningLevel === "warning" ? "badge-warning" : "badge-neutral"}">
+                      ${c.utilizationPercent}% · ${escapeHtml(remLabel)}
+                    </span>
+                    ${
+                      !c.isHistoricalOnly
+                        ? `<button type="button" class="btn btn-outline btn-xs btn-edit-cat" data-slug="${escapeHtml(c.slug)}">Edit</button>`
+                        : ""
+                    }
+                    ${
+                      !c.isHistoricalOnly && !["other", "savings", "gym"].includes(c.slug)
+                        ? `<button type="button" class="btn btn-outline btn-xs btn-del-cat" data-slug="${escapeHtml(c.slug)}">✕</button>`
+                        : ""
+                    }
+                  </div>
+                </div>
+                <div class="fin-progress-track">
+                  <div class="fin-progress-fill ${escapeHtml(c.warningLevel)}" style="width:${pct}%;"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        list.querySelectorAll(".btn-edit-cat").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const c = cats.find((x) => x.slug === btn.dataset.slug);
+            if (!c) return;
+            document.getElementById("categoryModalTitle").textContent = "Edit Category";
+            document.getElementById("editCategorySlug").value = c.slug;
+            document.getElementById("catEmojiInput").value = c.emoji || "🏷️";
+            document.getElementById("catNameInput").value = c.name;
+            document.getElementById("catBudgetInput").value = c.allocatedBudget || 0;
+            document.getElementById("catDescInput").value = c.description || "";
+            document.getElementById("categoryModal").classList.remove("hidden");
+          });
+        });
+
+        list.querySelectorAll(".btn-del-cat").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (!confirm("Archive this category? Historical expense records will remain safely in your ledger.")) return;
+            try {
+              await api.delete(`/finance/categories/${encodeURIComponent(btn.dataset.slug)}`);
+              showToast("Category removed; history preserved.", "success");
+              await loadAll();
+            } catch (err) {
+              showToast(err.message, "error");
+            }
+          });
+        });
+      }
+
+      function renderTransactionRowsHtml(txs) {
+        return txs
+          .map((tx) => {
+            const typeBadge =
+              tx.type === "income"
+                ? '<span class="badge badge-primary">Income</span>'
+                : tx.type === "savings_deposit"
+                  ? '<span class="badge badge-success">Savings Deposit</span>'
+                  : tx.type === "savings_withdrawal"
+                    ? '<span class="badge badge-warning">Savings Withdrawal</span>'
+                    : tx.type === "reversal"
+                      ? '<span class="badge badge-neutral">Reversal</span>'
+                      : '<span class="badge badge-danger">Expense</span>';
+
+            const canEdit = tx.type === "expense" && !tx.isReversed;
+            return `
+              <div class="tx-row ${tx.isReversed ? "reversed" : ""}">
+                <div style="min-width:0;flex:1 1 220px;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    ${typeBadge}
+                    <strong>${escapeHtml(tx.categoryName || tx.categorySlug)}</strong>
+                    ${tx.merchant ? `<span class="text-xs text-muted">@ ${escapeHtml(tx.merchant)}</span>` : ""}
+                  </div>
+                  <div class="text-xs text-subtle" style="margin-top:2px;">
+                    ${escapeHtml(tx.dateKey)}${tx.time ? ` ${escapeHtml(tx.time)}` : ""} · ${escapeHtml(tx.paymentMethod || "Cash")}
+                    ${tx.description ? ` — ${escapeHtml(tx.description)}` : ""}
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <strong style="font-variant-numeric:tabular-nums;">${inr(tx.amount)}</strong>
+                  ${
+                    canEdit
+                      ? `<button type="button" class="btn btn-outline btn-xs btn-edit-tx" data-tx-id="${tx._id}">Edit</button>
+                         <button type="button" class="btn btn-outline btn-xs btn-rev-tx" data-tx-id="${tx._id}" title="Safe reversal / delete">✕</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function wireTransactionRowButtons(container) {
+        container.querySelectorAll(".btn-edit-tx").forEach((b) => {
+          b.addEventListener("click", () => {
+            const tx =
+              (state.summary?.recentTransactions || []).find((t) => String(t._id) === b.dataset.txId) ||
+              (state._lastLedgerRows || []).find((t) => String(t._id) === b.dataset.txId);
+            if (tx) openExpenseModal(tx);
+          });
+        });
+        container.querySelectorAll(".btn-rev-tx").forEach((b) => {
+          b.addEventListener("click", async () => {
+            if (!confirm("Reverse/remove this expense? A reversal entry will preserve full financial history.")) return;
+            try {
+              await api.delete(`/finance/expenses/${b.dataset.txId}`);
+              showToast("Expense reversed & balance updated.", "success");
+              await loadAll();
+            } catch (err) {
+              showToast(err.message, "error");
+            }
+          });
+        });
+      }
+
+      async function loadLedger() {
+        const res = await api.get("/finance/ledger", {
+          month: state.monthKey,
+          type: document.getElementById("ledgerTypeFilter").value,
+          category: document.getElementById("ledgerCategoryFilter").value,
+          paymentMethod: document.getElementById("ledgerMethodFilter").value,
+          search: document.getElementById("ledgerSearchInput").value.trim(),
+          page: state.ledgerPage,
+          limit: 25,
+        });
+        const listEl = document.getElementById("ledgerTransactionsList");
+        if (!res?.success) return;
+        state._lastLedgerRows = res.transactions || [];
+        state.ledgerTotalPages = res.pages || 1;
+        document.getElementById("ledgerPaginationInfo").textContent =
+          `Page ${res.page} of ${res.pages} · ${res.total} total record(s)`;
+        listEl.innerHTML =
+          res.transactions.length > 0
+            ? renderTransactionRowsHtml(res.transactions)
+            : '<div class="text-sm text-muted" style="padding:16px;text-align:center;">No matching financial transactions found.</div>';
+        wireTransactionRowButtons(listEl);
+      }
+
+      function renderPiggyBanks() {
+        const all = state.summary?.piggyBanks || [];
+        const legacy = all.find((p) => p.isLegacyUnassigned && p.currentBalance > 0);
+        const activeBanks = all.filter((p) => !p.isLegacyUnassigned);
+
+        const banner = document.getElementById("legacySavingsBanner");
+        if (legacy) {
+          banner.style.display = "block";
+          document.getElementById("legacySavingsText").textContent =
+            `${inr(legacy.currentBalance)} preserved from historical Rewards savings. Allocate into your active Piggy Banks below.`;
+          const sel = document.getElementById("legacyTargetPiggySelect");
+          sel.innerHTML = activeBanks
+            .filter((p) => p.status !== "archived")
+            .map((p) => `<option value="${p._id}">${escapeHtml(p.name)}</option>`)
+            .join("");
+          document.getElementById("legacyAllocateAmtInput").value = legacy.currentBalance;
+        } else {
+          banner.style.display = "none";
+        }
+
+        const grid = document.getElementById("piggyBanksGrid");
+        grid.innerHTML = activeBanks
+          .map((pb) => {
+            const pct = Math.min(100, pb.progressPercent || 0);
+            const isArchived = pb.status === "archived";
+            const isCompleted = pb.status === "completed";
+            return `
+              <div class="piggy-card ${isCompleted ? "completed" : ""}" style="${isArchived ? "opacity:0.65;" : ""}">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                  <div>
+                    <div style="font-size:1.15rem;font-weight:800;">
+                      ${escapeHtml(pb.emoji || "🐷")} ${escapeHtml(pb.name)}
+                    </div>
+                    <div class="text-xs text-muted">${escapeHtml(pb.description || "Independent savings goal")}</div>
+                  </div>
+                  <span class="badge ${isCompleted ? "badge-success" : isArchived ? "badge-neutral" : "badge-primary"}">
+                    ${escapeHtml(pb.status)}
+                  </span>
+                </div>
+
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:700;margin-bottom:4px;">
+                    <span style="color:var(--accent-green);">${inr(pb.currentBalance)} saved</span>
+                    <span>Goal: ${inr(pb.targetAmount)} (${pct}%)</span>
+                  </div>
+                  <div class="fin-progress-track">
+                    <div class="fin-progress-fill savings" style="width:${pct}%;"></div>
+                  </div>
+                  <div class="text-xs text-subtle" style="margin-top:4px;">
+                    Remaining: ${inr(pb.remainingAmount)}${pb.targetDate ? ` · Target: ${escapeHtml(pb.targetDate)}` : ""}
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+                  <button type="button" class="btn btn-primary btn-sm btn-pb-deposit" data-id="${pb._id}" ${isArchived ? "disabled" : ""}>
+                    + Add Money
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm btn-pb-withdraw" data-id="${pb._id}" ${pb.currentBalance <= 0 ? "disabled" : ""}>
+                    Withdraw
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm btn-pb-history" data-id="${pb._id}">
+                    History
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm btn-pb-edit" data-id="${pb._id}">
+                    Edit
+                  </button>
+                  ${
+                    isCompleted || isArchived
+                      ? `<button type="button" class="btn btn-outline btn-sm btn-pb-archive" data-id="${pb._id}" data-next="${isArchived ? "active" : "archived"}">${isArchived ? "Restore" : "Archive"}</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll(".btn-pb-deposit").forEach((b) => {
+          b.addEventListener("click", () => {
+            const pb = activeBanks.find((p) => String(p._id) === b.dataset.id);
+            document.getElementById("piggyTxBankId").value = pb._id;
+            document.getElementById("piggyTxMode").value = "deposit";
+            document.getElementById("piggyTxModalTitle").textContent = `Add Money → ${pb.name}`;
+            document.getElementById("piggyTxHelper").textContent =
+              "Deposits increase this piggy bank and transfer funds out of your available monthly balance (never counted as an expense).";
+            document.getElementById("piggyTxAmountInput").value = "";
+            document.getElementById("piggyTxDateInput").value = getTodayString();
+            document.getElementById("piggyTxSourceGroup").style.display = "block";
+            document.getElementById("piggyTxNoteLabel").textContent = "Optional Note";
+            document.getElementById("piggyReturnBalanceLabel").style.display = "none";
+            document.getElementById("piggyTxModal").classList.remove("hidden");
+          });
+        });
+
+        grid.querySelectorAll(".btn-pb-withdraw").forEach((b) => {
+          b.addEventListener("click", () => {
+            const pb = activeBanks.find((p) => String(p._id) === b.dataset.id);
+            document.getElementById("piggyTxBankId").value = pb._id;
+            document.getElementById("piggyTxMode").value = "withdraw";
+            document.getElementById("piggyTxModalTitle").textContent = `Withdraw from ${pb.name}`;
+            document.getElementById("piggyTxHelper").textContent =
+              `Current saved balance: ${inr(pb.currentBalance)}. History is always preserved.`;
+            document.getElementById("piggyTxAmountInput").value = "";
+            document.getElementById("piggyTxDateInput").value = getTodayString();
+            document.getElementById("piggyTxSourceGroup").style.display = "none";
+            document.getElementById("piggyTxNoteLabel").textContent = "Reason for Withdrawal *";
+            document.getElementById("piggyTxNoteInput").value = "";
+            document.getElementById("piggyReturnBalanceLabel").style.display = "flex";
+            document.getElementById("piggyTxModal").classList.remove("hidden");
+          });
+        });
+
+        grid.querySelectorAll(".btn-pb-history").forEach((b) => {
+          b.addEventListener("click", async () => {
+            const res = await api.get(`/finance/piggy-banks/${b.dataset.id}/history`);
+            document.getElementById("historyModalTitle").textContent =
+              `${res.piggyBank?.name || "Piggy Bank"} History`;
+            document.getElementById("historyModalBody").innerHTML =
+              res.history?.length > 0
+                ? res.history
+                    .map(
+                      (h) => `
+                  <div class="tx-row">
+                    <div>
+                      <strong>${escapeHtml(h.type.toUpperCase())}</strong> · ${escapeHtml(h.dateKey)}
+                      <div class="text-xs text-muted">${escapeHtml(h.note || h.reason || h.source || "")}</div>
+                    </div>
+                    <strong>${inr(h.amount)}</strong>
+                  </div>
+                `,
+                    )
+                    .join("")
+                : '<p class="text-muted text-sm">No transactions recorded yet.</p>';
+            document.getElementById("historyModal").classList.remove("hidden");
+          });
+        });
+
+        grid.querySelectorAll(".btn-pb-edit").forEach((b) => {
+          b.addEventListener("click", () => {
+            const pb = activeBanks.find((p) => String(p._id) === b.dataset.id);
+            document.getElementById("editPiggyId").value = pb._id;
+            document.getElementById("piggyGoalModalTitle").textContent = `Edit Goal: ${pb.name}`;
+            document.getElementById("piggyEmojiInput").value = pb.emoji || "🐷";
+            document.getElementById("piggyNameInput").value = pb.name;
+            document.getElementById("piggyTargetInput").value = pb.targetAmount;
+            document.getElementById("piggyTargetDateInput").value = pb.targetDate || "";
+            document.getElementById("piggyDescInput").value = pb.description || "";
+            document.getElementById("piggyGoalModal").classList.remove("hidden");
+          });
+        });
+
+        grid.querySelectorAll(".btn-pb-archive").forEach((b) => {
+          b.addEventListener("click", async () => {
+            await api.put(`/finance/piggy-banks/${b.dataset.id}`, { status: b.dataset.next });
+            showToast("Piggy bank status updated.", "success");
+            await loadAll();
+          });
+        });
+      }
+
+      function openExpenseModal(existingTx = null, defaultDate = null) {
+        const catSel = document.getElementById("expCategorySelect");
+        catSel.innerHTML = (state.categories || [])
+          .filter((c) => c.slug !== "savings")
+          .map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.emoji || "")} ${escapeHtml(c.name)}</option>`)
+          .join("");
+
+        document.getElementById("editExpenseId").value = existingTx?._id || "";
+        document.getElementById("expenseModalTitle").textContent = existingTx ? "Edit Expense" : "Add Daily Expense";
+        document.getElementById("expAmountInput").value = existingTx?.amount || "";
+        document.getElementById("expCategorySelect").value = existingTx?.categorySlug || "food";
+        document.getElementById("expMethodSelect").value = existingTx?.paymentMethod || "Cash";
+        document.getElementById("expDateInput").value = existingTx?.dateKey || defaultDate || getTodayString();
+        document.getElementById("expTimeInput").value = existingTx?.time || "";
+        document.getElementById("expMerchantInput").value = existingTx?.merchant || "";
+        document.getElementById("expDescriptionInput").value = existingTx?.description || "";
+        document.getElementById("expTagsInput").value = (existingTx?.tags || []).join(", ");
+        document.getElementById("expenseModal").classList.remove("hidden");
+      }
+
+      function setupEvents() {
+        document.getElementById("tabMonthlyExpenses").addEventListener("click", () => switchSection("monthly"));
+        document.getElementById("tabPiggyBanks").addEventListener("click", () => switchSection("piggybanks"));
+
+        document.getElementById("btnPrevFinMonth").addEventListener("click", () => {
+          state.monthKey = shiftMonth(state.monthKey, -1);
+          state.ledgerPage = 1;
+          loadAll();
+        });
+        document.getElementById("btnNextFinMonth").addEventListener("click", () => {
+          state.monthKey = shiftMonth(state.monthKey, 1);
+          state.ledgerPage = 1;
+          loadAll();
+        });
+        document.getElementById("btnResetFinMonth").addEventListener("click", () => {
+          state.monthKey = getTodayString().slice(0, 7);
+          state.selectedDate = getTodayString();
+          state.ledgerPage = 1;
+          loadAll();
+        });
+
+        document.querySelectorAll("[data-fincal-view]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.calView = btn.dataset.fincalView;
+            renderExpenseCalendar();
+          });
+        });
+
+        document.getElementById("btnTopAddExpense").addEventListener("click", () => openExpenseModal());
+        document.getElementById("btnMobileQuickExpense").addEventListener("click", () => openExpenseModal());
+        document.getElementById("closeExpenseModalBtn").addEventListener("click", () =>
+          document.getElementById("expenseModal").classList.add("hidden"),
+        );
+        document.getElementById("cancelExpenseModalBtn").addEventListener("click", () =>
+          document.getElementById("expenseModal").classList.add("hidden"),
+        );
+
+        document.querySelectorAll("[data-quick-amt]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const inp = document.getElementById("expAmountInput");
+            inp.value = String((Number(inp.value) || 0) + Number(btn.dataset.quickAmt));
+          });
+        });
+
+        document.getElementById("expenseForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById("btnSubmitExpense");
+          btn.disabled = true;
+          btn.textContent = "Saving...";
+          try {
+            const editId = document.getElementById("editExpenseId").value;
+            const payload = {
+              amount: Number(document.getElementById("expAmountInput").value),
+              categorySlug: document.getElementById("expCategorySelect").value,
+              paymentMethod: document.getElementById("expMethodSelect").value,
+              dateKey: document.getElementById("expDateInput").value,
+              time: document.getElementById("expTimeInput").value,
+              merchant: document.getElementById("expMerchantInput").value.trim(),
+              description: document.getElementById("expDescriptionInput").value.trim(),
+              tags: document.getElementById("expTagsInput").value,
+              operationId: editId ? undefined : generateOperationId("exp"),
+            };
+            if (editId) {
+              await api.put(`/finance/expenses/${editId}`, payload);
+              showToast("Expense updated.", "success");
+            } else {
+              await api.post("/finance/expenses", payload);
+              showToast("Expense recorded!", "success");
+            }
+            document.getElementById("expenseModal").classList.add("hidden");
+            await loadAll();
+          } catch (err) {
+            showToast(err.message, "error");
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Save Expense";
+          }
+        });
+
+        // Income Modal
+        const openIncome = () => {
+          document.getElementById("editIncomeId").value = "";
+          document.getElementById("incomeModalTitle").textContent = "Record Monthly Income";
+          document.getElementById("incAmountInput").value = "";
+          document.getElementById("incDateInput").value = `${state.monthKey}-01`;
+          document.getElementById("incDescInput").value = "Monthly allowance";
+          document.getElementById("incomeModal").classList.remove("hidden");
+        };
+        document.getElementById("btnOpenIncomeModal").addEventListener("click", openIncome);
+        document.getElementById("btnBannerRecordIncome").addEventListener("click", openIncome);
+        document.getElementById("closeIncomeModalBtn").addEventListener("click", () =>
+          document.getElementById("incomeModal").classList.add("hidden"),
+        );
+        document.getElementById("cancelIncomeModalBtn").addEventListener("click", () =>
+          document.getElementById("incomeModal").classList.add("hidden"),
+        );
+        document.getElementById("incomeForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const id = document.getElementById("editIncomeId").value;
+          const payload = {
+            amount: Number(document.getElementById("incAmountInput").value),
+            receivedDate: document.getElementById("incDateInput").value,
+            description: document.getElementById("incDescInput").value.trim(),
+            monthKey: state.monthKey,
+            operationId: id ? undefined : generateOperationId("inc"),
+          };
+          try {
+            if (id) await api.put(`/finance/income/${id}`, payload);
+            else await api.post("/finance/income", payload);
+            document.getElementById("incomeModal").classList.add("hidden");
+            showToast("Monthly income saved.", "success");
+            await loadAll();
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        });
+
+        document.getElementById("btnViewIncomeHistory").addEventListener("click", async () => {
+          const res = await api.get("/finance/income/history");
+          document.getElementById("historyModalTitle").textContent = "Monthly Income History";
+          document.getElementById("historyModalBody").innerHTML =
+            res.history?.length
+              ? res.history
+                  .map(
+                    (h) => `
+                <div class="tx-row">
+                  <div>
+                    <strong>${escapeHtml(h.monthKey)}</strong>
+                    <div class="text-xs text-muted">${(h.incomeEntries || []).map((e) => `${e.receivedDate}: ${inr(e.amount)}`).join(", ") || "No income entry"}</div>
+                  </div>
+                  <strong>${inr(h.totalIncome)}</strong>
+                </div>
+              `,
+                  )
+                  .join("")
+              : '<p class="text-muted text-sm">No historical periods yet.</p>';
+          document.getElementById("historyModal").classList.remove("hidden");
+        });
+
+        // Gym Fee
+        document.getElementById("btnSaveGymAmount").addEventListener("click", async () => {
+          try {
+            await api.put("/finance/gym/config", {
+              monthKey: state.monthKey,
+              amount: Number(document.getElementById("gymFeeAmountInput").value),
+              paymentMethod: document.getElementById("gymPaymentMethodSelect").value,
+              note: document.getElementById("gymNoteInput").value.trim(),
+            });
+            showToast("Gym fee configuration updated.", "success");
+            await loadAll();
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        });
+
+        document.getElementById("chkGymPaidThisMonth").addEventListener("change", async (e) => {
+          const checked = e.target.checked;
+          try {
+            if (checked) {
+              await api.post("/finance/gym/pay", {
+                monthKey: state.monthKey,
+                amount: Number(document.getElementById("gymFeeAmountInput").value),
+                paidDate: document.getElementById("gymPaidDateInput").value || getTodayString(),
+                paymentMethod: document.getElementById("gymPaymentMethodSelect").value,
+                note: document.getElementById("gymNoteInput").value.trim() || "Monthly Gym Membership fee",
+                operationId: `gym-${state.monthKey}`,
+              });
+              showToast("Gym payment recorded!", "success");
+            } else {
+              if (!confirm("Reverse this month's Gym fee payment? A safe reversal record will keep history accurate.")) {
+                e.target.checked = true;
+                return;
+              }
+              await api.post("/finance/gym/reverse", {
+                monthKey: state.monthKey,
+                reason: "Unchecked gym fee in Monthly Expenses",
+              });
+              showToast("Gym payment safely reversed.", "success");
+            }
+            await loadAll();
+          } catch (err) {
+            e.target.checked = !checked;
+            showToast(err.message, "error");
+          }
+        });
+
+        // Budgets Editor
+        document.getElementById("btnOpenBudgetModal").addEventListener("click", () => {
+          const cats = state.summary?.categoryBreakdown || [];
+          document.getElementById("budgetsEditorRows").innerHTML = cats
+            .filter((c) => !c.isHistoricalOnly)
+            .map(
+              (c) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <label class="form-label" style="margin:0;">${escapeHtml(c.emoji || "")} ${escapeHtml(c.name)}</label>
+                <input type="number" class="form-input budget-alloc-input" data-slug="${escapeHtml(c.slug)}" value="${Number(c.allocatedBudget || 0)}" min="0" step="1" style="width:130px;" />
+              </div>
+            `,
+            )
+            .join("");
+          document.getElementById("budgetsModal").classList.remove("hidden");
+        });
+        document.getElementById("closeBudgetsModalBtn").addEventListener("click", () =>
+          document.getElementById("budgetsModal").classList.add("hidden"),
+        );
+        document.getElementById("cancelBudgetsModalBtn").addEventListener("click", () =>
+          document.getElementById("budgetsModal").classList.add("hidden"),
+        );
+        document.getElementById("budgetsForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const budgets = [...document.querySelectorAll(".budget-alloc-input")].map((inp) => ({
+            categorySlug: inp.dataset.slug,
+            allocatedBudget: Number(inp.value) || 0,
+          }));
+          try {
+            await api.put("/finance/budgets", { monthKey: state.monthKey, budgets });
+            document.getElementById("budgetsModal").classList.add("hidden");
+            showToast("Monthly budgets updated!", "success");
+            await loadAll();
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        });
+
+        // Custom Category
+        document.getElementById("btnNewCategory").addEventListener("click", () => {
+          document.getElementById("categoryModalTitle").textContent = "Add Custom Category";
+          document.getElementById("editCategorySlug").value = "";
+          document.getElementById("catEmojiInput").value = "🏷️";
+          document.getElementById("catNameInput").value = "";
+          document.getElementById("catBudgetInput").value = "0";
+          document.getElementById("catDescInput").value = "";
+          document.getElementById("categoryModal").classList.remove("hidden");
+        });
+        document.getElementById("closeCategoryModalBtn").addEventListener("click", () =>
+          document.getElementById("categoryModal").classList.add("hidden"),
+        );
+        document.getElementById("cancelCategoryModalBtn").addEventListener("click", () =>
+          document.getElementById("categoryModal").classList.add("hidden"),
+        );
+        document.getElementById("categoryForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const slug = document.getElementById("editCategorySlug").value;
+          const payload = {
+            emoji: document.getElementById("catEmojiInput").value.trim(),
+            name: document.getElementById("catNameInput").value.trim(),
+            allocatedBudget: Number(document.getElementById("catBudgetInput").value) || 0,
+            description: document.getElementById("catDescInput").value.trim(),
+            monthKey: state.monthKey,
+          };
+          try {
+            if (slug) await api.put(`/finance/categories/${encodeURIComponent(slug)}`, payload);
+            else await api.post("/finance/categories", payload);
+            document.getElementById("categoryModal").classList.add("hidden");
+            showToast("Category saved.", "success");
+            await loadAll();
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        });
+
+        // Ledger filters & CSV export
+        ["ledgerSearchInput", "ledgerTypeFilter", "ledgerCategoryFilter", "ledgerMethodFilter"].forEach((id) => {
+          document.getElementById(id).addEventListener("input", () => {
+            state.ledgerPage = 1;
+            loadLedger();
+          });
+        });
+        document.getElementById("btnLedgerPrevPage").addEventListener("click", () => {
+          if (state.ledgerPage > 1) {
+            state.ledgerPage -= 1;
+            loadLedger();
+          }
+        });
+        document.getElementById("btnLedgerNextPage").addEventListener("click", () => {
+          if (state.ledgerPage < state.ledgerTotalPages) {
+            state.ledgerPage += 1;
+            loadLedger();
+          }
+        });
+        document.getElementById("btnExportLedgerCsv").addEventListener("click", async () => {
+          try {
+            const q = new URLSearchParams({
+              month: state.monthKey,
+              type: document.getElementById("ledgerTypeFilter").value,
+              category: document.getElementById("ledgerCategoryFilter").value,
+              paymentMethod: document.getElementById("ledgerMethodFilter").value,
+              search: document.getElementById("ledgerSearchInput").value.trim(),
+            }).toString();
+            const res = await apiFetchRaw(`/finance/ledger/export.csv?${q}`, { method: "GET" });
+            if (!res.ok) throw new Error("CSV export failed");
+            const url = URL.createObjectURL(await res.blob());
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `sarthi_expenses_${state.monthKey}.csv`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        });
+
+        // Piggy Bank Goal Create/Edit
+        document.getElementById("btnNewPiggyBank").addEventListener("click", () => {
+          document.getElementById("editPiggyId").value = "";
+          document.getElementById("piggyGoalModalTitle").textContent = "New Piggy Bank Goal";
+          document.getElementById("piggyEmojiInput").value = "🐷";
+          document.getElementById("piggyNameInput").value = "";
+          document.getElementById("piggyTargetInput").value = "5000";
+          document.getElementById("piggyTargetDateInput").value = "";
+          document.getElementById("piggyDescInput").value = "";
+          document.getElementById("piggyGoalModal").classList.remove("hidden");
+        });
+        document.getElementById("closePiggyGoalModalBtn").addEventListener("click", () =>
+          document.getElementById("piggyGoalModal").classList.add("hidden"),
+        );
+        document.getElementById("cancelPiggyGoalModalBtn").addEventListener("click", () =>
+          document.getElementById("piggyGoalModal").classList.add("hidden"),
+        );
+        document.getElementById("piggyGoalForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const id = document.getElementById("editPiggyId").value;
+          const payload = {
+            emoji: document.getElementById("piggyEmojiInput").value.trim(),
+            name: document.getElementById("piggyNameInput").value.trim(),
+            targetAmount: Number(document.getElementById("piggyTargetInput").value),
+            targetDate: document.getElementById("piggyTargetDateInput").value,
+            description: document.getElementById("piggyDescInput").value.trim(),
+          };
+          try {
+            if (id) await api.put(`/finance/piggy-banks/${id}`, payload);
+            else await api.post("/finance/piggy-banks", payload);
+            document.getElementById("piggyGoalModal").classList.add("hidden");
+            showToast("Piggy bank saved!", "success");
+            await loadAll();
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        });
+
+        // Piggy Deposit / Withdraw
+        document.getElementById("closePiggyTxModalBtn").addEventListener("click", () =>
+          document.getElementById("piggyTxModal").classList.add("hidden"),
+        );
+        document.getElementById("cancelPiggyTxModalBtn").addEventListener("click", () =>
+          document.getElementById("piggyTxModal").classList.add("hidden"),
+        );
+        document.getElementById("piggyTxForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const bankId = document.getElementById("piggyTxBankId").value;
+          const mode = document.getElementById("piggyTxMode").value;
+          const amount = Number(document.getElementById("piggyTxAmountInput").value);
+          const dateKey = document.getElementById("piggyTxDateInput").value;
+          const textVal = document.getElementById("piggyTxNoteInput").value.trim();
+
+          try {
+            if (mode === "deposit") {
+              const res = await api.post(`/finance/piggy-banks/${bankId}/deposit`, {
+                amount,
+                dateKey,
+                note: textVal,
+                source: document.getElementById("piggyTxSourceInput").value.trim() || "monthly-balance",
+                operationId: generateOperationId("pbdep"),
+              });
+              showToast(`Saved ${inr(amount)} into ${res.piggyBank?.name}!`, "success");
+              if (res.piggyBank?.status === "completed") {
+                celebrate(document.getElementById("sectionPiggyBanks"));
+              }
+            } else {
+              await api.post(`/finance/piggy-banks/${bankId}/withdraw`, {
+                amount,
+                dateKey,
+                reason: textVal,
+                returnToSpendable: document.getElementById("piggyReturnBalanceChk").checked,
+                operationId: generateOperationId("pbwdr"),
+              });
+              showToast(`Withdrawal of ${inr(amount)} recorded.`, "success");
+            }
+            document.getElementById("piggyTxModal").classList.add("hidden");
+            await loadAll();
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        });
+
+        document.getElementById("btnAllocateLegacy").addEventListener("click", async () => {
+          const targetPiggyBankId = document.getElementById("legacyTargetPiggySelect").value;
+          const amount = Number(document.getElementById("legacyAllocateAmtInput").value);
+          try {
+            await api.post("/finance/piggy-banks/allocate-legacy", { targetPiggyBankId, amount });
+            showToast(`Allocated ${inr(amount)} into your piggy bank!`, "success");
+            await loadAll();
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        });
+
+        document.getElementById("closeHistoryModalBtn").addEventListener("click", () =>
+          document.getElementById("historyModal").classList.add("hidden"),
+        );
+        document.getElementById("btnInspectorClose").addEventListener("click", () => {
+          document.getElementById("finDayInspector").style.display = "none";
+        });
+      }
+
+      function applyRouteHash() {
+        const hash = window.location.hash || "";
+        if (hash === "#piggybanks") {
+          switchSection("piggybanks");
+          return;
+        }
+        switchSection("monthly");
+        if (hash === "#income" || hash === "#gym") {
+          const target = document.getElementById(hash.slice(1));
+          if (target) {
+            requestAnimationFrame(() =>
+              target.scrollIntoView({ behavior: "smooth", block: "center" }),
+            );
+          }
+        }
+      }
+
+      async function init() {
+        renderLayout("expenses");
+        const user = await checkAuth();
+        if (!user) return;
+        applyRouteHash();
+        window.addEventListener("hashchange", applyRouteHash);
+        setupEvents();
+        await loadAll();
+        applyRouteHash();
+      }
+
+      init();
+    </script>
+  </body>
+</html>

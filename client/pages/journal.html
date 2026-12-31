@@ -3,8 +3,8 @@
   <head>
     <script src="../assets/js/route-guard.js"></script>
 
-<meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Journal — SARTHI</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,9 +12,10 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
       .journal-page {
-        --journal-accent: var(--accent-green, #059669);
+        --journal-accent: var(--accent-green);
       }
       .journal-page .journal-intro {
         margin-bottom: var(--space-5);
@@ -39,7 +40,7 @@
         gap: var(--space-3);
       }
       .journal-page .journal-entry {
-        border-left: 3px solid var(--color-border);
+        border-left: 3px solid var(--border-hairline);
       }
       .journal-page .journal-entry-header {
         display: flex;
@@ -50,11 +51,11 @@
       .journal-page .journal-entry-date {
         font-size: 0.9rem;
         font-weight: 750;
-        color: var(--color-ink);
+        color: var(--text-ink);
       }
       .journal-page .journal-entry-content {
         margin-top: var(--space-3);
-        color: var(--color-charcoal);
+        color: var(--text-ink);
         line-height: 1.7;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
@@ -80,7 +81,7 @@
         margin-bottom: 2px;
       }
       .journal-page .reflection-partner p {
-        color: var(--color-muted);
+        color: var(--text-muted);
         font-size: 0.8125rem;
       }
       .journal-page .guide-card {
@@ -97,7 +98,7 @@
       }
       .journal-page .guide-card ul {
         padding-left: 1.15rem;
-        color: var(--color-charcoal);
+        color: var(--text-ink);
         font-size: 0.8125rem;
         line-height: 1.55;
       }
@@ -105,18 +106,18 @@
         margin-top: 0.25rem;
       }
       .journal-page .guide-grid > div:first-child {
-        border-left: 3px solid rgba(5, 150, 105, 0.32);
+        border-left: 3px solid var(--accent-green);
         padding-left: var(--space-3);
       }
       .journal-page .guide-grid > div:last-child {
-        border-left: 3px solid rgba(185, 28, 28, 0.25);
+        border-left: 3px solid var(--accent-ember);
         padding-left: var(--space-3);
       }
       .journal-page .guide-grid > div:first-child h3 {
-        color: #047857;
+        color: var(--accent-green);
       }
       .journal-page .guide-grid > div:last-child h3 {
-        color: #9f3a3a;
+        color: var(--accent-ember);
       }
       .journal-page .journal-modal {
         max-width: 720px;
@@ -132,7 +133,7 @@
         font-size: 0.8125rem;
       }
       .journal-page .journal-status {
-        color: var(--color-muted);
+        color: var(--text-muted);
         font-size: 0.8rem;
       }
       .journal-copy-buffer {
@@ -157,8 +158,203 @@
         }
       }
     </style>
+    <style>
+      [data-sarthi="journal"] .journal-intro {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        min-height: 230px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 28px max(20px, 38%) 28px 20px;
+        border-left-color: var(--gold);
+      }
+      .shivir {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+      }
+      .shivir > * {
+        position: absolute;
+        translate: calc(var(--px, 0) * var(--d)) calc(var(--py, 0) * var(--d));
+      }
+      .shivir .sky {
+        --d: 5px;
+        inset: -12px;
+        background:
+          radial-gradient(var(--gold) 1px, transparent 2px) 0 0/71px 53px,
+          radial-gradient(
+            circle at 82% 55%,
+            color-mix(in srgb, var(--flame-2) 42%, transparent),
+            transparent 45%
+          );
+      }
+      .shivir svg {
+        --d: 11px;
+        right: -2%;
+        bottom: -6px;
+        width: 36%;
+        max-width: 320px;
+        height: 92%;
+      }
+      .shivir .cloth {
+        fill: var(--bg-subtle);
+        stroke: var(--gold);
+        stroke-width: 2;
+      }
+      .shivir .door {
+        fill: color-mix(in srgb, var(--flame-2) 45%, var(--bg-surface));
+      }
+      .flame {
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+        rotate: var(--lean, 0deg);
+        transition: rotate 0.4s cubic-bezier(0.2, 1.6, 0.3, 1);
+        fill: var(--flame-1);
+      }
+      .flame .core {
+        fill: var(--flame-2);
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+        animation: breathe 3.6s ease-in-out infinite alternate;
+      }
+      @keyframes breathe {
+        to {
+          scale: 1.18 0.88;
+        }
+      }
+      .hall-count {
+        margin-top: 10px;
+        font: 600 1rem var(--font-display);
+        color: var(--accent-amber);
+      }
+      .desk {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+      .desk svg {
+        width: 40px;
+        height: 48px;
+        flex: none;
+        filter: drop-shadow(0 0 9px var(--flame-2));
+      }
+      [data-sarthi="journal"] .journal-editor {
+        min-height: 260px;
+        line-height: 1.75;
+        resize: vertical;
+        font-size: 16px;
+      }
+      [data-sarthi="journal"] .journal-modal {
+        max-width: 720px;
+      }
+      .form-input:focus,
+      .form-textarea:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 32%, transparent);
+      }
+      #journalModal:not(.hidden) .modal-box {
+        animation: flap 0.34s ease-out;
+      }
+      @keyframes flap {
+        from {
+          clip-path: inset(0 50% 0 50%);
+          opacity: 0.3;
+        }
+        to {
+          clip-path: inset(0);
+          opacity: 1;
+        }
+      }
+      #journalSaveError {
+        color: var(--accent-ember);
+      }
+      #saveJournalBtn:disabled {
+        background-image: linear-gradient(
+          100deg,
+          transparent 30%,
+          color-mix(in srgb, var(--flame-2) 60%, transparent),
+          transparent 70%
+        );
+        background-size: 220% 100%;
+        animation: ink 1.2s linear infinite;
+      }
+      @keyframes ink {
+        from {
+          background-position: 120% 0;
+        }
+        to {
+          background-position: -120% 0;
+        }
+      }
+      [data-sarthi="journal"] .journal-entry {
+        position: relative;
+        overflow: hidden;
+        border-left-color: var(--gold);
+        background-image: radial-gradient(
+          280px circle at var(--x, -300px) var(--y, -300px),
+          color-mix(in srgb, var(--flame-2) 17%, transparent),
+          transparent 70%
+        );
+      }
+      #journalEntries > p:only-child,
+      #journalEntries > .card:only-child:not(.journal-entry) {
+        display: grid;
+        justify-items: center;
+        text-align: center;
+        gap: 10px;
+        padding: 36px 20px;
+      }
+      #journalEntries > p:only-child::before,
+      #journalEntries > .card:only-child:not(.journal-entry)::before {
+        content: "";
+        width: 44px;
+        height: 58px;
+        border-radius: 50% 50% 50% 50%/65% 65% 35% 35%;
+        background: radial-gradient(
+          circle at 50% 70%,
+          var(--flame-2) 25%,
+          var(--flame-1) 55%,
+          transparent 72%
+        );
+        animation: breathe 3.6s ease-in-out infinite alternate;
+      }
+      .dry {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(
+          100deg,
+          transparent 30%,
+          color-mix(in srgb, var(--gold) 55%, transparent),
+          transparent 70%
+        );
+      }
+      [data-sarthi="journal"] .btn {
+        min-height: 44px;
+        min-width: 44px;
+      }
+      .shivir-off * {
+        animation-play-state: paused !important;
+      }
+      @media (max-width: 560px) {
+        [data-sarthi="journal"] .journal-intro {
+          padding: 20px 20px 120px;
+          text-align: left;
+        }
+        .shivir svg {
+          width: 60%;
+          height: 120px;
+        }
+      }
+    </style>
   </head>
-  <body>
+  <body data-sarthi="journal">
     <div class="app-layout">
       <main class="app-main journal-page">
         <header class="app-topbar">
@@ -175,9 +371,39 @@
         </header>
         <div class="page-container">
           <section class="card journal-intro">
+            <div class="shivir" aria-hidden="true">
+              <i class="sky"></i>
+              <svg viewBox="0 0 200 180" preserveAspectRatio="xMidYMax meet">
+                <path class="cloth" d="M100 8 6 176h188z" />
+                <path class="door" d="M100 38 54 176h92z" />
+                <path
+                  class="cloth"
+                  d="M100 38 54 176q34-40 46-138q12 98 46 138z"
+                  fill-opacity=".35"
+                />
+                <path
+                  fill="none"
+                  stroke="var(--gold)"
+                  d="M100 40v72M82 150h36q-4 14-18 14t-18-14z"
+                />
+                <g class="flame">
+                  <path d="M100 148c-14-4-13-18 0-34 13 16 14 30 0 34z" />
+                  <path
+                    class="core"
+                    d="M100 148c-7-3-6-10 0-18 6 8 7 15 0 18z"
+                  />
+                </g>
+              </svg>
+            </div>
             <h1>Your daily journal</h1>
             <p class="text-subtle text-sm">
               A quiet place to capture what mattered, in your own words.
+            </p>
+            <p style="margin-top: 12px">
+              Set the day down gently. You carried it well.
+            </p>
+            <p class="sarthi-verse">
+              उद्धरेदात्मनात्मानं नात्मानमवसादयेत् <small>Gita 6.5</small>
             </p>
           </section>
 
@@ -422,9 +648,10 @@
       }
 
       async function init() {
+        renderLayout("journal");
         const user = await checkAuth();
         if (!user) return;
-        renderLayout("journal");
+
         setupEvents();
         await loadEntries(1);
       }
@@ -692,6 +919,159 @@
       }
 
       init();
+    </script>
+    <script type="module">
+      try {
+        const $ = (id) => document.getElementById(id);
+        const host = $("journalEntries"),
+          intro = document.querySelector(".journal-intro"),
+          area = $("journalEntryText");
+        const still = () =>
+          matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const play = (el, frames, duration = 320) =>
+          still()
+            ? null
+            : el.animate(frames, {
+                duration,
+                easing: "cubic-bezier(.2,1.2,.3,1)",
+              });
+
+        // Lamp on the writing desk, with a real word count
+        const desk = document.createElement("div");
+        desk.className = "desk";
+        desk.innerHTML = `<svg viewBox="0 0 40 48" aria-hidden="true"><path fill="var(--gold)" d="M7 34h26q-3 11-13 11T7 34z"/><g class="flame"><path d="M20 34c-14-4-13-18 0-34 13 16 14 30 0 34z"/><path class="core" d="M20 34c-7-3-6-10 0-18 6 8 7 15 0 18z"/></g></svg><span></span>`;
+        area.before(desk);
+        const count = () => {
+          const n = area.value.trim().split(/\s+/).filter(Boolean).length;
+          desk.querySelector("span").textContent = n
+            ? `${n} word${n === 1 ? "" : "s"} set down`
+            : "The lamp is lit. Begin anywhere.";
+        };
+        let calm,
+          side = 1;
+        const lean = (deg) =>
+          document
+            .querySelectorAll(".flame")
+            .forEach((f) => f.style.setProperty("--lean", deg + "deg"));
+        area.addEventListener("input", () => {
+          count();
+          if (still()) return;
+          side = -side;
+          lean(14 + side * 5);
+          clearTimeout(calm);
+          calm = setTimeout(() => lean(0), 450);
+        });
+        new MutationObserver(count).observe($("journalModal"), {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+
+        // Saved ink dries to gold: only for the text just submitted, once the list confirms it
+        let written = null,
+          travel = 0;
+        $("journalForm").addEventListener("submit", () => {
+          written = area.value;
+        });
+        $("previousPageBtn").addEventListener("click", () => {
+          travel = -1;
+        });
+        $("nextPageBtn").addEventListener("click", () => {
+          travel = 1;
+        });
+        new MutationObserver(() => {
+          if (travel)
+            play(host, [
+              { opacity: 0, translate: `${travel * 36}px 0` },
+              { opacity: 1, translate: "0 0" },
+            ]);
+          travel = 0;
+          if (written === null || !$("saveJournalBtn").disabled) return;
+          const card = [...host.querySelectorAll(".journal-entry")].find(
+            (c) =>
+              c.querySelector(".journal-entry-content").textContent ===
+              written.replace(/\r\n?/g, "\n"),
+          );
+          written = null;
+          if (!card) return;
+          const sheen = document.createElement("i");
+          sheen.className = "dry";
+          sheen.setAttribute("aria-hidden", "true");
+          card.append(sheen);
+          const a = play(
+            sheen,
+            [{ translate: "-100% 0" }, { translate: "100% 0" }],
+            1600,
+          );
+          if (a) a.onfinish = () => sheen.remove();
+          else sheen.remove();
+          play(
+            card.querySelector(".journal-entry-content"),
+            [{ color: "var(--accent-amber)" }, { color: "var(--text-ink)" }],
+            2400,
+          );
+        }).observe(host, { childList: true });
+
+        // Hero shows the app's own count
+        const status = $("journalResultsStatus"),
+          mirror = document.createElement("div");
+        mirror.className = "hall-count";
+        mirror.setAttribute("aria-hidden", "true");
+        intro.append(mirror);
+        const reflect = () => {
+          mirror.textContent = status.textContent;
+        };
+        new MutationObserver(reflect).observe(status, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+        reflect();
+
+        // Lamplight follows a finger or pointer across an entry
+        host.addEventListener("pointermove", (e) => {
+          const c = e.target.closest(".journal-entry");
+          if (!c) return;
+          const r = c.getBoundingClientRect();
+          c.style.setProperty("--x", e.clientX - r.x + "px");
+          c.style.setProperty("--y", e.clientY - r.y + "px");
+        });
+        const move = (x, y) => {
+          if (still()) return;
+          intro.style.setProperty("--px", x);
+          intro.style.setProperty("--py", y);
+        };
+        addEventListener(
+          "pointermove",
+          (e) =>
+            move(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5),
+          { passive: true },
+        );
+        addEventListener("scroll", () => move(0, Math.min(1, scrollY / 400)), {
+          passive: true,
+          capture: true,
+        });
+        new IntersectionObserver(([e]) =>
+          intro.classList.toggle("shivir-off", !e.isIntersecting),
+        ).observe(intro);
+        const seen = new IntersectionObserver((list) =>
+          list.forEach((e) => {
+            if (!e.isIntersecting) return;
+            seen.unobserve(e.target);
+            play(e.target, [
+              { opacity: 0, translate: "0 24px" },
+              { opacity: 1, translate: "0 0" },
+            ]);
+          }),
+        );
+        document
+          .querySelectorAll(".reflection-partner, .guide-card")
+          .forEach((el) => {
+            if (el.getBoundingClientRect().top > innerHeight) seen.observe(el);
+          });
+        count();
+      } catch (err) {
+        console.warn("Shivir motion skipped", err);
+      }
     </script>
   </body>
 </html>

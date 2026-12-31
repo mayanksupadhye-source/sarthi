@@ -72,7 +72,7 @@ const curriculumActivitySchema = new mongoose.Schema({
     ],
     default: "lecture",
   },
-  priority: { type: String, enum: ["P1", "P2", "P3"], default: "P2" },
+  priority: { type: String, enum: ["P1", "P2", "P3", "P4"], default: "P2" },
   difficulty: {
     type: String,
     enum: ["easy", "medium", "hard"],

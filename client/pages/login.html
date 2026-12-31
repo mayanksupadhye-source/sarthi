@@ -2,78 +2,570 @@
 <html lang="en">
   <head>
     <script src="../assets/js/route-guard.js"></script>
+    <script>
+      /* arriving from the intro? the login opens in the intro's own night sky */
+      try {
+        if (
+          /intro/i.test(document.referrer) ||
+          sessionStorage.getItem("sarthi_intro_done") === "true"
+        )
+          document.documentElement.setAttribute("data-from-intro", "");
+      } catch (e) {}
+    </script>
 
-<meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <title>Sign In — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
     <link rel="stylesheet" href="../assets/css/reset.css" />
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
-      body {
-        background-color: var(--color-bg-base);
-        display: flex;
-        align-items: center;
-        justify-content: center;
+      /* ============================================================
+         PRAVESH DWAR — the gateway. Page-scoped; built on sarthi-theme.css
+         ============================================================ */
+      body[data-sarthi="login"] {
+        --gate-scrim: rgba(245, 251, 255, 0.84);
+        --gate-card: color-mix(in srgb, var(--bg-surface) 86%, transparent);
+        --gate-btn-bg: linear-gradient(135deg, #1f6fbd, #1b7456);
+        --gate-btn-ink: #ffffff;
+        --gate-art-opacity: 0.5;
+        display: block;
         min-height: 100vh;
-        padding: var(--space-4);
+        min-height: 100dvh;
+        padding: 0;
+        margin: 0;
         position: relative;
-        overflow: hidden;
+        overflow-x: hidden;
+        overflow-y: auto;
+        background: transparent;
+        color: var(--text-ink);
+        font-family: var(--font-body);
+      }
+      :is([data-theme="dark"], [data-theme="night"]) body[data-sarthi="login"] {
+        --gate-scrim: rgba(12, 7, 32, 0.8);
+        --gate-btn-bg: linear-gradient(135deg, #f6d38a, #ffb86b);
+        --gate-btn-ink: #170d36;
+        --gate-art-opacity: 0.72;
+      }
+
+      /* ---------- backdrop: art (optional), scrim, turning vyuha ---------- */
+      .gate-art {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 72% 40%;
+        opacity: var(--gate-art-opacity);
+        z-index: -1;
+        pointer-events: none;
+      }
+      .gate-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(
+            90deg,
+            var(--gate-scrim) 0%,
+            color-mix(in srgb, var(--gate-scrim) 55%, transparent) 42%,
+            transparent 78%
+          ),
+          linear-gradient(
+            0deg,
+            color-mix(in srgb, var(--gate-scrim) 70%, transparent),
+            transparent 35%
+          );
+      }
+      .gate-rings {
+        position: fixed;
+        z-index: 0;
+        right: -12vmin;
+        top: 50%;
+        width: min(125vmin, 1100px);
+        height: min(125vmin, 1100px);
+        transform: translateY(-50%);
+        pointer-events: none;
+        overflow: visible;
+      }
+      .gate-rings circle,
+      .gate-rings g {
+        transform-box: fill-box;
+        transform-origin: center;
+        fill: none;
+        stroke-linecap: round;
+      }
+      .gate-rings .r-gold {
+        stroke: var(--gold);
+        opacity: 0.55;
+      }
+      .gate-rings .r-blue {
+        stroke: var(--accent-blue);
+        opacity: 0.4;
+      }
+      .gate-rings .spokes {
+        stroke: var(--gold);
+        opacity: 0.28;
+      }
+      @keyframes gate-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes gate-spin-rev {
+        to {
+          transform: rotate(-360deg);
+        }
+      }
+      .gate-rings .a1 {
+        animation: gate-spin 140s linear infinite;
+      }
+      .gate-rings .a2 {
+        animation: gate-spin-rev 110s linear infinite;
+      }
+      .gate-rings .a3 {
+        animation: gate-spin 90s linear infinite;
+      }
+      .gate-rings .a4 {
+        animation: gate-spin-rev 160s linear infinite;
+      }
+      .gate-rings .a5 {
+        animation: gate-spin 70s linear infinite;
+      }
+
+      /* ---------- layout ---------- */
+      .gate-layout {
+        position: relative;
+        z-index: 2;
+        box-sizing: border-box;
+        min-height: 100vh;
+        min-height: 100dvh;
+        max-width: 1180px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+        align-items: center;
+        gap: clamp(24px, 6vw, 96px);
+        padding: max(28px, env(safe-area-inset-top)) clamp(16px, 4vw, 40px)
+          max(28px, calc(env(safe-area-inset-bottom) + 16px));
+      }
+
+      /* ---------- hero ---------- */
+      .gate-hero {
+        max-width: 560px;
+      }
+      .gate-eyebrow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px 14px;
+        margin: 0 0 14px;
+        color: var(--accent-amber);
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 0.22em;
+      }
+      .gate-eyebrow-sub {
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        color: var(--text-muted);
+      }
+      .gate-line {
+        margin: 0 0 22px;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: clamp(28px, 4.4vw, 50px);
+        line-height: 1.14;
+        letter-spacing: 0.005em;
+        color: var(--text-ink);
+      }
+      .gate-verse {
+        margin: 0 0 26px;
+        padding: 14px 0 0;
+        border-top: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+      }
+      .gate-verse .sarthi-verse {
+        margin: 0 0 6px;
+        font-size: clamp(19px, 2.3vw, 26px);
+        line-height: 1.5;
+      }
+      .gate-verse figcaption {
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+      .gate-gates {
+        display: flex;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .gate-gates li {
+        width: 14px;
+        height: 14px;
+        clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+        background: color-mix(in srgb, var(--accent-blue) 30%, transparent);
+        animation: gate-lit 0.7s var(--ease-spring, ease-out) forwards;
+        animation-delay: calc(var(--i) * 150ms + 1.4s);
+      }
+      @keyframes gate-lit {
+        to {
+          background: var(--gold);
+          filter: drop-shadow(0 0 6px var(--gold));
+        }
+      }
+
+      /* ---------- theme switch (sun and moon as a wheel) ---------- */
+      .gate-theme {
+        position: fixed;
+        z-index: 5;
+        top: max(14px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border-radius: 50%;
+        cursor: pointer;
+        color: var(--text-ink);
+        background: var(--gate-card);
+        border: 1px solid var(--border-hairline);
+        box-shadow: var(--shadow-md);
+        backdrop-filter: blur(10px);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .gate-theme:hover {
+        box-shadow:
+          0 0 0 3px color-mix(in srgb, var(--gold) 45%, transparent),
+          var(--shadow-md);
+      }
+      .gate-theme:active {
+        transform: scale(0.94);
+      }
+      .gate-theme svg {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform 0.7s var(--ease-spring, ease-out);
+      }
+      .gate-theme .moon,
+      :is([data-theme="dark"], [data-theme="night"]) .gate-theme .sun {
+        display: none;
+      }
+      :is([data-theme="dark"], [data-theme="night"]) .gate-theme .moon {
+        display: block;
+      }
+      :is([data-theme="dark"], [data-theme="night"]) .gate-theme svg {
+        transform: rotate(360deg);
+      }
+
+      /* ---------- the card ---------- */
+      @keyframes gate-rise {
+        from {
+          transform: translateY(18px) scale(0.985);
+        }
       }
       .auth-container {
         width: 100%;
-        max-width: 420px;
+        max-width: 440px;
         position: relative;
+        justify-self: end;
         z-index: 2;
-        animation: sarthi-item-enter 350ms cubic-bezier(0.16, 1, 0.3, 1)
-          backwards;
+        animation: gate-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
       }
       .auth-card {
-        background-color: var(--color-bg-paper);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-        padding: var(--space-8);
-        box-shadow:
-          0 10px 25px -5px rgba(15, 23, 42, 0.08),
-          0 8px 10px -6px rgba(15, 23, 42, 0.04);
-        transition: transform var(--transition-normal);
+        position: relative;
+        padding: clamp(22px, 5vw, 34px);
+        background: var(--gate-card);
+        backdrop-filter: blur(16px) saturate(1.2);
+        -webkit-backdrop-filter: blur(16px) saturate(1.2);
+        border: 1px solid var(--border-hairline);
+        border-radius: 24px;
+        box-shadow: var(--shadow-lg);
+        transition: transform 0.25s ease-out;
+        will-change: transform;
       }
+      .auth-card::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border-radius: 19px;
+        border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+        pointer-events: none;
+        transition:
+          border-color 0.3s,
+          box-shadow 0.3s;
+      }
+      .auth-card:focus-within::before {
+        border-color: var(--gold);
+        box-shadow: 0 0 22px -6px var(--gold);
+      }
+      .auth-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(
+          260px circle at var(--mx, 50%) var(--my, 0%),
+          color-mix(in srgb, var(--gold) 20%, transparent),
+          transparent 62%
+        );
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      @media (hover: hover) {
+        .auth-card:hover::after {
+          opacity: 1;
+        }
+      }
+
       .auth-header {
         text-align: center;
-        margin-bottom: var(--space-6);
+        margin-bottom: 22px;
+      }
+      .gate-seal {
+        position: relative;
+        width: 108px;
+        height: 108px;
+        margin: 0 auto 10px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+      .gate-seal svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        pointer-events: none;
+      }
+      .gate-seal .s1 {
+        transform-box: fill-box;
+        stroke: var(--gold);
+        animation: gate-spin 40s linear infinite;
+        transform-origin: center;
+      }
+      .gate-seal .s2 {
+        transform-box: fill-box;
+        stroke: var(--accent-blue);
+        opacity: 0.7;
+        animation: gate-spin-rev 28s linear infinite;
+        transform-origin: center;
       }
       .auth-monogram {
-        width: 96px;
-        height: 96px;
+        width: 84px;
+        height: 84px;
         border-radius: 50%;
         display: block;
         object-fit: cover;
-        margin: 0 auto var(--space-3);
-        box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25);
+        margin: 0;
+        box-shadow:
+          0 0 0 2px var(--gold),
+          0 10px 26px -8px color-mix(in srgb, var(--gold) 70%, transparent);
       }
+      @keyframes gate-pulse {
+        from {
+          box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 70%, transparent);
+        }
+        to {
+          box-shadow: 0 0 0 34px transparent;
+        }
+      }
+      .gate-seal.lit {
+        animation: gate-pulse 1.2s ease-out 1;
+      }
+      .auth-header h1 {
+        margin: 0 0 6px;
+        font-size: clamp(28px, 7vw, 34px);
+        letter-spacing: 0.16em;
+        color: var(--text-ink);
+      }
+      .auth-header p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--text-muted);
+      }
+
+      /* tabs with a gliding bow-arc marker */
       .auth-tabs {
+        position: relative;
         display: flex;
-        border-bottom: 1px solid var(--color-border);
-        margin-bottom: var(--space-6);
+        margin-bottom: 22px;
+        border-bottom: 1px solid var(--border-hairline);
       }
       .auth-tab {
         flex: 1;
+        display: grid;
+        place-items: center;
+        min-height: 46px;
+        padding: 10px 8px;
         text-align: center;
-        padding: var(--space-3);
-        font-size: 0.875rem;
-        font-weight: 600;
-        color: var(--color-muted);
-        border-bottom: 2px solid transparent;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-muted);
+        border-bottom: 0;
+        border-radius: 12px 12px 0 0;
         cursor: pointer;
-        transition: all var(--transition-fast);
+        user-select: none;
+        transition:
+          color 0.2s,
+          background-color 0.2s;
+      }
+      .auth-tab:hover {
+        color: var(--text-ink);
       }
       .auth-tab.active {
         color: var(--accent-blue);
-        border-bottom-color: var(--accent-blue);
         background-color: var(--accent-blue-subtle);
       }
+      .auth-tabs::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -2px;
+        width: 50%;
+        height: 4px;
+        border-radius: 100px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--gold) 20% 80%,
+          transparent
+        );
+        filter: drop-shadow(0 0 5px var(--gold));
+        transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.5, 1);
+      }
+      .auth-tabs:has(#tabRegister.active)::after {
+        transform: translateX(100%);
+      }
+
+      /* form */
+      .auth-card .form-group {
+        margin-bottom: 16px;
+      }
+      .auth-card .form-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-muted);
+      }
+      .auth-card .form-input {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 50px;
+        padding: 12px 14px;
+        font-size: 16px;
+        border-radius: 14px;
+        background-color: var(--bg-input);
+        color: var(--text-ink);
+        border: 1px solid var(--border-hairline);
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .auth-card .form-input::placeholder {
+        color: var(--text-subtle);
+      }
+      .auth-card .form-input:focus {
+        outline: none;
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 32%, transparent);
+      }
+      .auth-card .alert {
+        margin-bottom: 16px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--text-ink);
+        background: color-mix(
+          in srgb,
+          var(--accent-ember) 12%,
+          var(--bg-surface)
+        );
+        border: 1px solid
+          color-mix(in srgb, var(--accent-ember) 45%, transparent);
+        border-left: 4px solid var(--accent-ember);
+      }
+      .auth-card #submitBtn {
+        min-height: 52px;
+        font-size: 16px;
+        letter-spacing: 0.02em;
+        background: var(--gate-btn-bg);
+        color: var(--gate-btn-ink);
+        border: 0;
+        box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--gold) 80%, #000);
+      }
+      .auth-card #submitBtn::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -70%;
+        width: 40%;
+        height: 100%;
+        transform: skewX(-20deg);
+        background: linear-gradient(
+          100deg,
+          transparent,
+          rgba(255, 255, 255, 0.38),
+          transparent
+        );
+        pointer-events: none;
+        animation: gate-sheen 6s ease-in-out 2.5s infinite;
+      }
+      @keyframes gate-sheen {
+        0%,
+        70% {
+          left: -70%;
+        }
+        100% {
+          left: 140%;
+        }
+      }
+      .auth-card #submitBtn:disabled {
+        opacity: 0.85;
+        cursor: progress;
+      }
+      .auth-card #submitBtn:disabled::after {
+        left: auto;
+        right: 16px;
+        top: 50%;
+        width: 18px;
+        height: 18px;
+        margin-top: -9px;
+        transform: none;
+        background: none;
+        border: 2px solid currentColor;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: gate-spin 0.8s linear infinite;
+      }
+      .auth-card .text-subtle {
+        color: var(--text-muted);
+      }
+
+      /* waves at the foot of the gate */
       .login-wave-bg {
         position: fixed;
         bottom: 0;
@@ -83,111 +575,384 @@
         pointer-events: none;
         z-index: 1;
         overflow: hidden;
-        opacity: 0.6;
+        opacity: 1;
       }
-    </style>
-    <style>
-      @media (max-width: 520px) {
-        body {
-          min-height: 100svh;
-          height: auto;
-          overflow-y: auto;
-          align-items: flex-start;
-          padding: calc(env(safe-area-inset-top) + 16px) 12px
-            calc(env(safe-area-inset-bottom) + 16px);
+      .login-wave-bg svg {
+        position: absolute;
+        left: -8%;
+        bottom: 0;
+        width: 116%;
+        height: 100%;
+        animation: gate-drift 16s ease-in-out infinite alternate;
+      }
+      .login-wave-bg .sarthi-wave-layer-2 {
+        animation-duration: 22s;
+        animation-direction: alternate-reverse;
+      }
+      .login-wave-bg .sarthi-wave-layer-1 path {
+        fill: var(--accent-blue);
+        opacity: 0.11;
+      }
+      .login-wave-bg .sarthi-wave-layer-2 path {
+        fill: var(--accent-green);
+        opacity: 0.1;
+      }
+      @keyframes gate-drift {
+        to {
+          transform: translateX(6%);
+        }
+      }
+
+      /* seamless hand-over from the intro: same night sky from the very first frame */
+      .gate-veil {
+        position: fixed;
+        inset: 0;
+        z-index: 79;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(circle at 50% 50%, #2a1660, #05020f 75%);
+        transition: opacity 0.6s;
+      }
+      html[data-from-intro] .gate-veil {
+        opacity: 1;
+      }
+
+      /* theme-change reveal */
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+      }
+      ::view-transition-old(root) {
+        z-index: 1;
+      }
+      ::view-transition-new(root) {
+        z-index: 2;
+      }
+
+      /* ---------- tablet and phone ---------- */
+      @media (max-width: 899px) {
+        body[data-sarthi="login"] {
+          --gate-scrim: rgba(245, 251, 255, 0.78);
+        }
+        :is([data-theme="dark"], [data-theme="night"])
+          body[data-sarthi="login"] {
+          --gate-scrim: rgba(12, 7, 32, 0.74);
+        }
+        .gate-scrim {
+          background: linear-gradient(
+            180deg,
+            var(--gate-scrim) 0%,
+            color-mix(in srgb, var(--gate-scrim) 60%, transparent) 55%,
+            var(--gate-scrim) 100%
+          );
+        }
+        .gate-layout {
+          grid-template-columns: minmax(0, 440px);
+          justify-content: center;
+          align-content: center;
+          gap: 18px;
+          padding-top: max(64px, calc(env(safe-area-inset-top) + 56px));
+        }
+        .gate-hero {
+          max-width: none;
+          text-align: center;
+        }
+        .gate-eyebrow {
+          justify-content: center;
+          margin-bottom: 8px;
+        }
+        .gate-line {
+          font-size: clamp(22px, 6.4vw, 32px);
+          margin-bottom: 14px;
+        }
+        .gate-verse {
+          margin-bottom: 0;
+          text-align: center;
+        }
+        .gate-gates {
+          display: none;
         }
         .auth-container {
-          width: 100%;
-          margin: auto 0;
+          justify-self: center;
         }
+        .gate-rings {
+          right: 50%;
+          transform: translate(50%, -50%);
+          opacity: 0.8;
+        }
+      }
+      @media (max-width: 520px) {
         .auth-card {
-          width: 100%;
-          padding: clamp(20px, 6vw, 32px);
+          padding: clamp(20px, 6vw, 28px);
         }
-        .auth-header img {
-          max-width: min(170px, 48vw);
-          height: auto;
+        .gate-seal {
+          width: 92px;
+          height: 92px;
+        }
+        .auth-monogram {
+          width: 70px;
+          height: 70px;
         }
         .auth-card input,
         .auth-card select {
           font-size: 16px;
         }
+        .login-wave-bg {
+          height: 120px;
+        }
+      }
+      @media (max-height: 520px) and (orientation: landscape) {
+        .gate-hero {
+          display: none;
+        }
+        .gate-layout {
+          grid-template-columns: minmax(0, 440px);
+          justify-content: center;
+          padding-top: 16px;
+        }
+        .auth-container {
+          justify-self: center;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .gate-rings *,
+        .gate-seal svg,
+        .login-wave-bg svg,
+        .auth-card #submitBtn::after {
+          animation: none;
+        }
+        .gate-gates li {
+          background: var(--gold);
+        }
+        .auth-card,
+        .auth-tabs::after {
+          transition: none;
+        }
       }
     </style>
   </head>
-  <body>
-    <div class="auth-container">
-      <div class="auth-card">
-        <div class="auth-header">
-          <img
-            class="auth-monogram"
-            src="../assets/sarthi-logo.jpeg"
-            alt="SARTHI logo"
-          />
-          <h1>SARTHI</h1>
-          <p class="text-subtle">
-            Personal Execution & Student Operating System
+  <body data-sarthi="login">
+    <div class="gate-veil" aria-hidden="true"></div>
+    <!-- decoration: optional art with a finished fallback (turning vyuha) -->
+    <img
+      class="gate-art"
+      src="../assets/art-gateway.webp"
+      alt=""
+      aria-hidden="true"
+      decoding="async"
+      onerror="this.remove()"
+    />
+    <div class="gate-scrim" aria-hidden="true"></div>
+    <svg class="gate-rings" viewBox="0 0 1000 1000" aria-hidden="true">
+      <circle
+        class="r-gold a1"
+        cx="500"
+        cy="500"
+        r="470"
+        stroke-width="2"
+        stroke-dasharray="520 90 40 90"
+      />
+      <circle
+        class="r-blue a2"
+        cx="500"
+        cy="500"
+        r="410"
+        stroke-width="2"
+        stroke-dasharray="300 70 160 70"
+      />
+      <circle
+        class="r-gold a3"
+        cx="500"
+        cy="500"
+        r="350"
+        stroke-width="3"
+        stroke-dasharray="1 14"
+      />
+      <circle
+        class="r-blue a4"
+        cx="500"
+        cy="500"
+        r="290"
+        stroke-width="2"
+        stroke-dasharray="420 80 60 80"
+      />
+      <circle
+        class="r-gold a5"
+        cx="500"
+        cy="500"
+        r="230"
+        stroke-width="2"
+        stroke-dasharray="200 60 90 60"
+      />
+      <circle
+        class="r-blue a2"
+        cx="500"
+        cy="500"
+        r="170"
+        stroke-width="2"
+        stroke-dasharray="120 50 50 50"
+      />
+      <circle
+        class="r-gold a1"
+        cx="500"
+        cy="500"
+        r="110"
+        stroke-width="2"
+        stroke-dasharray="90 40"
+      />
+      <g class="spokes a3">
+        <path
+          d="M500 400V30M500 600v370M400 500H30M600 500h370M429 429 168 168M571 571l261 261M571 429l261-261M429 571 168 832"
+          stroke-width="1.5"
+        />
+      </g>
+    </svg>
+
+    <button
+      type="button"
+      class="gate-theme"
+      id="gateTheme"
+      aria-label="Switch between light and dark theme"
+      aria-pressed="false"
+    >
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path
+          d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"
+        />
+      </svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" />
+        <path d="M17 3v3M15.5 4.5h3" />
+      </svg>
+    </button>
+
+    <div class="gate-layout">
+      <section class="gate-hero">
+        <p class="gate-eyebrow">
+          <span class="gate-eyebrow-name">Pravesh Dwar</span>
+          <span class="gate-eyebrow-sub">The Gateway</span>
+        </p>
+        <p class="gate-line">Welcome back, warrior. The chariot is ready.</p>
+        <figure class="gate-verse">
+          <p class="sarthi-verse" lang="sa">
+            कर्मण्येवाधिकारस्ते मा फलेषु कदाचन
           </p>
-        </div>
+          <figcaption>
+            Gita 2.47 — your right is to the action, not its fruits
+          </figcaption>
+        </figure>
+        <ul class="gate-gates" aria-hidden="true">
+          <li style="--i: 0"></li>
+          <li style="--i: 1"></li>
+          <li style="--i: 2"></li>
+          <li style="--i: 3"></li>
+          <li style="--i: 4"></li>
+          <li style="--i: 5"></li>
+          <li style="--i: 6"></li>
+        </ul>
+      </section>
 
-        <div class="auth-tabs">
-          <div class="auth-tab active" id="tabLogin">Sign In</div>
-          <div class="auth-tab" id="tabRegister">Create Account</div>
-        </div>
-
-        <div
-          id="authAlert"
-          class="alert alert-danger"
-          style="display: none"
-        ></div>
-
-        <form id="authForm">
-          <div class="form-group" id="nameGroup" style="display: none">
-            <label class="form-label" for="nameInput">Full Name</label>
-            <input
-              type="text"
-              id="nameInput"
-              class="form-input"
-              placeholder="e.g. Mayank Supadhye"
-            />
+      <div class="auth-container">
+        <div class="auth-card">
+          <div class="auth-header">
+            <div class="gate-seal">
+              <svg viewBox="0 0 108 108" aria-hidden="true">
+                <circle
+                  class="s1"
+                  cx="54"
+                  cy="54"
+                  r="51"
+                  stroke-dasharray="70 14 30 14"
+                />
+                <circle
+                  class="s2"
+                  cx="54"
+                  cy="54"
+                  r="46"
+                  stroke-dasharray="2 8"
+                />
+              </svg>
+              <img
+                class="auth-monogram"
+                src="../assets/logo.png"
+                onerror="
+                  this.onerror = null;
+                  this.src = '../assets/sarthi-logo.jpeg';
+                "
+                alt="SARTHI logo"
+              />
+            </div>
+            <h1>SARTHI</h1>
+            <p class="text-subtle">
+              Personal Execution & Student Operating System
+            </p>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="emailInput">Email Address</label>
-            <input
-              type="email"
-              id="emailInput"
-              class="form-input"
-              placeholder="student@example.com"
-              required
-            />
+          <div class="auth-tabs" role="tablist">
+            <div class="auth-tab active" id="tabLogin" role="tab" tabindex="0">
+              Sign In
+            </div>
+            <div class="auth-tab" id="tabRegister" role="tab" tabindex="0">
+              Create Account
+            </div>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="passwordInput">Password</label>
-            <input
-              type="password"
-              id="passwordInput"
-              class="form-input"
-              placeholder="••••••••"
-              required
-            />
+          <div
+            id="authAlert"
+            class="alert alert-danger"
+            style="display: none"
+          ></div>
+
+          <form id="authForm">
+            <div class="form-group" id="nameGroup" style="display: none">
+              <label class="form-label" for="nameInput">Full Name</label>
+              <input
+                type="text"
+                id="nameInput"
+                class="form-input"
+                placeholder="e.g. Mayank Supadhye"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="emailInput">Email Address</label>
+              <input
+                type="email"
+                id="emailInput"
+                class="form-input"
+                placeholder="student@example.com"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="passwordInput">Password</label>
+              <input
+                type="password"
+                id="passwordInput"
+                class="form-input"
+                placeholder="••••••••"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary"
+              style="width: 100%; margin-top: var(--space-2)"
+              id="submitBtn"
+            >
+              Sign In
+            </button>
+          </form>
+
+          <div style="margin-top: var(--space-6); text-align: center">
+            <p class="text-subtle text-sm">
+              A missed day must never automatically invalidate the next day.
+            </p>
           </div>
-
-          <button
-            type="submit"
-            class="btn btn-primary"
-            style="width: 100%; margin-top: var(--space-2)"
-            id="submitBtn"
-          >
-            Sign In
-          </button>
-        </form>
-
-        <div style="margin-top: var(--space-6); text-align: center">
-          <p class="text-subtle text-sm">
-            A missed day must never automatically invalidate the next day.
-          </p>
         </div>
       </div>
     </div>
@@ -198,7 +963,9 @@
 
       // Pre-fill remembered email if available, and prompt user for sign in
       try {
-        const savedUser = JSON.parse(localStorage.getItem("sarthi_user") || "null");
+        const savedUser = JSON.parse(
+          localStorage.getItem("sarthi_user") || "null",
+        );
         if (savedUser && savedUser.email) {
           const emailEl = document.getElementById("emailInput");
           if (emailEl) emailEl.value = savedUser.email;
@@ -254,22 +1021,58 @@
                 password,
               });
               if (res.success && res.token) {
+                const fp = `${res.user?.id || res.user?._id || ""}:${res.token.length > 16 ? res.token.slice(-16) : res.token}`;
+                const acctTheme =
+                  res.settings?.theme === "dark" || res.settings?.theme === "night"
+                    ? "dark"
+                    : "light";
+                try {
+                  sessionStorage.clear();
+                  sessionStorage.setItem("sarthi_intro_done", "true");
+                  sessionStorage.setItem("sarthi_session_active", "true");
+                  sessionStorage.setItem(
+                    "sarthi_auth_verified_at",
+                    String(Date.now()),
+                  );
+                  sessionStorage.setItem("sarthi_auth_verified_fp", fp);
+                } catch {}
                 localStorage.setItem("sarthi_token", res.token);
                 localStorage.setItem("sarthi_user", JSON.stringify(res.user));
-                try {
-                  sessionStorage.setItem("sarthi_session_active", "true");
-                } catch {}
+                localStorage.setItem("sarthi_theme", acctTheme);
+                if (acctTheme === "dark") {
+                  document.documentElement.setAttribute("data-theme", "dark");
+                } else {
+                  document.documentElement.removeAttribute("data-theme");
+                }
                 window.location.replace("dashboard.html");
               }
             } else {
               submitBtn.textContent = "Signing In...";
               const res = await api.post("/auth/login", { email, password });
               if (res.success && res.token) {
+                const fp = `${res.user?.id || res.user?._id || ""}:${res.token.length > 16 ? res.token.slice(-16) : res.token}`;
+                const acctTheme =
+                  res.settings?.theme === "dark" || res.settings?.theme === "night"
+                    ? "dark"
+                    : "light";
+                try {
+                  sessionStorage.clear();
+                  sessionStorage.setItem("sarthi_intro_done", "true");
+                  sessionStorage.setItem("sarthi_session_active", "true");
+                  sessionStorage.setItem(
+                    "sarthi_auth_verified_at",
+                    String(Date.now()),
+                  );
+                  sessionStorage.setItem("sarthi_auth_verified_fp", fp);
+                } catch {}
                 localStorage.setItem("sarthi_token", res.token);
                 localStorage.setItem("sarthi_user", JSON.stringify(res.user));
-                try {
-                  sessionStorage.setItem("sarthi_session_active", "true");
-                } catch {}
+                localStorage.setItem("sarthi_theme", acctTheme);
+                if (acctTheme === "dark") {
+                  document.documentElement.setAttribute("data-theme", "dark");
+                } else {
+                  document.documentElement.removeAttribute("data-theme");
+                }
                 window.location.replace("dashboard.html");
               }
             }
@@ -306,5 +1109,553 @@
         ></path>
       </svg>
     </div>
+
+    <!-- Pravesh Dwar: ceremony + touch magic, in its own module so it can never stop the sign-in code -->
+    <script type="module">
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const root = document.documentElement;
+      const TAU = Math.PI * 2;
+      const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+      const out = (v) => 1 - Math.pow(1 - clamp(v), 3);
+      const inOut = (v) => {
+        v = clamp(v);
+        return v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
+      };
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const hash = (i, s = 0) => {
+        const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453;
+        return x - Math.floor(x);
+      };
+      const isPhone = () => innerWidth < 769;
+
+      /* ---------- theme switch ---------- */
+      const themeBtn = document.getElementById("gateTheme");
+      const syncPressed = () =>
+        themeBtn?.setAttribute(
+          "aria-pressed",
+          String(["dark", "night"].includes(root.getAttribute("data-theme"))),
+        );
+      syncPressed();
+      addEventListener("sarthi:themechange", syncPressed);
+      let toggle = () => {
+        const dark = ["dark", "night"].includes(root.getAttribute("data-theme"));
+        const next = dark ? "light" : "dark";
+        try {
+          localStorage.setItem("sarthi_theme", next);
+          if (!localStorage.getItem("sarthi_token")) {
+            localStorage.setItem("sarthi_guest_theme", next);
+          }
+        } catch {}
+        if (dark) root.removeAttribute("data-theme");
+        else root.setAttribute("data-theme", "dark");
+        dispatchEvent(new CustomEvent("sarthi:themechange", { detail: { theme: next } }));
+      };
+      themeBtn?.addEventListener("click", () => {
+        if (!reduced && document.startViewTransition) {
+          const r = themeBtn.getBoundingClientRect();
+          const x = r.left + r.width / 2,
+            y = r.top + r.height / 2;
+          const end = Math.hypot(
+            Math.max(x, innerWidth - x),
+            Math.max(y, innerHeight - y),
+          );
+          const t = document.startViewTransition(() => toggle());
+          t.ready
+            .then(() =>
+              root.animate(
+                {
+                  clipPath: [
+                    `circle(0px at ${x}px ${y}px)`,
+                    `circle(${end}px at ${x}px ${y}px)`,
+                  ],
+                },
+                {
+                  duration: 650,
+                  easing: "cubic-bezier(.16,1,.3,1)",
+                  pseudoElement: "::view-transition-new(root)",
+                },
+              ),
+            )
+            .catch(() => {});
+        } else toggle();
+      });
+
+      /* ---------- tabs: keyboard access (adds to, never replaces, the click handlers) ---------- */
+      document.querySelectorAll(".auth-tab").forEach((tab) =>
+        tab.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            tab.click();
+          }
+        }),
+      );
+
+      /* ---------- touch magic: pointer light and gentle tilt on the card (desktop only) ---------- */
+      const card = document.querySelector(".auth-card");
+      if (card && !reduced && matchMedia("(hover: hover)").matches) {
+        card.addEventListener("pointermove", (e) => {
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width,
+            y = (e.clientY - r.top) / r.height;
+          card.style.setProperty("--mx", `${x * 100}%`);
+          card.style.setProperty("--my", `${y * 100}%`);
+          card.style.transform = `perspective(1100px) rotateY(${(x - 0.5) * 4}deg) rotateX(${(0.5 - y) * 3}deg)`;
+        });
+        card.addEventListener("pointerleave", () => {
+          card.style.transform = "";
+        });
+      }
+
+      /* ---------- the ceremony: temple doors of light part ---------- */
+      const sprites = {};
+      const sprite = (core, mid) => {
+        const key = core + mid;
+        if (sprites[key]) return sprites[key];
+        const s = document.createElement("canvas");
+        s.width = s.height = 48;
+        const g = s.getContext("2d");
+        const r = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+        r.addColorStop(0, core);
+        r.addColorStop(0.28, mid);
+        r.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = r;
+        g.fillRect(0, 0, 48, 48);
+        return (sprites[key] = s);
+      };
+      const PARTS = isPhone() ? 46 : 110;
+      const PETALS = isPhone() ? 20 : 36;
+      const TITLE = "Pravesh Dwar";
+
+      function drawGate(ctx, p, w, h, c) {
+        if (reduced) return;
+        const fromIntro = root.hasAttribute("data-from-intro");
+        const dark = c.dark || fromIntro,
+          base = ctx.globalAlpha;
+        document.querySelector(".gate-veil")?.remove();
+        const dk2 = p < 0.5 ? dark : c.dark; // light the sky additively only while it is night
+        const cx = w / 2,
+          cy = h / 2,
+          hw = w / 2;
+        const gold = dark ? "#f6d38a" : "#c58b1f";
+        const line2 = dark ? "#a98bfa" : "#2f80d1";
+        const a = out(p / 0.3); // gather
+        const open = inOut((p - 0.32) / 0.34); // strike: the doors swing
+        const th = open * 1.38,
+          xf = hw * Math.cos(th),
+          k = 0.3 * Math.sin(th);
+        const R = Math.min(hw * 0.86, h * 0.42);
+        const da = 1 - clamp((p - 0.58) / 0.1);
+        const jolt = p >= 0.3 ? Math.pow(1 - clamp((p - 0.3) / 0.08), 2) : 0;
+        const L = Math.hypot(w, h);
+        ctx.globalCompositeOperation = "source-over";
+
+        /* the intro's night sky continues, then melts away as the doors open */
+        if (fromIntro) {
+          const sa = 1 - clamp((p - 0.34) / 0.3);
+          if (sa > 0) {
+            const sky = ctx.createRadialGradient(cx, cy, 0, cx, cy, L * 0.6);
+            sky.addColorStop(0, "#2a1660");
+            sky.addColorStop(1, "#05020f");
+            ctx.save();
+            ctx.globalAlpha = base * sa;
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, w, h);
+            ctx.restore();
+          }
+        }
+
+        /* camera: slow push while gathering, a kick at the strike */
+        ctx.save();
+        const sc = 1 + 0.04 * a + 0.03 * jolt;
+        ctx.translate(cx, cy);
+        ctx.scale(sc, sc);
+        ctx.translate(-cx, -cy);
+
+        /* god rays + light pouring through the gap, behind the doors */
+        if (p > 0.3 && p < 0.92) {
+          const ra =
+            Math.sin(Math.PI * clamp((p - 0.3) / 0.55)) * (dark ? 0.17 : 0.14);
+          ctx.save();
+          if (dk2) ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = base * ra;
+          ctx.fillStyle = dark ? "#f6d38a" : "#f2c25c";
+          for (let i = 0; i < 14; i++) {
+            const an = (i / 14) * TAU + p * 0.6;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(an) * L, cy + Math.sin(an) * L);
+            ctx.lineTo(
+              cx + Math.cos(an + 0.08) * L,
+              cy + Math.sin(an + 0.08) * L,
+            );
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        if (p > 0.3 && xf < cx - 1) {
+          const g = ctx.createLinearGradient(xf, 0, w - xf, 0);
+          g.addColorStop(0, "#f2c25c");
+          g.addColorStop(0.5, "#ffeeba");
+          g.addColorStop(1, "#f2c25c");
+          ctx.save();
+          if (dk2) ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha =
+            base * 0.55 * (1 - 0.6 * open) * clamp((p - 0.3) / 0.04) * da;
+          ctx.fillStyle = g;
+          ctx.fillRect(xf, 0, w - 2 * xf, h);
+          ctx.restore();
+        }
+
+        /* the two doors, each a perspective lattice of vyuha rings */
+        const path = (pts, close) => {
+          ctx.beginPath();
+          pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+          if (close) ctx.closePath();
+        };
+        const door = (side) => {
+          const pt = (lx, ly) => {
+            const u = lx / hw;
+            const X = u * xf;
+            return [side < 0 ? X : w - X, cy + ly * (1 - k * u)];
+          };
+          const poly = [
+            pt(0, -h / 2),
+            pt(hw, -h / 2),
+            pt(hw, h / 2),
+            pt(0, h / 2),
+          ];
+          const g = ctx.createLinearGradient(
+            poly[0][0],
+            0,
+            poly[1][0] + (side < 0 ? 0.001 : -0.001),
+            0,
+          );
+          if (dark) {
+            g.addColorStop(0, "#150c33");
+            g.addColorStop(1, "#34206f");
+          } else {
+            g.addColorStop(0, "#dcecfb");
+            g.addColorStop(1, "#ffffff");
+          }
+          path(poly, true);
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.fillStyle = dark
+            ? `rgba(5,2,15,${0.42 * Math.sin(th)})`
+            : `rgba(19,35,63,${0.14 * Math.sin(th)})`;
+          ctx.fill();
+
+          ctx.lineCap = "round";
+          ctx.shadowColor = gold;
+          ctx.shadowBlur = dark ? 10 : 0;
+          ctx.strokeStyle = gold;
+          ctx.lineWidth = 2;
+          path(
+            [
+              pt(14, -h / 2 + 14),
+              pt(hw - 8, -h / 2 + 14),
+              pt(hw - 8, h / 2 - 14),
+              pt(14, h / 2 - 14),
+            ],
+            true,
+          );
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = base * da * 0.35;
+          ctx.lineWidth = 1;
+          for (const f of [0.33, 0.66]) {
+            path([pt(hw * f, -h / 2 + 14), pt(hw * f, h / 2 - 14)]);
+            ctx.stroke();
+          }
+
+          /* seven broken rings; their gaps align at the strike */
+          for (let i = 0; i < 7; i++) {
+            const r = (R * (i + 1)) / 7;
+            const gc =
+              (3 * Math.PI) / 2 + (1 - a) * (i % 2 ? -1 : 1) * (2.4 + i * 0.55);
+            const steps = Math.ceil(r / 7) + 14;
+            ctx.strokeStyle = i % 2 ? line2 : gold;
+            ctx.lineWidth = 2.6 - i * 0.14;
+            ctx.globalAlpha = base * da * 0.92;
+            ctx.shadowColor = i % 2 ? line2 : gold;
+            ctx.shadowBlur = dark ? 8 : 0;
+            let run = [];
+            const flush = () => {
+              if (run.length > 1) {
+                path(run);
+                ctx.stroke();
+              }
+              run = [];
+            };
+            for (let s = 0; s <= steps; s++) {
+              const an = Math.PI / 2 + (s / steps) * Math.PI;
+              const d1 = Math.abs(
+                ((((an - gc + Math.PI) % TAU) + TAU) % TAU) - Math.PI,
+              );
+              const d2 = Math.abs(
+                ((((an - gc - Math.PI + Math.PI) % TAU) + TAU) % TAU) - Math.PI,
+              );
+              if (Math.min(d1, d2) < 0.26) flush();
+              else run.push(pt(hw + r * Math.cos(an), r * Math.sin(an)));
+            }
+            flush();
+          }
+          ctx.shadowBlur = 0;
+          /* eight-spoke wheel (half) */
+          ctx.strokeStyle = gold;
+          ctx.globalAlpha = base * da * 0.4;
+          ctx.lineWidth = 1.2;
+          for (const an of [
+            Math.PI / 2,
+            (3 * Math.PI) / 4,
+            Math.PI,
+            (5 * Math.PI) / 4,
+            (3 * Math.PI) / 2,
+          ]) {
+            path([
+              pt(hw + (R / 7) * Math.cos(an), (R / 7) * Math.sin(an)),
+              pt(hw + R * Math.cos(an), R * Math.sin(an)),
+            ]);
+            ctx.stroke();
+          }
+          /* glowing leading edge */
+          ctx.globalAlpha = base * da;
+          ctx.strokeStyle = gold;
+          ctx.lineWidth = 3;
+          ctx.shadowColor = gold;
+          ctx.shadowBlur = dark ? 16 : 6;
+          path([poly[1], poly[2]]);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        };
+        if (da > 0) {
+          ctx.save();
+          ctx.globalAlpha = base * da;
+          door(-1);
+          door(1);
+          ctx.restore();
+        }
+
+        /* the seam of light draws itself while the doors are still shut */
+        if (p < 0.36) {
+          const len = h * out(p / 0.18);
+          ctx.save();
+          ctx.globalAlpha = base * (0.5 + 0.5 * a);
+          ctx.strokeStyle = dark ? "#fff1c9" : "#e0a52c";
+          ctx.shadowColor = gold;
+          ctx.shadowBlur = 18;
+          ctx.lineWidth = 2 + 4 * a;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - len / 2);
+          ctx.lineTo(cx, cy + len / 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore(); // end camera
+
+        /* brightening at the strike, then one shockwave */
+        if (p >= 0.3 && p < 0.37) {
+          const f = 1 - clamp((p - 0.3) / 0.06);
+          if (f > 0) {
+            const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, L * 0.35);
+            g.addColorStop(0, "rgba(255,244,214,1)");
+            g.addColorStop(1, "rgba(255,244,214,0)");
+            ctx.save();
+            ctx.globalAlpha = base * f * (dark ? 0.5 : 0.4);
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, h);
+            ctx.restore();
+          }
+        }
+        const st = clamp((p - 0.3) / 0.3);
+        if (st > 0 && st < 1) {
+          ctx.save();
+          ctx.globalAlpha = base * (1 - st) * 0.8;
+          ctx.strokeStyle = gold;
+          ctx.lineWidth = 1 + 5 * (1 - st);
+          ctx.beginPath();
+          ctx.arc(cx, cy, out(st) * L * 0.5, 0, TAU);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        /* motes of light gather to the seam, then burst through it */
+        if (p < 0.74) {
+          ctx.save();
+          if (dk2) ctx.globalCompositeOperation = "lighter";
+          const sp = sprite(
+            dark ? "#fff" : "#ffe9a8",
+            dark ? "#f6d38a" : "#e9a93c",
+          );
+          for (let i = 0; i < PARTS; i++) {
+            const sy = cy + (hash(i, 1) - 0.5) * h * 0.9;
+            let x, y, al;
+            if (p < 0.3) {
+              const kk = out(p / 0.3);
+              const ang = hash(i, 2) * TAU,
+                dist = (0.45 + hash(i, 3) * 0.6) * Math.max(w, h) * 0.6;
+              x = lerp(cx + Math.cos(ang) * dist, cx, kk);
+              y = lerp(sy + Math.sin(ang) * dist * 0.5, sy, kk);
+              al = 0.25 + 0.7 * kk;
+            } else {
+              const t = clamp((p - 0.3) / 0.42);
+              const dir = hash(i, 4) < 0.5 ? -1 : 1;
+              x = cx + dir * out(t) * w * (0.12 + hash(i, 5) * 0.5);
+              y = sy - t * h * 0.14 * hash(i, 6);
+              al = 1 - t;
+            }
+            const size = 7 + hash(i, 7) * 14;
+            ctx.globalAlpha = base * al * 0.9;
+            ctx.drawImage(sp, x - size / 2, y - size / 2, size, size);
+          }
+          ctx.restore();
+        }
+
+        /* marigold petals tumble out of the opening, in 3D */
+        for (let i = 0; i < PETALS; i++) {
+          const t0 = 0.34 + hash(i, 11) * 0.16,
+            t = (p - t0) / (0.3 + hash(i, 12) * 0.12);
+          if (t <= 0 || t >= 1) continue;
+          const dir = hash(i, 13) < 0.5 ? -1 : 1;
+          const x = cx + dir * out(t) * w * (0.08 + hash(i, 14) * 0.38);
+          const y =
+            cy +
+            (hash(i, 15) - 0.5) * h * 0.4 -
+            h * 0.12 * hash(i, 16) * t +
+            h * 0.55 * t * t;
+          const flip =
+            Math.abs(Math.cos(t * 7 + hash(i, 17) * TAU)) * 0.9 + 0.1;
+          ctx.save();
+          ctx.globalAlpha = base * (1 - t * t) * 0.95;
+          ctx.translate(x, y);
+          ctx.rotate(t * (2 + hash(i, 18) * 3) * dir);
+          ctx.scale(1, flip);
+          ctx.fillStyle = [
+            dark ? "#f6d38a" : "#e9a93c",
+            "#f2a93b",
+            dark ? "#d77cf0" : "#ee8fb7",
+          ][i % 3];
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 9 + hash(i, 19) * 5, 4.2, 0, 0, TAU);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        /* handover 1: the seven rings contract into the seal of the card */
+        const seal = document.querySelector(".gate-seal");
+        if (seal && p > 0.54 && p < 0.8) {
+          const r = seal.getBoundingClientRect();
+          if (r.width) {
+            const g2 = inOut((p - 0.54) / 0.2);
+            const sx = lerp(cx, r.left + r.width / 2, g2),
+              sy = lerp(cy, r.top + r.height / 2, g2);
+            const fade =
+              (1 - clamp((g2 - 0.72) / 0.28)) * out((p - 0.54) / 0.04);
+            ctx.save();
+            if (dk2) ctx.globalCompositeOperation = "lighter";
+            ctx.lineWidth = 2;
+            ctx.lineCap = "round";
+            for (let i = 0; i < 7; i++) {
+              const rad = lerp(
+                (R * (i + 1)) / 7,
+                (r.width / 2) * (0.7 + i * 0.14),
+                g2,
+              );
+              ctx.strokeStyle = i % 2 ? line2 : gold;
+              ctx.globalAlpha = base * fade * 0.85;
+              ctx.beginPath();
+              ctx.arc(sx, sy, rad, p * 3 + i, p * 3 + i + TAU - 0.7);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+
+        /* the name is lit letter by letter, then glides to its place in the hero */
+        if (p > 0.33 && p < 0.78) {
+          const size = Math.min(54, w / 9);
+          ctx.save();
+          ctx.font = `800 ${size}px Cinzel, Georgia, serif`;
+          const chars = [...TITLE],
+            tr = size * 0.12;
+          const ws = chars.map((ch) => ctx.measureText(ch).width + tr);
+          const total = ws.reduce((s, v) => s + v, 0) - tr;
+          const tgt = document.querySelector(".gate-eyebrow-name");
+          const tr2 = tgt ? tgt.getBoundingClientRect() : null;
+          const hasTgt = !!(tr2 && tr2.width > 0);
+          const g3 = hasTgt ? inOut((p - 0.56) / 0.2) : 0;
+          const fade = hasTgt
+            ? 1 - clamp((g3 - 0.8) / 0.2)
+            : 1 - clamp((p - 0.58) / 0.1);
+          const s = hasTgt ? lerp(1, tr2.width / total, g3) : 1;
+          const tx = hasTgt ? lerp(cx, tr2.left + tr2.width / 2, g3) : cx;
+          const ty = hasTgt
+            ? lerp(cy + size * 0.35, tr2.top + tr2.height * 0.8, g3)
+            : cy + size * 0.35;
+          ctx.translate(tx, ty);
+          ctx.scale(s, s);
+          ctx.textAlign = "left";
+          ctx.shadowColor = gold;
+          ctx.shadowBlur = dark ? 24 : 12;
+          let x = -total / 2;
+          chars.forEach((ch, i) => {
+            const t = out((p - 0.33 - i * 0.012) / 0.09);
+            if (t > 0) {
+              const cw = ws[i] - tr,
+                z = 1 + (1 - t) * 0.9;
+              ctx.save();
+              ctx.translate(x + cw / 2, (1 - t) * size * 0.2);
+              ctx.scale(z, z);
+              ctx.globalAlpha = base * t * fade;
+              ctx.fillStyle =
+                t < 0.7
+                  ? dark
+                    ? "#ffffff"
+                    : "#e0a52c"
+                  : dark
+                    ? "#fff1c9"
+                    : "#82560d";
+              ctx.fillText(ch, -cw / 2, 0);
+              ctx.restore();
+            }
+            x += ws[i];
+          });
+          ctx.restore();
+        }
+      }
+
+      /* the veil never outstays: fades if the ceremony cannot run */
+      setTimeout(
+        () => {
+          const v = document.querySelector(".gate-veil");
+          if (v) {
+            v.style.opacity = "0";
+            setTimeout(() => v.remove(), 700);
+          }
+        },
+        reduced ? 300 : 2500,
+      );
+
+      /* when the seal is reached it answers with one soft pulse */
+      setTimeout(
+        () => document.querySelector(".gate-seal")?.classList.add("lit"),
+        3900,
+      );
+
+      import("../assets/js/sarthi-fx.js")
+        .then((fx) => {
+          toggle = fx.toggleTheme;
+          fx.ceremony({
+            page: "login",
+            title: "",
+            line: "",
+            draw: drawGate,
+            duration: 5000,
+          });
+        })
+        .catch(() => {});
+    </script>
   </body>
 </html>

@@ -4,7 +4,7 @@
     <script src="../assets/js/route-guard.js"></script>
 
 <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Adaptive Planner — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,17 +12,118 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
+      /* Vyuha Rachana — Living Presentation Layer */
+      [data-sarthi="planner"] .page-headline {
+        font-family: var(--font-display);
+        letter-spacing: 0.03em;
+      }
+
+      .vy-hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(18px, 3vw, 28px);
+        margin-bottom: var(--space-6);
+        border-left: 4px solid var(--accent-blue);
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+        gap: clamp(16px, 3vw, 26px);
+        align-items: center;
+        isolation: isolate;
+      }
+      .vy-hero-glow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        background: radial-gradient(
+          340px circle at var(--mx, 76%) var(--my, 30%),
+          color-mix(in srgb, var(--gold) 20%, transparent),
+          transparent 70%
+        );
+      }
+      .vy-kicker {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent-amber);
+        margin-bottom: 6px;
+      }
+      .vy-verse-wrap {
+        padding-top: 10px;
+        margin-top: 14px;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+      .vy-verse-wrap .sarthi-verse {
+        display: block;
+        font-size: 1.02rem;
+        line-height: 1.7;
+      }
+      .vy-stage {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        min-height: 190px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-hairline);
+        background: linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--accent-blue) 12%, var(--bg-subtle)),
+          var(--bg-surface)
+        );
+        overflow: hidden;
+      }
+      .vy-stage svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .vy-parallax {
+        transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+        transform: translate(
+          calc(var(--px, 0) * var(--z, 10px)),
+          calc(var(--py, 0) * var(--z, 10px))
+        );
+      }
+      .vy-ring-outer {
+        transform-origin: 180px 120px;
+        transform: rotate(var(--turn, 0deg));
+        transition: transform 0.12s linear;
+      }
+      .vy-ring-mid {
+        transform-origin: 180px 120px;
+        transform: rotate(calc(var(--turn, 0deg) * -1.4));
+        transition: transform 0.12s linear;
+      }
+      .vy-hero.is-idle .vy-core-dot {
+        animation: vyPulse 5s ease-in-out infinite;
+      }
+      @keyframes vyPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.8;
+        }
+        50% {
+          transform: scale(1.12);
+          opacity: 1;
+        }
+      }
+
       .replan-box {
         border: 1px solid var(--border-hairline);
-        border-radius: var(--radius-md);
+        border-radius: var(--radius-lg);
         padding: var(--space-6);
         background-color: var(--bg-surface);
         margin-top: var(--space-6);
-        box-shadow: var(--shadow-sm);
+        box-shadow: var(--shadow-md);
       }
       .diff-column {
-        background-color: var(--bg-canvas);
+        background-color: var(--bg-subtle);
         border: 1px solid var(--border-hairline);
         border-radius: var(--radius-md);
         padding: var(--space-4);
@@ -34,7 +135,27 @@
         color: var(--text-ink);
         margin-bottom: var(--space-2);
       }
+      #acceptedTasksList > div,
+      #deferredTasksList > div {
+        transition:
+          transform 0.22s ease,
+          border-color 0.22s ease,
+          box-shadow 0.22s ease;
+      }
+      #acceptedTasksList > div:hover,
+      #deferredTasksList > div:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+      .vy-soft-invalid {
+        border-color: var(--accent-amber);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent);
+      }
+
       @media (max-width: 768px) {
+        .vy-hero {
+          grid-template-columns: 1fr;
+        }
         .replan-box {
           padding: 14px;
           margin-top: 14px;
@@ -42,10 +163,27 @@
         .diff-column {
           padding: 12px;
         }
+        .move-defer-btn,
+        .move-accept-btn {
+          min-height: 44px !important;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .vy-core-dot {
+          animation: none !important;
+        }
+        .vy-parallax,
+        .vy-ring-outer,
+        .vy-ring-mid,
+        #acceptedTasksList > div,
+        #deferredTasksList > div {
+          transition: none !important;
+          transform: none !important;
+        }
       }
     </style>
   </head>
-  <body>
+  <body data-sarthi="planner">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -59,73 +197,117 @@
         </header>
 
         <div class="page-container">
-          <!-- Explainer Card with Blueprint Border -->
-          <div
-            class="card card-hero-wave wave-motif-logic"
-            style="
-              margin-bottom: var(--space-6);
-              border-left: 4px solid var(--accent-blue);
-            "
-          >
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: flex-start;
-                flex-wrap: wrap;
-                gap: var(--space-4);
-              "
-            >
-              <div>
-                <h2
-                  style="
-                    font-size: 1.25rem;
-                    margin-bottom: var(--space-1);
-                    color: var(--text-ink);
-                  "
-                >
-                  Capacity-Aware Recovery Engine
-                </h2>
-                <p class="text-subtle text-sm">
-                  A missed day must never automatically invalidate the next day.
-                  SARTHI rebalances workload according to daily capacity limits,
-                  prioritises P1 essentials, and preserves all completed
-                  minutes.
-                </p>
-              </div>
-              <div style="text-align: right">
-                <span
-                  class="badge badge-neutral"
-                  style="font-size: 0.8125rem"
-                  id="slackStatusBadge"
-                  >Slack Days: 3 / 3 Available</span
-                >
-                <div
-                  class="text-xs"
-                  style="
-                    color: var(--accent-blue);
-                    font-weight: 600;
-                    margin-top: 4px;
-                  "
-                  id="slackRewardText"
-                >
-                  3 Buffers / Month
+          <!-- Vyuha Rachana Living Hero -->
+          <section class="card card-hero vy-hero" id="vyHero" style="margin-bottom: var(--space-6)">
+            <i class="vy-hero-glow" aria-hidden="true"></i>
+            <div>
+              <div class="vy-kicker">Vyuha Rachana · व्यूह रचना</div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: flex-start;
+                  flex-wrap: wrap;
+                  gap: var(--space-4);
+                "
+              >
+                <div style="flex: 1 1 260px">
+                  <h2
+                    style="
+                      font-size: clamp(1.25rem, 2.6vw, 1.65rem);
+                      margin: 0 0 6px;
+                      color: var(--text-ink);
+                    "
+                  >
+                    Capacity-Aware Recovery Engine
+                  </h2>
+                  <p class="text-subtle text-sm" style="margin: 0; line-height: 1.55">
+                    A missed day must never automatically invalidate the next day.
+                    SARTHI rebalances workload according to daily capacity limits,
+                    prioritises P1 essentials, and preserves all completed
+                    minutes.
+                  </p>
+                </div>
+                <div>
+                  <span
+                    class="badge badge-neutral"
+                    style="font-size: 0.8125rem"
+                    id="slackStatusBadge"
+                    >Slack Days: 3 / 3 Available</span
+                  >
+                  <div
+                    class="text-xs"
+                    style="
+                      color: var(--accent-blue);
+                      font-weight: 600;
+                      margin-top: 4px;
+                    "
+                    id="slackRewardText"
+                  >
+                    3 Buffers / Month
+                  </div>
                 </div>
               </div>
+              <div class="vy-verse-wrap">
+                <span class="sarthi-verse">योगः कर्मसु कौशलम्</span>
+                <span>Gita 2.50 · Excellence in action is yoga.</span>
+              </div>
             </div>
-            <div class="sarthi-wave-container" aria-hidden="true">
-              <svg
-                class="sarthi-wave-layer sarthi-wave-layer-1"
-                viewBox="0 0 1200 120"
-                preserveAspectRatio="none"
-              >
-                <path
-                  d="M0,50 Q150,20 300,50 T600,50 T900,50 T1200,50 L1200,120 L0,120 Z"
-                  fill="rgba(29, 78, 216, 0.06)"
-                ></path>
+
+            <div class="vy-stage" id="vyStage" aria-label="Interactive Vyuha capacity formation">
+              <svg viewBox="0 0 360 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="vy-parallax" style="--z: 7px">
+                  <g class="vy-ring-outer" stroke="var(--gold)" stroke-opacity="0.45" stroke-width="1.8">
+                    <circle cx="180" cy="120" r="88" stroke-dasharray="110 24 140 28" />
+                  </g>
+                </g>
+                <g class="vy-parallax" style="--z: 11px">
+                  <g class="vy-ring-mid" stroke="var(--accent-blue)" stroke-opacity="0.55" stroke-width="1.8">
+                    <circle cx="180" cy="120" r="64" stroke-dasharray="84 22 96 24" />
+                  </g>
+                  <circle cx="180" cy="120" r="42" stroke="var(--border-hairline)" stroke-width="6" />
+                  <circle
+                    id="vyBufferArc"
+                    cx="180"
+                    cy="120"
+                    r="42"
+                    stroke="var(--accent-green)"
+                    stroke-width="6"
+                    stroke-linecap="round"
+                    stroke-dasharray="263.9"
+                    stroke-dashoffset="0"
+                    transform="rotate(-90 180 120)"
+                    style="transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease"
+                  />
+                </g>
+                <g class="vy-parallax" style="--z: 15px">
+                  <g class="vy-core-dot" style="transform-origin: 180px 120px">
+                    <text
+                      id="vySlackStat"
+                      x="180"
+                      y="118"
+                      text-anchor="middle"
+                      font-size="16"
+                      font-weight="800"
+                      fill="var(--text-ink)"
+                    >
+                      3 / 3
+                    </text>
+                    <text
+                      x="180"
+                      y="135"
+                      text-anchor="middle"
+                      font-size="10"
+                      font-weight="700"
+                      fill="var(--text-muted)"
+                    >
+                      BUFFERS
+                    </text>
+                  </g>
+                </g>
               </svg>
             </div>
-          </div>
+          </section>
 
           <!-- Controls -->
           <div class="card" style="margin-bottom: var(--space-6)">
@@ -178,6 +360,14 @@
               </div>
 
               <div style="display: flex; gap: var(--space-2); margin-left: auto; flex-wrap: wrap;">
+                <button
+                  id="btnDeclareSlackNow"
+                  type="button"
+                  class="btn btn-outline"
+                  title="Declare Target Date as an immediate Slack Day and safely defer workload"
+                >
+                  🌿 Declare Slack Day Now
+                </button>
                 <button
                   id="btnFinalizeDistributePlanner"
                   type="button"
@@ -432,8 +622,24 @@
             </div>
           </div>
 
+          <!-- Active Recovery & Carryover Ledger -->
+          <div class="card" id="recoveryLedgerCard" style="margin-top: var(--space-8)">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Active Recovery &amp; Carryover Ledger</div>
+                <div class="text-subtle text-xs">
+                  Missed or deferred workload scheduled safely onto upcoming open study windows
+                </div>
+              </div>
+              <span id="recoveryBalanceBadge" class="badge badge-neutral">0m Pending</span>
+            </div>
+            <div id="recoveryLedgerList">
+              <p class="text-muted text-sm">Loading carryover balance...</p>
+            </div>
+          </div>
+
           <!-- Slack Days History Card -->
-          <div class="card" style="margin-top: var(--space-8)">
+          <div class="card" style="margin-top: var(--space-6)">
             <div class="card-header">
               <div>
                 <div class="card-title">Slack Days Usage History</div>
@@ -442,7 +648,7 @@
                   points
                 </div>
               </div>
-              <span class="text-subtle text-sm">Monthly Allowance: 4 Days</span>
+              <span id="slackAllowanceLabel" class="text-subtle text-sm">Monthly Allowance: 3 Days</span>
             </div>
             <div id="slackDaysHistory">
               <p class="text-muted text-sm">Loading recovery logs...</p>
@@ -457,6 +663,7 @@
       import { renderLayout } from "../assets/js/nav.js";
       import { api } from "../assets/js/api.js";
       import {
+        escapeHtml,
         formatMinutes,
         getPriorityBadge,
         getTodayString,
@@ -466,15 +673,97 @@
       let currentProposal = null;
 
       async function init() {
+        renderLayout("planner");
         const user = await checkAuth();
         if (!user) return;
-        renderLayout("planner");
+
 
         document.getElementById("targetDateInput").value = getTodayString
           ? getTodayString()
           : new Date().toISOString().split("T")[0];
-        await loadSlackDays();
+        await Promise.all([loadSlackDays(), loadRecoveryBalance()]);
         setupEvents();
+      }
+
+      async function loadRecoveryBalance() {
+        const badgeEl = document.getElementById("recoveryBalanceBadge");
+        const listEl = document.getElementById("recoveryLedgerList");
+        if (!listEl) return;
+
+        try {
+          const res = await api.get("/planner/recovery");
+          if (!res?.success) return;
+
+          const totalMin = Number(
+            res.totalCarryoverMinutes ||
+              res.remainingMinutes ||
+              0,
+          );
+          const courses = Array.isArray(res.courses) ? res.courses : [];
+          if (badgeEl) {
+            badgeEl.textContent = totalMin > 0 ? `${totalMin}m Carryover` : "All Caught Up";
+            badgeEl.className = `badge ${totalMin > 0 ? "badge-warning" : "badge-success"}`;
+          }
+
+          const pendingItems = courses.filter((c) => Number(c.carryoverMinutes || 0) > 0);
+          if (pendingItems.length === 0) {
+            listEl.innerHTML =
+              '<p class="text-muted text-sm">Zero missed or carried-over study minutes right now.</p>';
+            return;
+          }
+
+          const todayStr = getTodayString();
+          listEl.innerHTML = pendingItems
+            .map(
+              (c) => `
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: var(--space-2) 0; border-bottom: 1px solid var(--border-hairline);">
+                <div>
+                  <strong style="color: var(--text-ink);">${escapeHtml(c.title || c.courseSlug)}</strong>
+                  <div class="text-xs text-muted">${Number(c.carryoverMinutes)}m deferred recovery (${escapeHtml(c.status || "active")})</div>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm btn-accept-recovery"
+                  data-slug="${escapeHtml(c.courseSlug || "")}"
+                >
+                  + Schedule Catch-Up (${todayStr})
+                </button>
+              </div>
+            `,
+            )
+            .join("");
+
+          listEl.querySelectorAll(".btn-accept-recovery").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const courseSlug = btn.getAttribute("data-slug");
+              if (!courseSlug) return;
+              const targetDate =
+                document.getElementById("targetDateInput").value || todayStr;
+              btn.disabled = true;
+              try {
+                const acceptRes = await api.post("/planner/recovery/accept", {
+                  courseSlug,
+                  date: targetDate,
+                });
+                if (!acceptRes?.success) {
+                  throw new Error(acceptRes?.error || "Failed to accept recovery");
+                }
+                showToast(
+                  `Scheduled ${acceptRes.acceptedMinutes || 0}m catch-up onto ${targetDate}!`,
+                  "success",
+                );
+                await loadRecoveryBalance();
+              } catch (err) {
+                showToast(err.message || "Could not schedule catch-up", "error");
+              } finally {
+                btn.disabled = false;
+              }
+            });
+          });
+        } catch {
+          listEl.innerHTML =
+            '<p class="text-subtle text-sm">Could not load recovery ledger right now.</p>';
+        }
       }
 
       async function loadSlackDays() {
@@ -482,8 +771,14 @@
           const res = await api.get("/planner/slack-days");
           if (!res.success) return;
 
+          const allowance = Number(res.allowance ?? 3);
+          const allowanceLabel = document.getElementById("slackAllowanceLabel");
+          if (allowanceLabel) {
+            allowanceLabel.textContent = `Monthly Allowance: ${allowance} Days`;
+          }
+
           document.getElementById("slackStatusBadge").textContent =
-            `Slack Days: ${res.remainingCount} / ${res.allowance} Available`;
+            `Slack Days: ${res.remainingCount} / ${allowance} Available`;
           const rewardPoints = Math.max(0, res.remainingCount * 25);
           document.getElementById("slackRewardText").textContent =
             `★ ${rewardPoints} Reward Points Earned`;
@@ -491,18 +786,18 @@
           const container = document.getElementById("slackDaysHistory");
           if (res.logs.length === 0) {
             container.innerHTML =
-              '<p class="text-muted text-sm">No Slack Days used this month. Your full 4-day recovery buffer is intact.</p>';
+              `<p class="text-muted text-sm">No Slack Days used this month. Your full ${allowance}-day recovery buffer is intact.</p>`;
             return;
           }
 
           container.innerHTML = res.logs
             .map(
               (l) => `
-          <div style="display: flex; justify-content: space-between; padding: var(--space-2) 0; border-bottom: 1px solid var(--border-hairline);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: var(--space-2) 0; border-bottom: 1px solid var(--border-hairline);">
             <div>
-              <strong style="color: var(--text-ink);">${l.date}</strong> — <span class="text-muted">${l.reason}</span>
+              <strong style="color: var(--text-ink);">${escapeHtml(l.date)}</strong> — <span class="text-muted">${escapeHtml(l.reason)}</span>
             </div>
-            <span class="badge badge-warning">${l.tasksDeferredCount} task(s) deferred safely</span>
+            <span class="badge badge-warning">${Number(l.tasksDeferredCount || 0)} task(s) deferred safely</span>
           </div>
         `,
             )
@@ -519,6 +814,43 @@
         slackChk.addEventListener("change", () => {
           slackReason.style.display = slackChk.checked ? "block" : "none";
         });
+
+        document
+          .getElementById("btnDeclareSlackNow")
+          ?.addEventListener("click", async () => {
+            const btn = document.getElementById("btnDeclareSlackNow");
+            const targetDate =
+              document.getElementById("targetDateInput").value ||
+              getTodayString();
+            const reason =
+              slackReason.value.trim() ||
+              "Intentional rest & adaptive workload rebalance";
+            btn.disabled = true;
+            btn.textContent = "Activating...";
+            try {
+              const res = await api.post("/planner/slack-days", {
+                date: targetDate,
+                reason,
+                type: "recovery",
+              });
+              if (!res?.success) {
+                throw new Error(res?.error || "Could not declare Slack Day");
+              }
+              const deferredCount = Array.isArray(res.deferredRecoveryItems)
+                ? res.deferredRecoveryItems.length
+                : 0;
+              showToast(
+                `Slack Day active for ${targetDate}. ${deferredCount} pending item(s) safely carried forward.`,
+                "success",
+              );
+              await Promise.all([loadSlackDays(), loadRecoveryBalance()]);
+            } catch (err) {
+              showToast(err.message || "Failed to activate Slack Day", "error");
+            } finally {
+              btn.disabled = false;
+              btn.textContent = "🌿 Declare Slack Day Now";
+            }
+          });
 
         document
           .getElementById("btnFinalizeDistributePlanner")
@@ -881,6 +1213,142 @@
       }
 
       init();
+    </script>
+
+    <script type="module">
+      try {
+        const still = () =>
+          matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const hero = document.getElementById("vyHero");
+        const stage = document.getElementById("vyStage");
+        const slackBadge = document.getElementById("slackStatusBadge");
+        const vySlackStat = document.getElementById("vySlackStat");
+        const vyBufferArc = document.getElementById("vyBufferArc");
+        const proposalBox = document.getElementById("proposalBox");
+        const allocBox = document.getElementById("allocationResultsBox");
+        const acceptedList = document.getElementById("acceptedTasksList");
+        const deferredList = document.getElementById("deferredTasksList");
+
+        function syncBufferDial() {
+          const txt = slackBadge?.textContent || "";
+          const m = txt.match(/(\d+)\s*\/\s*(\d+)/);
+          if (!m) return;
+          const rem = Number(m[1]);
+          const tot = Math.max(1, Number(m[2]));
+          const ratio = Math.max(0, Math.min(1, rem / tot));
+          if (vySlackStat) vySlackStat.textContent = `${rem} / ${tot}`;
+          if (vyBufferArc) {
+            vyBufferArc.style.strokeDashoffset = String(263.9 * (1 - ratio));
+            vyBufferArc.style.stroke =
+              ratio <= 0.25 ? "var(--accent-amber)" : "var(--accent-green)";
+          }
+        }
+
+        if (slackBadge) {
+          new MutationObserver(syncBufferDial).observe(slackBadge, {
+            childList: true,
+            characterData: true,
+            subtree: true,
+          });
+        }
+
+        const watchReveal = (el) => {
+          if (!el) return;
+          let wasHidden = el.style.display === "none";
+          new MutationObserver(() => {
+            const isNowShown = el.style.display !== "none";
+            if (wasHidden && isNowShown && !still()) {
+              el.animate(
+                [
+                  { opacity: 0, transform: "translateY(14px)" },
+                  { opacity: 1, transform: "none" },
+                ],
+                { duration: 340, easing: "cubic-bezier(0.2, 1.1, 0.3, 1)" },
+              );
+            }
+            wasHidden = !isNowShown;
+          }).observe(el, { attributes: true, attributeFilter: ["style"] });
+        };
+        watchReveal(proposalBox);
+        watchReveal(allocBox);
+
+        const animateRows = (listEl, dirX) => {
+          if (!listEl) return;
+          new MutationObserver(() => {
+            if (still()) return;
+            [...listEl.children].forEach((row, i) => {
+              if (!row.matches("div")) return;
+              row.animate(
+                [
+                  { opacity: 0, transform: `translateX(${dirX}px)` },
+                  { opacity: 1, transform: "none" },
+                ],
+                {
+                  duration: 240,
+                  delay: Math.min(i * 25, 160),
+                  easing: "cubic-bezier(0.2, 0.9, 0.3, 1)",
+                  fill: "backwards",
+                },
+              );
+            });
+          }).observe(listEl, { childList: true });
+        };
+        animateRows(acceptedList, -12);
+        animateRows(deferredList, 12);
+
+        new MutationObserver((records) => {
+          records.forEach((rec) =>
+            rec.addedNodes.forEach((n) => {
+              if (n.matches?.(".toast-success") && stage && !still()) {
+                stage.animate(
+                  [
+                    {
+                      boxShadow:
+                        "0 0 0 0 color-mix(in srgb, var(--gold) 65%, transparent)",
+                    },
+                    { boxShadow: "0 0 0 18px transparent" },
+                  ],
+                  { duration: 680, easing: "ease-out" },
+                );
+              }
+            }),
+          );
+        }).observe(document.body, { childList: true, subtree: true });
+
+        hero?.addEventListener("pointermove", (e) => {
+          const r = hero.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width;
+          const y = (e.clientY - r.top) / r.height;
+          hero.style.setProperty("--mx", `${x * 100}%`);
+          hero.style.setProperty("--my", `${y * 100}%`);
+          if (!still() && stage) {
+            stage.style.setProperty("--px", (x - 0.5).toFixed(3));
+            stage.style.setProperty("--py", (y - 0.5).toFixed(3));
+          }
+        });
+        addEventListener(
+          "scroll",
+          () => {
+            if (!still() && stage) {
+              stage.style.setProperty("--turn", `${scrollY / 6}deg`);
+            }
+          },
+          { passive: true },
+        );
+
+        let idleTimer;
+        const wake = () => {
+          hero?.classList.remove("is-idle");
+          clearTimeout(idleTimer);
+          idleTimer = setTimeout(() => hero?.classList.add("is-idle"), 16000);
+        };
+        ["pointerdown", "keydown", "pointermove", "scroll"].forEach((ev) =>
+          addEventListener(ev, wake, { passive: true }),
+        );
+        wake();
+      } catch (err) {
+        console.warn("Planner motion skipped", err);
+      }
     </script>
   </body>
 </html>

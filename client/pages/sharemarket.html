@@ -2,9 +2,8 @@
 <html lang="en">
   <head>
     <script src="../assets/js/route-guard.js"></script>
-
-<meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Share Market Education — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,24 +11,118 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
+      /* Chaupar — Patient Strategy & River Compass Layer */
+      [data-sarthi="sharemarket"] .page-headline {
+        font-family: var(--font-display);
+      }
+      .sm-hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(18px, 3vw, 28px);
+        margin-bottom: var(--space-8);
+        border-left: 4px solid var(--accent-green);
+        isolation: isolate;
+      }
+      .sm-hero-glow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        background: radial-gradient(
+          320px circle at var(--mx, 75%) var(--my, 30%),
+          color-mix(in srgb, var(--accent-green) 16%, transparent),
+          transparent 72%
+        );
+      }
+      .sm-hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+        gap: clamp(16px, 3vw, 28px);
+        align-items: center;
+      }
+      .sm-compass-box {
+        position: relative;
+        width: 100%;
+        min-height: 170px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-hairline);
+        background: linear-gradient(
+          165deg,
+          color-mix(in srgb, var(--accent-blue) 10%, var(--bg-subtle)),
+          color-mix(in srgb, var(--accent-green) 10%, var(--bg-surface))
+        );
+        padding: 14px;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      .sm-compass-box svg {
+        width: 100%;
+        max-height: 165px;
+      }
+      .sm-needle {
+        transform-origin: 140px 85px;
+        transform: rotate(var(--needle-deg, -45deg));
+        transition: transform 0.8s cubic-bezier(0.2, 1.25, 0.4, 1);
+      }
+      .sm-ring-turn {
+        transform-origin: 140px 85px;
+        transform: rotate(var(--turn, 0deg));
+      }
+      .sm-verse {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+      .sm-verse .sarthi-verse {
+        display: block;
+        font-size: 1.02rem;
+        line-height: 1.75;
+      }
+
+      .metric-chip {
+        text-align: center;
+        padding: var(--space-3) var(--space-4);
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        min-width: 110px;
+        transition: transform 0.24s ease, border-color 0.24s ease;
+      }
+      .metric-chip:hover {
+        transform: translateY(-2px);
+        border-color: var(--gold);
+      }
+
       .concept-card {
+        position: relative;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         height: 100%;
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-        background-color: var(--color-bg-paper);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-lg);
+        background: var(--bg-surface);
+        color: var(--text-ink);
         padding: var(--space-5);
-        transition: border-color var(--transition-fast);
+        overflow: hidden;
+        transition:
+          transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+          box-shadow 0.28s ease,
+          border-color 0.28s ease;
+        transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
       }
       .concept-card:hover {
-        border-color: var(--color-ink);
+        border-color: var(--gold);
+        box-shadow: var(--shadow-lg);
       }
       .key-rule-box {
-        border-left: 3px solid var(--color-primary);
-        background-color: var(--color-bg-base);
+        border-left: 3px solid var(--accent-blue);
+        background: var(--bg-subtle);
         padding: var(--space-3) var(--space-4);
         border-radius: var(--radius-sm);
         margin-top: var(--space-4);
@@ -39,31 +132,56 @@
         align-items: center;
         gap: var(--space-3);
         padding: var(--space-3) var(--space-4);
-        background-color: var(--color-bg-subtle);
-        border: 1px solid var(--color-border);
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
         border-radius: var(--radius-md);
         font-size: 0.875rem;
       }
-      .metric-chip {
-        text-align: center;
-        padding: var(--space-3) var(--space-4);
-        background-color: var(--color-bg-base);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-        min-width: 110px;
+      .sm-rr-track {
+        height: 6px;
+        border-radius: 99px;
+        background: var(--border-hairline);
+        overflow: hidden;
+        margin-top: 8px;
       }
-      @media (max-width: 600px) {
-        .page-container [style*="min-width: 280px"] {
-          min-width: 0 !important;
-          flex-basis: 100%;
+      .sm-rr-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, var(--accent-amber), var(--accent-green));
+        transition: width 0.3s ease;
+      }
+      #paperTradeModal:not(.hidden) .modal-box {
+        animation: smUnroll 0.28s cubic-bezier(0.2, 1.15, 0.4, 1) both;
+      }
+      @keyframes smUnroll {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.97);
+        }
+      }
+      #paperLogsTbody tr {
+        transition: background-color 0.2s ease;
+      }
+      #paperLogsTbody tr:hover {
+        background: var(--accent-blue-subtle);
+      }
+      .modal-box .form-group:focus-within .form-label {
+        color: var(--accent-amber);
+      }
+
+      @media (max-width: 768px) {
+        .sm-hero-grid {
+          grid-template-columns: 1fr;
         }
         .concept-card {
           height: auto;
           min-height: 0;
           padding: var(--space-4);
+          transform: none;
         }
         .metric-chip {
-          flex: 1 1 82px;
+          flex: 1 1 88px;
           min-width: 0;
           padding: 12px 9px;
         }
@@ -76,15 +194,21 @@
           min-width: 0;
           overflow-wrap: anywhere;
         }
-        .modal-box {
-          width: calc(100vw - 24px);
-          max-height: calc(100dvh - 24px);
-          overflow-y: auto;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sm-needle,
+        .concept-card,
+        .metric-chip,
+        .sm-rr-fill {
+          transition: none !important;
+        }
+        #paperTradeModal:not(.hidden) .modal-box {
+          animation: none !important;
         }
       }
     </style>
   </head>
-  <body>
+  <body data-sarthi="sharemarket">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -103,26 +227,11 @@
         </header>
 
         <div class="page-container">
-          <!-- Core Principles Card with Harmonic Risk-Reward Wave -->
-          <div
-            class="card card-hero-wave wave-motif-logic"
-            style="
-              margin-bottom: var(--space-8);
-              border-left: 4px solid var(--accent-green);
-            "
-          >
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: flex-start;
-                gap: var(--space-6);
-                flex-wrap: wrap;
-                position: relative;
-                z-index: 2;
-              "
-            >
-              <div style="flex: 1; min-width: 280px">
+          <!-- Core Principles Card with Chaupar River & Compass -->
+          <div class="card card-hero sm-hero" id="smHero">
+            <i class="sm-hero-glow" aria-hidden="true"></i>
+            <div class="sm-hero-grid">
+              <div>
                 <div
                   class="text-xs"
                   style="
@@ -133,13 +242,13 @@
                     margin-bottom: var(--space-1);
                   "
                 >
-                  Core Principle & Foundational Mandate
+                  Chaupar · Core Principle & Foundational Mandate
                 </div>
                 <h2
                   style="
                     font-size: 1.25rem;
                     font-weight: 800;
-                    color: var(--color-ink);
+                    color: var(--text-ink);
                     margin-bottom: var(--space-2);
                     line-height: 1.3;
                   "
@@ -150,99 +259,101 @@
                 </h2>
                 <p
                   class="text-subtle text-sm"
-                  style="line-height: 1.6; margin: 0"
+                  style="line-height: 1.6; margin: 0 0 14px"
                 >
                   Every position requires an analytical thesis, strict stop
                   loss, and minimum 1:2 risk-to-reward ratio. Master execution
                   and psychological discipline through simulation before
                   committing actual funds.
                 </p>
+                <div
+                  style="
+                    display: flex;
+                    gap: var(--space-3);
+                    align-items: center;
+                    flex-wrap: wrap;
+                  "
+                >
+                  <div class="metric-chip">
+                    <div
+                      class="text-xs text-subtle"
+                      style="font-weight: 700; text-transform: uppercase"
+                    >
+                      Total Trades
+                    </div>
+                    <div
+                      id="statTotalTrades"
+                      style="
+                        font-size: 1.5rem;
+                        font-weight: 800;
+                        color: var(--text-ink);
+                        font-family: var(--font-display);
+                      "
+                    >
+                      0
+                    </div>
+                  </div>
+                  <div class="metric-chip">
+                    <div
+                      class="text-xs text-subtle"
+                      style="font-weight: 700; text-transform: uppercase"
+                    >
+                      Win Rate
+                    </div>
+                    <div
+                      id="statWinRate"
+                      style="
+                        font-size: 1.5rem;
+                        font-weight: 800;
+                        color: var(--accent-green);
+                        font-family: var(--font-display);
+                      "
+                    >
+                      0%
+                    </div>
+                  </div>
+                  <div class="metric-chip">
+                    <div
+                      class="text-xs text-subtle"
+                      style="font-weight: 700; text-transform: uppercase"
+                    >
+                      Active
+                    </div>
+                    <div
+                      id="statActiveTrades"
+                      style="
+                        font-size: 1.5rem;
+                        font-weight: 800;
+                        color: var(--accent-blue);
+                        font-family: var(--font-display);
+                      "
+                    >
+                      0
+                    </div>
+                  </div>
+                </div>
+                <div class="sm-verse">
+                  <span class="sarthi-verse">अभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते</span>
+                  <span>Gita 6.35 · Learn the current before you sail it.</span>
+                </div>
               </div>
-              <div
-                style="
-                  display: flex;
-                  gap: var(--space-3);
-                  align-items: center;
-                  flex-wrap: wrap;
-                "
-              >
-                <div class="metric-chip">
-                  <div
-                    class="text-xs text-subtle"
-                    style="font-weight: 700; text-transform: uppercase"
-                  >
-                    Total Trades
-                  </div>
-                  <div
-                    id="statTotalTrades"
-                    style="
-                      font-size: 1.5rem;
-                      font-weight: 800;
-                      color: var(--color-ink);
-                    "
-                  >
-                    0
-                  </div>
-                </div>
-                <div class="metric-chip">
-                  <div
-                    class="text-xs text-subtle"
-                    style="font-weight: 700; text-transform: uppercase"
-                  >
-                    Win Rate
-                  </div>
-                  <div
-                    id="statWinRate"
-                    style="
-                      font-size: 1.5rem;
-                      font-weight: 800;
-                      color: var(--accent-green);
-                    "
-                  >
-                    0%
-                  </div>
-                </div>
-                <div class="metric-chip">
-                  <div
-                    class="text-xs text-subtle"
-                    style="font-weight: 700; text-transform: uppercase"
-                  >
-                    Active
-                  </div>
-                  <div
-                    id="statActiveTrades"
-                    style="
-                      font-size: 1.5rem;
-                      font-weight: 800;
-                      color: var(--accent-blue);
-                    "
-                  >
-                    0
-                  </div>
-                </div>
+
+              <div class="sm-compass-box" id="smCompassBox" aria-label="Discipline compass">
+                <svg viewBox="0 0 280 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0 132 Q70 112 140 132 T280 132 V170 H0 Z" fill="var(--accent-blue)" fill-opacity="0.1" />
+                  <path d="M0 144 Q70 128 140 144 T280 144 V170 H0 Z" fill="var(--accent-green)" fill-opacity="0.1" />
+                  <g class="sm-ring-turn">
+                    <circle cx="140" cy="85" r="58" stroke="var(--gold)" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="10 6" />
+                    <circle cx="140" cy="85" r="42" stroke="var(--border-hairline)" stroke-width="1.2" />
+                  </g>
+                  <path d="M140 20 V30 M140 140 V150 M75 85 H85 M195 85 H205" stroke="var(--text-subtle)" stroke-width="1.5" stroke-linecap="round" />
+                  <g class="sm-needle" id="smCompassNeedle">
+                    <polygon points="140,34 147,85 140,76 133,85" fill="var(--gold)" />
+                    <polygon points="140,136 146,85 140,94 134,85" fill="var(--accent-blue)" fill-opacity="0.65" />
+                    <circle cx="140" cy="85" r="5" fill="var(--bg-surface)" stroke="var(--gold)" stroke-width="2" />
+                  </g>
+                </svg>
               </div>
-            </div>
-            <div class="sarthi-wave-container" aria-hidden="true">
-              <svg
-                class="sarthi-wave-layer sarthi-wave-layer-1"
-                viewBox="0 0 1200 120"
-                preserveAspectRatio="none"
-              >
-                <path
-                  d="M0,50 Q150,20 300,50 T600,50 T900,50 T1200,50 L1200,120 L0,120 Z"
-                  fill="rgba(5, 150, 105, 0.07)"
-                ></path>
-              </svg>
-              <svg
-                class="sarthi-wave-layer sarthi-wave-layer-2"
-                viewBox="0 0 1200 120"
-                preserveAspectRatio="none"
-              >
-                <path
-                  d="M0,70 Q200,40 400,70 T800,70 T1200,70 L1200,120 L0,120 Z"
-                  fill="rgba(29, 78, 216, 0.05)"
-                ></path>
-              </svg>
             </div>
           </div>
 
@@ -253,6 +364,8 @@
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
+                flex-wrap: wrap;
+                gap: 10px;
                 margin-bottom: var(--space-4);
               "
             >
@@ -261,7 +374,7 @@
                   style="
                     font-size: 1.125rem;
                     font-weight: 800;
-                    color: var(--color-ink);
+                    color: var(--text-ink);
                   "
                 >
                   Key Market Concepts
@@ -282,7 +395,7 @@
           </div>
 
           <!-- Paper Trading Log Section -->
-          <div class="card">
+          <div class="card" style="padding: clamp(16px, 3vw, 24px)">
             <div class="card-header">
               <div>
                 <div class="card-title">Paper Trading Log</div>
@@ -292,7 +405,7 @@
                 >
               </div>
               <div
-                style="display: flex; align-items: center; gap: var(--space-3)"
+                style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap"
               >
                 <span class="text-subtle text-xs" id="tableFilterSummary"
                   >Showing all trades</span
@@ -330,7 +443,7 @@
                         style="
                           text-align: center;
                           padding: var(--space-6);
-                          color: var(--color-subtle);
+                          color: var(--text-subtle);
                         "
                       >
                         Loading paper trades...
@@ -357,7 +470,7 @@
                 style="
                   font-size: 1.125rem;
                   font-weight: 700;
-                  color: var(--color-ink);
+                  color: var(--text-ink);
                   margin-bottom: var(--space-2);
                 "
               >
@@ -485,12 +598,12 @@
           <!-- Live Calculated Risk/Reward Indicator -->
           <div class="form-group">
             <div class="rr-live-indicator">
-              <span style="font-weight: 700; color: var(--color-ink)"
+              <span style="font-weight: 700; color: var(--text-ink)"
                 >Calculated Risk/Reward:</span
               >
               <span
                 id="modalCalculatedRR"
-                style="font-weight: 800; color: var(--color-primary)"
+                style="font-weight: 800; color: var(--accent-blue)"
                 >Enter prices above</span
               >
               <span
@@ -498,6 +611,9 @@
                 class="text-subtle text-xs"
                 style="margin-left: auto"
               ></span>
+            </div>
+            <div class="sm-rr-track" aria-hidden="true">
+              <div class="sm-rr-fill" id="smRRGauge"></div>
             </div>
           </div>
 
@@ -557,10 +673,9 @@
       let conceptsData = [];
 
       async function init() {
+        renderLayout("sharemarket");
         const user = await checkAuth();
         if (!user) return;
-
-        renderLayout("sharemarket");
 
         document.getElementById("tradeDate").value = getTodayString();
         setupEvents();
@@ -608,13 +723,13 @@
           .map((c) => {
             const tradeCount = (c.paperLogs && c.paperLogs.length) || 0;
             return `
-          <div class="concept-card">
+          <div class="concept-card" data-sarthi-card data-sarthi-key="${escapeHtml(c.title || c._id)}">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); margin-bottom: var(--space-2);">
-                <span class="badge badge-p3" style="font-size: 0.7rem;">${formatCategory(c.category)}</span>
+                <span class="badge badge-p3" style="font-size: 0.75rem;">${formatCategory(c.category)}</span>
                 <span class="text-subtle text-xs">${tradeCount} ${tradeCount === 1 ? "Trade" : "Trades"}</span>
               </div>
-              <h3 style="font-size: 1.0625rem; font-weight: 700; color: var(--color-ink); margin-bottom: var(--space-2); line-height: 1.35;">
+              <h3 style="font-size: 1.0625rem; font-weight: 700; color: var(--text-ink); margin-bottom: var(--space-2); line-height: 1.35;">
                 ${escapeHtml(c.title)}
               </h3>
               <p class="text-subtle text-sm" style="line-height: 1.55; margin-bottom: var(--space-3);">
@@ -625,10 +740,10 @@
               c.keyRule
                 ? `
               <div class="key-rule-box">
-                <div class="text-xs" style="color: var(--color-primary); font-weight: 800; text-transform: uppercase; margin-bottom: 2px;">
+                <div class="text-xs" style="color: var(--accent-blue); font-weight: 800; text-transform: uppercase; margin-bottom: 2px;">
                   Key Rule
                 </div>
-                <div style="font-size: 0.875rem; font-weight: 700; color: var(--color-ink); line-height: 1.4;">
+                <div style="font-size: 0.875rem; font-weight: 700; color: var(--text-ink); line-height: 1.4;">
                   "${escapeHtml(c.keyRule)}"
                 </div>
               </div>
@@ -740,7 +855,7 @@
           <tr>
             <td style="white-space: nowrap; font-weight: 600;">${escapeHtml(trade.date || "—")}</td>
             <td>
-              <strong style="color: var(--color-ink); font-family: var(--font-mono); font-size: 0.9375rem;">
+              <strong style="color: var(--text-ink); font-family: var(--font-mono); font-size: 0.9375rem;">
                 ${escapeHtml(trade.symbol || "—")}
               </strong>
             </td>
@@ -749,9 +864,9 @@
               <div class="text-subtle text-xs" style="margin-top: 2px;">${escapeHtml(trade.conceptTitle || "")}</div>
             </td>
             <td style="font-family: var(--font-mono);">${entryStr}</td>
-            <td style="font-family: var(--font-mono); color: var(--color-success); font-weight: 600;">${targetStr}</td>
+            <td style="font-family: var(--font-mono); color: var(--accent-green); font-weight: 600;">${targetStr}</td>
             <td style="font-family: var(--font-mono); color: var(--color-danger); font-weight: 600;">${stopStr}</td>
-            <td style="font-family: var(--font-mono); font-weight: 700; color: var(--color-ink);">
+            <td style="font-family: var(--font-mono); font-weight: 700; color: var(--text-ink);">
               ${rr.ratioText}
             </td>
             <td>${getOutcomeBadge(trade.outcome)}</td>
@@ -825,11 +940,11 @@
 
         if (!calc.valid) {
           rrEl.textContent = "Enter prices above";
-          rrEl.style.color = "var(--color-muted)";
+          rrEl.style.color = "var(--text-muted)";
           breakdownEl.textContent = "";
         } else {
           rrEl.textContent = calc.ratioText;
-          rrEl.style.color = "var(--color-primary)";
+          rrEl.style.color = "var(--accent-blue)";
           breakdownEl.textContent = `Risk: ₹${calc.risk.toFixed(2)} · Reward: ₹${calc.reward.toFixed(2)}`;
         }
       }
@@ -984,6 +1099,82 @@
       }
 
       init();
+    </script>
+
+    <script type="module">
+      try {
+        const still = () =>
+          matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const hero = document.getElementById("smHero");
+        const compassBox = document.getElementById("smCompassBox");
+        const winEl = document.getElementById("statWinRate");
+        const gauge = document.getElementById("smRRGauge");
+        const rrText = document.getElementById("modalCalculatedRR");
+        const grid = document.getElementById("conceptsGrid");
+
+        function updateCompass() {
+          const pct = parseFloat(winEl?.textContent || "0") || 0;
+          const deg = -65 + (pct / 100) * 130;
+          compassBox?.style.setProperty("--needle-deg", `${deg}deg`);
+        }
+
+        if (winEl) {
+          new MutationObserver(updateCompass).observe(winEl, {
+            childList: true,
+            characterData: true,
+            subtree: true,
+          });
+        }
+        if (rrText && gauge) {
+          const syncGauge = () => {
+            const m = rrText.textContent.match(/1\s*:\s*([\d.]+)/);
+            const ratio = m ? parseFloat(m[1]) : 0;
+            gauge.style.width = `${Math.min(100, Math.round((ratio / 3) * 100))}%`;
+          };
+          new MutationObserver(syncGauge).observe(rrText, {
+            childList: true,
+            characterData: true,
+            subtree: true,
+          });
+        }
+        if (grid) {
+          new MutationObserver(() => {
+            grid.querySelectorAll(".concept-card").forEach((c) => {
+              if (c.dataset.smTilt) return;
+              c.dataset.smTilt = "1";
+              c.addEventListener("pointermove", (e) => {
+                if (still() || e.pointerType !== "mouse") return;
+                const r = c.getBoundingClientRect();
+                const nx = (e.clientX - r.left) / r.width - 0.5;
+                const ny = (e.clientY - r.top) / r.height - 0.5;
+                c.style.setProperty("--ry", `${nx * 5}deg`);
+                c.style.setProperty("--rx", `${-ny * 4}deg`);
+              });
+              c.addEventListener("pointerleave", () => {
+                c.style.removeProperty("--rx");
+                c.style.removeProperty("--ry");
+              });
+            });
+          }).observe(grid, { childList: true });
+        }
+
+        hero?.addEventListener("pointermove", (e) => {
+          const r = hero.getBoundingClientRect();
+          hero.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+          hero.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+        });
+        addEventListener(
+          "scroll",
+          () => {
+            if (!still() && compassBox) {
+              compassBox.style.setProperty("--turn", `${scrollY / 6}deg`);
+            }
+          },
+          { passive: true },
+        );
+      } catch (err) {
+        console.warn("Share Market motion skipped", err);
+      }
     </script>
   </body>
 </html>

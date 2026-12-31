@@ -6,6 +6,21 @@
  * 4. Once in active session -> all sidebar navigation works seamlessly between pages without re-triggering intro
  */
 (() => {
+  // Apply saved theme and sidebar state synchronously before first paint
+  try {
+    const savedTheme = (localStorage.getItem("sarthi_theme") || "")
+      .trim()
+      .toLowerCase();
+    if (savedTheme === "dark" || savedTheme === "night") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    if (localStorage.getItem("sarthi_sidebar_collapsed") === "true") {
+      document.documentElement.classList.add("sidebar-collapsed");
+    }
+  } catch {}
+
   const path = window.location.pathname.toLowerCase();
   const page = path.split("/").pop().replace(/\.html$/, "");
 
@@ -20,6 +35,18 @@
       window.location.replace(introUrl);
     }
     return;
+  }
+
+  // Allow cold-started notification deep links or Capacitor WebView sessions to resume directly if authenticated
+  const isCapacitorNative = Boolean(
+    window.Capacitor?.isNativePlatform?.() ||
+      window.location.protocol === "capacitor:" ||
+      /[?&]fromNotification=1(?:&|$)/.test(window.location.search || ""),
+  );
+  if (isCapacitorNative && localStorage.getItem("sarthi_token")) {
+    try {
+      sessionStorage.setItem("sarthi_session_active", "1");
+    } catch {}
   }
 
   // Opening dashboard or any app page directly on initial launch -> start with intro

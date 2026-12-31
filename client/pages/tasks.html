@@ -3,8 +3,8 @@
   <head>
     <script src="../assets/js/route-guard.js"></script>
 
-<meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Tasks & Backlog — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,8 +12,406 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
+    <style>
+      body[data-sarthi="tasks"] {
+        --sx-ease: cubic-bezier(0.2, 0.8, 0.3, 1);
+      }
+      [data-sarthi="tasks"] .card-hero-wave {
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.25s var(--sx-ease);
+      }
+      [data-sarthi="tasks"] .sx-lit {
+        background-image: radial-gradient(
+          420px circle at var(--mx, 70%) var(--my, -30%),
+          color-mix(in srgb, var(--gold) 18%, transparent),
+          transparent 62%
+        );
+      }
+      .sx-scene {
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: min(260px, 40%);
+        pointer-events: none;
+        opacity: 0.35;
+      }
+      .sx-scene ~ div:not(.sarthi-wave-container) {
+        position: relative;
+        z-index: 1;
+      }
+      .sx-scene svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        fill: none;
+        stroke-linecap: round;
+      }
+      .sx-d1 {
+        transform: translate(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 6px))
+          rotate(calc(var(--sy, 0) * 0.06deg));
+      }
+      .sx-spin {
+        transform-origin: 100px 100px;
+        animation: sx-spin 60s linear infinite;
+      }
+      .sx-d1 .a {
+        stroke: var(--gold);
+        stroke-width: 1.3;
+      }
+      .sx-d1 .b {
+        stroke: var(--accent-blue);
+        stroke-width: 1.1;
+      }
+      .sx-d1 circle.o {
+        fill: var(--gold);
+        stroke: none;
+      }
+      .sx-d2 {
+        transform: translate(
+          calc(var(--px, 0) * 12px),
+          calc(var(--py, 0) * 10px)
+        );
+      }
+      .sx-bow {
+        stroke: var(--accent-amber);
+        stroke-width: 3;
+      }
+      .sx-str {
+        stroke: var(--text-muted);
+        stroke-width: 1;
+      }
+      .sx-fill {
+        stroke: var(--gold);
+        stroke-width: 3;
+        stroke-dasharray: 1;
+        stroke-dashoffset: calc(1 - var(--fill, 0));
+        transition: stroke-dashoffset 0.9s var(--sx-ease);
+      }
+      .sx-quiver path {
+        stroke: var(--text-muted);
+        stroke-width: 1.4;
+        opacity: 0.7;
+      }
+      .sx-quiver .hot {
+        stroke: var(--gold);
+        opacity: 1;
+      }
+      .sx-d3 {
+        position: absolute;
+        inset: 0;
+        transform: translate(
+          calc(var(--px, 0) * 20px),
+          calc(var(--py, 0) * 14px)
+        );
+      }
+      .sx-d3 i {
+        position: absolute;
+        left: calc(var(--x) * 1%);
+        bottom: -12px;
+        width: 8px;
+        height: 12px;
+        border-radius: 80% 0;
+        background: var(--flame-2);
+        opacity: 0;
+        animation: sx-rise var(--t) linear infinite;
+        animation-delay: var(--d);
+      }
+      [data-theme="dark"] .sx-scene {
+        mix-blend-mode: screen;
+        opacity: 0.8;
+      }
+      [data-theme="dark"] .sx-scene svg {
+        filter: drop-shadow(0 0 4px var(--gold));
+      }
+      .sx-idle .sx-d1 {
+        animation: sx-breathe 6s ease-in-out infinite;
+      }
+      @media (min-width: 769px) {
+        .sx-scene {
+          opacity: 0.9;
+        }
+        [data-theme="dark"] .sx-scene {
+          opacity: 0.9;
+        }
+      }
+      .sx-line {
+        font: 600 0.95rem var(--font-body);
+        color: var(--accent-amber);
+        margin: 10px 0 2px;
+      }
+      .sx-verse {
+        font-size: 1rem;
+        margin: 0;
+      }
+      .sx-verse small {
+        font: 500 12px var(--font-body);
+        color: var(--text-muted);
+      }
+      #totalTaskCount,
+      #scheduledTaskCount {
+        font-family: var(--font-display);
+      }
+      .sx-stat {
+        position: relative;
+      }
+      .sx-old {
+        position: absolute;
+        top: 0;
+        right: 0;
+        font: 800 1.5rem var(--font-display);
+        pointer-events: none;
+      }
+      [data-sarthi="tasks"] .tab-group {
+        position: relative;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .sx-tabbow {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 8px;
+        width: 0;
+        border-bottom: 3px solid var(--gold);
+        border-radius: 0 0 50% 50%/0 0 100% 100%;
+        filter: drop-shadow(0 0 4px var(--gold));
+        transition:
+          transform 0.38s var(--sx-ease),
+          width 0.38s var(--sx-ease);
+        pointer-events: none;
+      }
+      .sx-rv {
+        opacity: 0;
+        transform: translateY(18px);
+        transition:
+          opacity 0.5s,
+          transform 0.6s var(--sx-ease);
+      }
+      .sx-rv.sx-in {
+        opacity: 1;
+        transform: none;
+      }
+      .sx-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .sx-sk {
+        display: block;
+        height: 18px;
+        margin: 14px 16px;
+        border-radius: 999px;
+        background: linear-gradient(
+            100deg,
+            var(--bg-subtle) 30%,
+            color-mix(in srgb, var(--gold) 30%, var(--bg-subtle)) 50%,
+            var(--bg-subtle) 70%
+          )
+          0 0/300% 100%;
+        animation: sx-shim 1.6s linear infinite;
+      }
+      #tasksTbody td:first-child {
+        position: relative;
+      }
+      #tasksTbody tr[data-sxp] td:first-child::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 18%;
+        bottom: 18%;
+        width: calc(var(--n) * 5px);
+        background: repeating-linear-gradient(
+          -35deg,
+          var(--fl) 0 2px,
+          transparent 2px 5px
+        );
+      }
+      #tasksTbody tr[data-sxp="1"] {
+        --n: 3;
+        --fl: var(--accent-ember);
+      }
+      #tasksTbody tr[data-sxp="2"] {
+        --n: 2;
+        --fl: var(--gold);
+      }
+      #tasksTbody tr[data-sxp="3"] {
+        --n: 1;
+        --fl: var(--accent-blue);
+      }
+      .toggle-done {
+        width: 22px;
+        height: 22px;
+        margin: 11px;
+        accent-color: var(--gold);
+      }
+      .wave-empty-svg path {
+        stroke-dasharray: 420;
+        stroke-dashoffset: 420;
+        animation: sx-draw 1.4s var(--sx-ease) forwards;
+      }
+      .form-input,
+      .form-select {
+        transition:
+          box-shadow 0.2s,
+          border-color 0.2s;
+      }
+      .form-input:focus,
+      .form-select:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent);
+      }
+      .form-input:user-invalid {
+        border-color: var(--accent-amber);
+        box-shadow: 0 0 0 3px
+          color-mix(in srgb, var(--accent-amber) 22%, transparent);
+      }
+      .modal-backdrop:not(.hidden) .modal-box {
+        transform-origin: top;
+        animation: sx-unroll 0.3s var(--sx-ease);
+      }
+      .btn-primary::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          105deg,
+          transparent 40%,
+          rgba(255, 255, 255, 0.35) 50%,
+          transparent 60%
+        );
+        transform: translateX(-120%);
+        animation: sx-sheen 6s ease-in-out infinite;
+        pointer-events: none;
+      }
+      .sx-fx {
+        position: fixed;
+        inset: 0;
+        z-index: 2400;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .sx-fx > * {
+        position: fixed;
+      }
+      .sx-ghost {
+        border-collapse: collapse;
+        table-layout: fixed;
+        background: var(--bg-surface);
+        box-shadow: var(--shadow-md);
+        margin: 0;
+      }
+      .sx-petal {
+        width: 10px;
+        height: 14px;
+        border-radius: 80% 0;
+        background: var(--flame-2);
+        box-shadow: 0 0 6px var(--gold);
+      }
+      .sx-blade {
+        width: 90px;
+        background: linear-gradient(
+          100deg,
+          transparent,
+          var(--gold) 50%,
+          transparent
+        );
+        opacity: 0.85;
+      }
+      [data-theme="dark"] .sx-blade {
+        mix-blend-mode: screen;
+      }
+      .sx-arrow {
+        width: 44px;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, var(--gold));
+        box-shadow: 0 0 8px var(--gold);
+        transform-origin: left center;
+      }
+      .sx-volley {
+        left: 0;
+        width: 160px;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, var(--gold));
+        box-shadow: 0 0 10px var(--gold);
+      }
+      .sx-banner {
+        left: 50%;
+        top: 22%;
+        translate: -50% 0;
+        padding: 12px 22px;
+        border-radius: 999px;
+        background: var(--bg-elevated);
+        color: var(--text-ink);
+        border: 1px solid var(--gold);
+        font: 700 15px var(--font-body);
+        box-shadow: var(--shadow-lg);
+        max-width: calc(100vw - 32px);
+        text-align: center;
+      }
+      @keyframes sx-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes sx-breathe {
+        50% {
+          scale: 1.04;
+        }
+      }
+      @keyframes sx-rise {
+        0% {
+          opacity: 0;
+          transform: translateY(0) rotate(0);
+        }
+        15% {
+          opacity: 0.6;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-260px) rotate(200deg);
+        }
+      }
+      @keyframes sx-shim {
+        to {
+          background-position: -300% 0;
+        }
+      }
+      @keyframes sx-draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes sx-sheen {
+        0%,
+        70% {
+          transform: translateX(-120%);
+        }
+        100% {
+          transform: translateX(120%);
+        }
+      }
+      @keyframes sx-unroll {
+        from {
+          opacity: 0;
+          transform: translateY(-14px) scaleY(0.92);
+        }
+      }
+      @media (max-width: 768px) {
+        @keyframes sx-unroll {
+          from {
+            opacity: 0;
+            transform: translateY(40px);
+          }
+        }
+      }
+    </style>
   </head>
-  <body>
+  <body data-sarthi="tasks">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -35,6 +433,53 @@
             class="card card-hero-wave wave-motif-surge"
             style="margin-bottom: var(--space-6)"
           >
+            <div class="sx-scene" aria-hidden="true">
+              <svg class="sx-d1" viewBox="0 0 200 200">
+                <g class="sx-spin">
+                  <circle
+                    class="a"
+                    cx="100"
+                    cy="100"
+                    r="92"
+                    stroke-dasharray="46 14 10 14"
+                  />
+                  <circle
+                    class="b"
+                    cx="100"
+                    cy="100"
+                    r="68"
+                    stroke-dasharray="30 12 6 12"
+                  />
+                  <circle
+                    class="a"
+                    cx="100"
+                    cy="100"
+                    r="44"
+                    stroke-dasharray="20 10"
+                  />
+                  <circle class="o" r="3">
+                    <animateMotion
+                      dur="14s"
+                      repeatCount="indefinite"
+                      path="M100,8a92,92 0 1,1 -.1,0"
+                    />
+                  </circle>
+                </g>
+              </svg>
+              <svg class="sx-d2" viewBox="0 0 160 120">
+                <path class="sx-bow" d="M22 10Q78 60 22 110" />
+                <path class="sx-fill" pathLength="1" d="M22 10Q78 60 22 110" />
+                <path class="sx-str" d="M22 10V110" />
+                <g class="sx-quiver" transform="translate(64 34)"></g>
+              </svg>
+              <div class="sx-d3">
+                <i style="--x: 12; --d: 0s; --t: 9s"></i
+                ><i style="--x: 30; --d: 2s; --t: 11s"></i
+                ><i style="--x: 48; --d: 4s; --t: 8s"></i
+                ><i style="--x: 66; --d: 1s; --t: 10s"></i
+                ><i style="--x: 82; --d: 3s; --t: 12s"></i>
+              </div>
+            </div>
             <div
               style="
                 display: flex;
@@ -62,6 +507,11 @@
                 <p class="text-subtle text-sm" style="margin: 0">
                   Prioritise what moves the needle today. Unscheduled items stay
                   safely in backlog without cognitive drag.
+                </p>
+                <p class="sx-line">One arrow. One target. Then the next.</p>
+                <p class="sarthi-verse sx-verse" lang="sa">
+                  नियतं कुरु कर्म त्वं कर्म ज्यायो ह्यकर्मणः
+                  <small>— Gita 3.8</small>
                 </p>
               </div>
               <div
@@ -182,7 +632,10 @@
                 <tbody id="tasksTbody">
                   <tr>
                     <td colspan="8" style="text-align: center">
-                      Loading tasks...
+                      <span class="sx-sr">Loading tasks...</span
+                      ><span class="sx-sk"></span
+                      ><span class="sx-sk" style="width: 80%"></span
+                      ><span class="sx-sk" style="width: 60%"></span>
                     </td>
                   </tr>
                 </tbody>
@@ -216,9 +669,10 @@
             <div class="form-group">
               <label class="form-label">Priority</label>
               <select id="formPriority" class="form-select">
-                <option value="P1">P1 — Essential</option>
-                <option value="P2" selected>P2 — Important</option>
-                <option value="P3">P3 — Optional</option>
+                <option value="P1">P1 — Critical</option>
+                <option value="P2" selected>P2 — High</option>
+                <option value="P3">P3 — Medium</option>
+                <option value="P4">P4 — Low</option>
               </select>
             </div>
             <div class="form-group">
@@ -290,9 +744,10 @@
       let activeFilter = "all";
 
       async function init() {
+        renderLayout("tasks");
         const user = await checkAuth();
         if (!user) return;
-        renderLayout("tasks");
+
         await loadTasks();
         setupEvents();
       }
@@ -358,10 +813,11 @@
             <td colspan="8" style="padding: 0;">
               <div class="wave-empty-state" style="border: none; border-radius: 0;">
                 <svg class="wave-empty-svg" viewBox="0 0 380 48" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M0,24 Q95,8 190,24 T380,24" fill="none" stroke="rgba(29, 78, 216, 0.28)" stroke-width="2" stroke-linecap="round"></path>
-                  <path d="M0,32 Q95,44 190,32 T380,32" fill="none" stroke="rgba(5, 150, 105, 0.22)" stroke-width="2" stroke-linecap="round"></path>
+                  <path d="M0,24 Q95,8 190,24 T380,24" fill="none" stroke="var(--accent-blue)" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"></path>
+                  <path d="M0,32 Q95,44 190,32 T380,32" fill="none" stroke="var(--accent-green)" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"></path>
                 </svg>
                 <p class="text-muted text-sm" style="margin-bottom: var(--space-3); font-weight: 500;">No tasks match this filter. The horizon is clear.</p>
+                <p class="text-subtle text-sm" style="margin-bottom: var(--space-3)">Ready when you are — press “Create Task” to nock the next arrow.</p>
               </div>
             </td>
           </tr>
@@ -519,6 +975,495 @@
       }
 
       init();
+    </script>
+    <script type="module">
+      try {
+        const $ = (s, r = document) => r.querySelector(s),
+          $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const calm = () =>
+          matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const tbody = $("#tasksTbody");
+        const sc = $(".sx-scene"),
+          qg = $(".sx-quiver"),
+          hero = $(".card-hero-wave");
+        const fx = document.body.appendChild(
+          Object.assign(document.createElement("div"), { className: "sx-fx" }),
+        );
+        fx.setAttribute("aria-hidden", "true");
+        const go = (el, kf, o = {}) => {
+          const a = el.animate(kf, { fill: "both", easing: "ease-out", ...o });
+          a.finished.then(() => el.remove()).catch(() => {});
+          return a;
+        };
+        const keyOf = (tr) => $(".toggle-done", tr)?.dataset.id || null;
+        const num = (s) => +$(s)?.textContent || 0;
+        let snap = new Map(),
+          act = null,
+          dir = 0,
+          filt = false,
+          prevSched = 0;
+
+        // read-only watchers: record what the user did, never intercept it
+        tbody.addEventListener(
+          "click",
+          (e) => {
+            const b = e.target.closest(".defer-btn,.delete-btn");
+            if (b)
+              act = {
+                t: b.classList.contains("defer-btn") ? "defer" : "delete",
+                id: b.dataset.id,
+                at: Date.now(),
+              };
+          },
+          true,
+        );
+        tbody.addEventListener(
+          "change",
+          (e) => {
+            if (e.target.matches(".toggle-done"))
+              act = { t: "done", id: e.target.dataset.id, at: Date.now() };
+          },
+          true,
+        );
+
+        const rectOf = (tr) => {
+          const b = tbody.getBoundingClientRect();
+          return {
+            left: b.left,
+            top: b.top + tr.offsetTop - tbody.offsetTop,
+            width: tr.offsetWidth,
+            height: tr.offsetHeight,
+          };
+        };
+        const take = () => {
+          const m = new Map();
+          $$("tr", tbody).forEach((tr) => {
+            const k = keyOf(tr);
+            if (!k) return;
+            const g = tr.cloneNode(true);
+            g.removeAttribute("style");
+            $$("*", g).forEach((n) => {
+              ["id", "name", "data-id", "href"].forEach((a) =>
+                n.removeAttribute(a),
+              );
+              n.tabIndex = -1;
+            });
+            m.set(k, {
+              g,
+              top: tr.offsetTop - tbody.offsetTop,
+              h: tr.offsetHeight,
+              w: tr.offsetWidth,
+              ws: $$("td", tr).map((td) => td.offsetWidth),
+            });
+          });
+          return m;
+        };
+        const ghost = (s) => {
+          const b = tbody.getBoundingClientRect(),
+            t = document.createElement("table");
+          t.className = "sx-ghost table";
+          t.style.cssText = `left:${b.left}px;top:${b.top + s.top}px;width:${s.w}px`;
+          const r = s.g.cloneNode(true);
+          $$("td", r).forEach((td, i) => (td.style.width = s.ws[i] + "px"));
+          const bd = document.createElement("tbody");
+          bd.append(r);
+          t.append(bd);
+          fx.append(t);
+          return {
+            t,
+            r: { left: b.left, top: b.top + s.top, width: s.w, height: s.h },
+          };
+        };
+        const petals = (r) => {
+          for (let i = 0; i < 16; i++) {
+            const p = document.createElement("i");
+            p.className = "sx-petal";
+            p.style.cssText = `left:${r.left + Math.random() * r.width}px;top:${r.top + Math.random() * r.height}px`;
+            fx.append(p);
+            go(
+              p,
+              [
+                { transform: "none", opacity: 1 },
+                {
+                  transform: `translate(${(Math.random() - 0.5) * 120}px,${50 + Math.random() * 90}px) rotate(${Math.random() * 360}deg) scale(.4)`,
+                  opacity: 0,
+                },
+              ],
+              {
+                duration: 700 + Math.random() * 300,
+                easing: "cubic-bezier(.2,.7,.3,1)",
+              },
+            );
+          }
+        };
+        const blade = (r) => {
+          const b = document.createElement("i");
+          b.className = "sx-blade";
+          b.style.cssText = `left:${r.left}px;top:${r.top}px;height:${r.height}px`;
+          fx.append(b);
+          go(
+            b,
+            [
+              { transform: "translateX(-100px) skewX(-20deg)" },
+              { transform: `translateX(${r.width + 10}px) skewX(-20deg)` },
+            ],
+            { duration: 520, easing: "cubic-bezier(.5,0,.2,1)" },
+          );
+        };
+        const fly = (x, y) => {
+          const t = $('[data-filter="backlog"]');
+          if (!t) return;
+          const r = t.getBoundingClientRect(),
+            a = document.createElement("i");
+          a.className = "sx-arrow";
+          a.style.cssText = `left:${x}px;top:${y}px`;
+          fx.append(a);
+          const dx = r.left + r.width / 2 - x,
+            dy = r.top + r.height / 2 - y,
+            g = (Math.atan2(dy, dx) * 180) / Math.PI;
+          go(
+            a,
+            [
+              { transform: `rotate(${g}deg) scaleX(.4)`, opacity: 0 },
+              { opacity: 1, offset: 0.2 },
+              {
+                transform: `translate(${dx}px,${dy}px) rotate(${g}deg)`,
+                opacity: 1,
+              },
+            ],
+            { duration: 520, easing: "cubic-bezier(.5,0,.3,1)" },
+          )
+            .finished.then(() =>
+              t.animate(
+                [
+                  { transform: "none" },
+                  { transform: "scale(1.08)" },
+                  { transform: "none" },
+                ],
+                { duration: 320 },
+              ),
+            )
+            .catch(() => {});
+        };
+        const volley = () => {
+          for (let i = 0; i < 9; i++) {
+            const a = document.createElement("i");
+            a.className = "sx-volley";
+            a.style.top = 12 + i * 9 + "%";
+            fx.append(a);
+            go(
+              a,
+              [
+                { transform: "translateX(-30vw) rotate(-8deg)", opacity: 0 },
+                { opacity: 1, offset: 0.2 },
+                { transform: "translateX(110vw) rotate(-8deg)", opacity: 0 },
+              ],
+              {
+                duration: 900,
+                delay: i * 70,
+                easing: "cubic-bezier(.4,0,.2,1)",
+              },
+            );
+          }
+          const m = document.createElement("div");
+          m.className = "sx-banner";
+          m.textContent =
+            "Today’s quiver is empty. Every arrow found its mark.";
+          fx.append(m);
+          go(
+            m,
+            [
+              { opacity: 0, transform: "translateY(14px) scale(.96)" },
+              { opacity: 1, transform: "none", offset: 0.15 },
+              { opacity: 1, transform: "none", offset: 0.8 },
+              { opacity: 0 },
+            ],
+            { duration: 2600 },
+          );
+        };
+
+        function onRender() {
+          const now = new Map(),
+            old = snap,
+            tb = tbody.getBoundingClientRect();
+          $$("tr", tbody).forEach((tr) => {
+            const k = keyOf(tr);
+            if (!k) return;
+            now.set(k, tr);
+            const m = $("td:nth-child(3)", tr)?.textContent.match(/P([123])/);
+            if (m) tr.dataset.sxp = m[1];
+          });
+          const a = act && Date.now() - act.at < 9000 ? act : null,
+            f = filt,
+            d = dir;
+          act = null;
+          filt = false;
+          dir = 0;
+          if (!calm()) {
+            if (f) {
+              if (d)
+                $(".table-container")?.animate(
+                  [
+                    { transform: `translateX(${d * 28}px)`, opacity: 0.4 },
+                    { transform: "none", opacity: 1 },
+                  ],
+                  { duration: 260, easing: "cubic-bezier(.2,.8,.3,1)" },
+                );
+            } else {
+              let n = 0;
+              now.forEach((tr, k) => {
+                const s = old.get(k);
+                if (!s)
+                  tr.animate(
+                    [
+                      { opacity: 0, transform: "translateX(-44px)" },
+                      { opacity: 1, transform: "translateX(6px)", offset: 0.7 },
+                      { opacity: 1, transform: "none" },
+                    ],
+                    {
+                      duration: 420,
+                      delay: Math.min(n++, 10) * 45,
+                      fill: "backwards",
+                      easing: "cubic-bezier(.2,.8,.3,1)",
+                    },
+                  );
+                else {
+                  const dy = s.top - (tr.offsetTop - tbody.offsetTop);
+                  if (Math.abs(dy) > 2)
+                    tr.animate(
+                      [
+                        { transform: `translateY(${dy}px)` },
+                        { transform: "none" },
+                      ],
+                      { duration: 320, easing: "cubic-bezier(.2,.8,.3,1)" },
+                    );
+                }
+              });
+              const s = a && old.get(a.id),
+                tr = a && now.get(a.id);
+              if (s) {
+                if (a.t === "delete" && !tr) {
+                  const g = ghost(s);
+                  petals(g.r);
+                  go(g.t, [{ opacity: 1 }, { opacity: 0 }], { duration: 260 });
+                }
+                if (a.t === "done" && (!tr || $(".toggle-done:checked", tr))) {
+                  if (tr) blade(rectOf(tr));
+                  else {
+                    const g = ghost(s);
+                    blade(g.r);
+                    go(
+                      g.t,
+                      [
+                        { opacity: 1 },
+                        { opacity: 1, offset: 0.6 },
+                        { opacity: 0, transform: "translateX(30px)" },
+                      ],
+                      { duration: 700 },
+                    );
+                  }
+                  if (num("#scheduledTaskCount") === 0 && prevSched > 0)
+                    volley();
+                }
+                if (
+                  a.t === "defer" &&
+                  (!tr || /Deferred/.test(tr.textContent))
+                ) {
+                  const r = tr ? rectOf(tr) : ghost(s).r;
+                  if (!tr) {
+                    const gs = $$(".sx-ghost", fx).pop();
+                    gs &&
+                      go(gs, [{ opacity: 1 }, { opacity: 0 }], {
+                        duration: 360,
+                      });
+                  }
+                  fly(r.left + 80, r.top + r.height / 2);
+                }
+              }
+            }
+          }
+          prevSched = num("#scheduledTaskCount");
+          requestAnimationFrame(() => (snap = take()));
+        }
+        new MutationObserver(onRender).observe(tbody, { childList: true });
+
+        // numbers roll; the scene shows the same real numbers
+        const paint = () => {
+          const t = num("#totalTaskCount"),
+            s = num("#scheduledTaskCount");
+          qg.innerHTML = Array.from({ length: Math.min(t, 14) }, (_, i) => {
+            const x = i * 6;
+            return `<path class="${i < s ? "hot" : ""}" d="M${x} 6V70M${x - 2.5} 8.5L${x} 1l2.5 7.5"/>`;
+          }).join("");
+          sc.style.setProperty("--fill", t ? Math.min(s / t, 1) : 0);
+        };
+        ["#totalTaskCount", "#scheduledTaskCount"].forEach((s) => {
+          const el = $(s),
+            p = el.parentElement;
+          p.classList.add("sx-stat");
+          let prev = el.textContent;
+          new MutationObserver(() => {
+            const n = el.textContent;
+            if (n === prev) return;
+            const o = prev;
+            prev = n;
+            paint();
+            if (calm()) return;
+            const ov = document.createElement("span");
+            ov.className = "sx-old";
+            ov.textContent = o;
+            ov.style.color = getComputedStyle(el).color;
+            ov.setAttribute("aria-hidden", "true");
+            p.append(ov);
+            go(
+              ov,
+              [
+                { transform: "none", opacity: 1 },
+                { transform: "translateY(-70%)", opacity: 0 },
+              ],
+              { duration: 380 },
+            );
+            el.animate(
+              [
+                { transform: "translateY(70%)", opacity: 0 },
+                { transform: "none", opacity: 1 },
+              ],
+              { duration: 420, easing: "cubic-bezier(.2,.9,.3,1.3)" },
+            );
+          }).observe(el, {
+            childList: true,
+            characterData: true,
+            subtree: true,
+          });
+        });
+        paint();
+
+        // tabs: bow-arc indicator and direction of travel
+        const tg = $(".tab-group"),
+          tabs = $$(".tab-btn"),
+          bow = document.createElement("span");
+        bow.className = "sx-tabbow";
+        bow.setAttribute("aria-hidden", "true");
+        tg.append(bow);
+        const place = (b) => {
+          b = b || $(".tab-btn.active", tg);
+          if (b) {
+            bow.style.width = b.offsetWidth + "px";
+            bow.style.transform = `translateX(${b.offsetLeft}px)`;
+          }
+        };
+        let pi = Math.max(
+          0,
+          tabs.findIndex((b) => b.classList.contains("active")),
+        );
+        tg.addEventListener(
+          "click",
+          (e) => {
+            const b = e.target.closest(".tab-btn");
+            if (!b) return;
+            const i = tabs.indexOf(b);
+            dir = Math.sign(i - pi);
+            pi = i;
+            filt = true;
+            place(b);
+          },
+          true,
+        );
+        $("#searchInput")?.addEventListener("input", () => (filt = true), true);
+        $("#categorySelect")?.addEventListener(
+          "change",
+          () => (filt = true),
+          true,
+        );
+        place();
+        addEventListener("resize", () => place());
+        document.fonts?.ready.then(() => place());
+
+        // hero: pointer and scroll depth, card light
+        if (hero) {
+          hero.addEventListener("pointermove", (e) => {
+            const r = hero.getBoundingClientRect(),
+              x = ((e.clientX - r.left) / r.width) * 2 - 1,
+              y = ((e.clientY - r.top) / r.height) * 2 - 1;
+            hero.style.setProperty("--px", x.toFixed(3));
+            hero.style.setProperty("--py", y.toFixed(3));
+            if (e.pointerType === "mouse" && !calm())
+              hero.style.transform = `perspective(900px) rotateX(${-y * 2}deg) rotateY(${x * 2.5}deg)`;
+          });
+          hero.addEventListener("pointerleave", () => {
+            hero.style.transform = "";
+            hero.style.setProperty("--px", 0);
+            hero.style.setProperty("--py", 0);
+          });
+        }
+        $$(".card").forEach((c) => c.classList.add("sx-lit"));
+        document.addEventListener(
+          "pointermove",
+          (e) => {
+            const c = e.target.closest?.(".sx-lit");
+            if (!c) return;
+            const r = c.getBoundingClientRect();
+            c.style.setProperty("--mx", e.clientX - r.left + "px");
+            c.style.setProperty("--my", e.clientY - r.top + "px");
+          },
+          { passive: true },
+        );
+        let raf = 0;
+        addEventListener(
+          "scroll",
+          (e) => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+              raf = 0;
+              hero?.style.setProperty(
+                "--sy",
+                (e.target.scrollTop ?? 0) || scrollY,
+              );
+            });
+          },
+          { passive: true, capture: true },
+        );
+
+        // sections below the first screen assemble once
+        const rvs = [tg, tg.nextElementSibling, tbody.closest(".card")].filter(
+          (el) => el && el.getBoundingClientRect().top > innerHeight * 0.85,
+        );
+        if (rvs.length && "IntersectionObserver" in window && !calm()) {
+          rvs.forEach((el) => el.classList.add("sx-rv"));
+          const io = new IntersectionObserver(
+            (es) =>
+              es.forEach((e) => {
+                if (e.isIntersecting) {
+                  e.target.classList.add("sx-in");
+                  io.unobserve(e.target);
+                }
+              }),
+            { threshold: 0.08 },
+          );
+          rvs.forEach((el) => io.observe(el));
+          setTimeout(
+            () => rvs.forEach((el) => el.classList.add("sx-in")),
+            3000,
+          );
+        }
+
+        // idle: the rings breathe; any input wakes them
+        let idle;
+        const wake = () => {
+          document.body.classList.remove("sx-idle");
+          clearTimeout(idle);
+          idle = setTimeout(
+            () => document.body.classList.add("sx-idle"),
+            20000,
+          );
+        };
+        ["pointerdown", "keydown", "pointermove", "scroll"].forEach((n) =>
+          addEventListener(n, wake, { passive: true, capture: true }),
+        );
+        wake();
+      } catch (err) {
+        console.warn("SARTHI motion skipped", err);
+      }
     </script>
   </body>
 </html>

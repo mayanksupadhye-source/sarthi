@@ -74,7 +74,8 @@ test('current stage and lifecycle derive from dates without falsely submitting a
   assert.equal(getHackathonLifecycle({ ...hackathon, submissionStatus: 'submitted' }, '2026-12-01').status, 'submitted');
 });
 
-test('hackathons sort active first, then oldest created, leaving expired and submitted records in history', () => {
+test('hackathons sort active first, then oldest created, leaving expired and submitted records in history', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-15T12:00:00.000Z') });
   const make = (_id, createdAt, lifecycleStatus) => ({ _id, createdAt, lifecycleStatus, startDate:'2026-11-01', endDate: lifecycleStatus === 'expired' ? '2026-11-10' : '2026-11-30', submissionStatus: lifecycleStatus === 'submitted' ? 'submitted' : 'not-submitted', stages: [] });
   const sorted = sortHackathons([
     make('old-submitted', '2026-01-01', 'submitted'),

@@ -220,19 +220,161 @@
 .badge-p1 {
   background-color: var(--color-p1-bg);
   color: var(--color-p1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  border: 1px solid color-mix(in srgb, var(--color-p1) 35%, transparent);
 }
 
 .badge-p2 {
   background-color: var(--color-p2-bg);
   color: var(--color-p2);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  border: 1px solid color-mix(in srgb, var(--color-p2) 35%, transparent);
 }
 
 .badge-p3 {
   background-color: var(--color-p3-bg);
   color: var(--color-p3);
-  border: 1px solid rgba(100, 116, 139, 0.3);
+  border: 1px solid color-mix(in srgb, var(--color-p3) 35%, transparent);
+}
+
+.badge-p4 {
+  background-color: var(--color-p4-bg);
+  color: var(--color-p4);
+  border: 1px solid color-mix(in srgb, var(--color-p4) 35%, transparent);
+}
+
+/* Shared Course, Exploration & Curriculum Tree System (Theme-Tokenized) */
+.sarthi-entity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: var(--space-5);
+  margin-bottom: var(--space-8);
+}
+@media (max-width: 768px) {
+  .sarthi-entity-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}
+.sarthi-entity-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+.sarthi-entity-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--accent-blue);
+}
+.sarthi-entity-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.sarthi-entity-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-ink);
+  line-height: 1.3;
+  margin: 0;
+}
+.sarthi-entity-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: var(--space-4);
+  min-height: 2.2em;
+}
+.sarthi-entity-actions {
+  border-top: 1px solid var(--border-hairline);
+  padding-top: var(--space-3);
+  margin-top: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.sarthi-btn-danger-outline {
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 40%, transparent);
+}
+.sarthi-btn-danger-outline:hover {
+  background-color: var(--color-danger-bg);
+  border-color: var(--color-danger);
+}
+.sarthi-progress-fill-accent {
+  background: linear-gradient(90deg, var(--accent-blue), var(--gold, var(--accent-amber)));
+}
+.sarthi-progress-fill-success {
+  background: var(--color-success);
+}
+.sarthi-tree-level-1 {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-left: 4px solid var(--sarthi-accent, var(--accent-blue));
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-4);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.sarthi-tree-level-2 {
+  margin: var(--space-2) 0 var(--space-2) var(--space-4);
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--gold, var(--accent-amber));
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.sarthi-tree-level-3 {
+  margin: var(--space-2) 0 var(--space-2) var(--space-4);
+  border: 1px solid var(--border-hairline);
+  border-left: 2px solid var(--text-subtle);
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.sarthi-tree-header {
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg-subtle);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-hairline);
+  transition: background-color var(--transition-fast);
+  user-select: none;
+}
+.sarthi-tree-header:hover {
+  background-color: var(--accent-blue-subtle);
+}
+.sarthi-activity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.875rem;
+  background: var(--bg-surface);
+  color: var(--text-ink);
+  transition: background-color var(--transition-fast);
+}
+.sarthi-activity-row:hover {
+  background-color: var(--bg-subtle);
+}
+.sarthi-activity-row:last-child {
+  border-bottom: none;
+}
+.sarthi-activity-row.completed {
+  background-color: var(--color-success-bg);
+}
+.sarthi-activity-row.completed .act-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
 }
 
 .badge-success {

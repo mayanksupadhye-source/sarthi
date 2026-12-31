@@ -3,8 +3,22 @@
   <head>
     <script src="../assets/js/route-guard.js"></script>
 
-<meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      try {
+        var t = (localStorage.getItem("sarthi_theme") || "").trim().toLowerCase();
+        var d = document.documentElement;
+        if (t === "dark" || t === "night") d.setAttribute("data-theme", "dark");
+        else d.removeAttribute("data-theme");
+      } catch (e) {}
+    </script>
     <title>Analytics & Insights — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -262,9 +276,658 @@
           gap: 8px 14px;
         }
       }
+
+      /* ===== SARTHI VISUAL LAYER — Divine Horizon (light) / Chakravyuha (dark) ===== */
+      :root {
+        --sx-bg: linear-gradient(165deg, #fbfdff 0%, #eef5fa 45%, #eaf5f0 100%);
+        --sx-surface: rgba(255, 255, 255, 0.84);
+        --sx-glass: rgba(250, 253, 255, 0.78);
+        --sx-border: rgba(40, 52, 110, 0.12);
+        --sx-ink: #1d2335;
+        --sx-muted: #596379;
+        --sx-subtle: #667087;
+        --sx-gold: #b08d3c;
+        --sx-accent: #3b3f8f;
+        --sx-ok: #2b8a66;
+        --sx-bad: #c0392f;
+        --sx-warn: #a96c10;
+        --sx-glow: rgba(91, 164, 214, 0.22);
+        --sx-glow2: rgba(47, 143, 107, 0.16);
+        --sx-shadow:
+          0 1px 2px rgba(30, 41, 90, 0.05),
+          0 10px 28px -14px rgba(30, 41, 90, 0.18);
+        --sx-danger-wash: rgba(192, 57, 47, 0.07);
+        --sx-wave: rgba(91, 164, 214, 0.16);
+        --sx-ring: rgba(59, 63, 143, 0.14);
+        --sx-display: "Cinzel", "Noto Sans Devanagari", Georgia, serif;
+        --sx-ui:
+          "Plus Jakarta Sans", "Inter", "Noto Sans Devanagari", system-ui,
+          sans-serif;
+      }
+      :root[data-theme="dark"],
+      html.dark,
+      html.theme-dark,
+      body.dark,
+      body.theme-dark,
+      [data-theme="dark"] {
+        --sx-bg: linear-gradient(160deg, #0b0818 0%, #150d2e 50%, #0f0a24 100%);
+        --sx-surface: rgba(36, 25, 70, 0.6);
+        --sx-glass: rgba(18, 12, 40, 0.72);
+        --sx-border: rgba(167, 139, 250, 0.2);
+        --sx-ink: #efeafb;
+        --sx-muted: #aaa0ca;
+        --sx-subtle: #b8afd6;
+        --sx-gold: #d6b25e;
+        --sx-accent: #a78bfa;
+        --sx-ok: #4ade9c;
+        --sx-bad: #fb7a7a;
+        --sx-warn: #f5c04a;
+        --sx-glow: rgba(124, 77, 255, 0.28);
+        --sx-glow2: rgba(214, 178, 94, 0.1);
+        --sx-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.04) inset,
+          0 14px 34px -16px rgba(0, 0, 0, 0.7);
+        --sx-danger-wash: rgba(251, 122, 122, 0.1);
+        --sx-wave: rgba(139, 92, 246, 0.2);
+        --sx-ring: rgba(196, 181, 253, 0.2);
+      }
+
+      /* Remap shared tokens inside this page so JS-generated inline var() colours follow the theme */
+      .page-container,
+      .app-topbar {
+        --color-bg-paper: var(--sx-surface);
+        --color-bg-subtle: var(--sx-danger-wash);
+        --color-border: var(--sx-border);
+        --color-ink: var(--sx-ink);
+        --color-charcoal: var(--sx-ink);
+        --color-muted: var(--sx-muted);
+        --color-subtle: var(--sx-subtle);
+        --color-success: var(--sx-ok);
+        --color-danger: var(--sx-bad);
+        --color-warning: var(--sx-warn);
+        --color-primary: var(--sx-gold);
+      }
+
+      body {
+        background: var(--sx-bg);
+        background-attachment: fixed;
+        font-family: var(--sx-ui);
+      }
+      .app-layout {
+        position: relative;
+        z-index: 1;
+        background: transparent;
+      }
+      .app-main {
+        background: transparent;
+      }
+
+      /* Atmosphere */
+      .sx-atmo {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .sx-atmo::before {
+        content: "";
+        position: absolute;
+        inset: -20%;
+        background:
+          radial-gradient(40% 35% at 18% 20%, var(--sx-glow), transparent 70%),
+          radial-gradient(38% 32% at 85% 75%, var(--sx-glow2), transparent 70%);
+        animation: sxDrift 38s ease-in-out infinite alternate;
+        will-change: transform;
+      }
+      .sx-atmo svg {
+        position: absolute;
+      }
+      .sx-waves {
+        left: 0;
+        bottom: 0;
+        width: 200%;
+        height: 38vh;
+        animation: sxFlow 70s linear infinite;
+      }
+      .sx-rings {
+        right: -14vmin;
+        top: -14vmin;
+        width: 62vmin;
+        height: 62vmin;
+        animation: sxSpin 240s linear infinite;
+      }
+      @keyframes sxDrift {
+        to {
+          transform: translate3d(4%, 3%, 0) scale(1.06);
+        }
+      }
+      @keyframes sxFlow {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      @keyframes sxSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Top bar */
+      .app-topbar {
+        background: var(--sx-glass);
+        border-bottom: 1px solid var(--sx-border);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      .page-headline {
+        font-family: var(--sx-display);
+        letter-spacing: 0.04em;
+        font-size: clamp(0.85rem, 2.6vw, 1.05rem);
+        color: var(--sx-ink);
+      }
+      .page-container {
+        padding-bottom: calc(
+          var(--space-8, 2rem) + env(safe-area-inset-bottom, 0px)
+        );
+      }
+      .page-container > * {
+        animation: sxRise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      .page-container > *:nth-child(2) {
+        animation-delay: 0.06s;
+      }
+      .page-container > *:nth-child(3) {
+        animation-delay: 0.12s;
+      }
+      .page-container > *:nth-child(4) {
+        animation-delay: 0.18s;
+      }
+      .page-container > *:nth-child(n + 5) {
+        animation-delay: 0.24s;
+      }
+      @keyframes sxRise {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+      }
+
+      /* Surfaces */
+      .card,
+      .metric-card,
+      .track-card,
+      .observation-item {
+        background-color: var(--sx-surface);
+        border: 1px solid var(--sx-border);
+        box-shadow: var(--sx-shadow);
+        position: relative;
+        transition:
+          transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+          border-color 0.3s,
+          box-shadow 0.3s;
+      }
+      .card::before,
+      .metric-card::before,
+      .track-card::before {
+        content: "";
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        top: 0;
+        height: 1px;
+        pointer-events: none;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--sx-gold),
+          transparent
+        );
+        opacity: 0.55;
+      }
+      .metric-card:hover,
+      .track-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--sx-gold);
+      }
+      .metric-card::after {
+        content: "";
+        position: absolute;
+        right: -34px;
+        bottom: -34px;
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        pointer-events: none;
+        background: repeating-radial-gradient(
+          circle,
+          transparent 0 9px,
+          var(--sx-ring) 9px 10px
+        );
+      }
+      .metric-label {
+        color: var(--sx-muted);
+        letter-spacing: 0.1em;
+      }
+      .metric-icon {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        color: var(--sx-gold);
+        border: 1px solid var(--sx-border);
+        background: var(--sx-glow2);
+      }
+      .metric-icon svg {
+        width: 18px;
+        height: 18px;
+      }
+      .metric-value {
+        font-family: var(--font-mono, ui-monospace), monospace;
+        color: var(--sx-ink);
+      }
+
+      /* Hero banner */
+      .sx-hero {
+        border-left: 0;
+        overflow: hidden;
+        background-image: linear-gradient(
+          120deg,
+          var(--sx-glow2),
+          transparent 60%
+        );
+      }
+      .sx-hero > div {
+        position: relative;
+        z-index: 1;
+      }
+      .sx-hero h2 {
+        font-family: var(--sx-display);
+        letter-spacing: 0.03em;
+        font-size: clamp(1.05rem, 4vw, 1.35rem) !important;
+      }
+      .sx-hero-ring {
+        position: absolute;
+        right: -50px;
+        top: -50px;
+        width: 220px;
+        height: 220px;
+        opacity: 0.8;
+        pointer-events: none;
+        animation: sxSpin 120s linear infinite;
+      }
+
+      /* Section headers */
+      .section-headline {
+        font-family: var(--sx-display);
+        letter-spacing: 0.04em;
+        padding-bottom: 10px;
+        color: var(--sx-ink);
+        background: linear-gradient(90deg, var(--sx-gold), transparent 70%)
+          bottom / 100% 1px no-repeat;
+      }
+      .section-headline > span:first-child::before {
+        content: "◆";
+        color: var(--sx-gold);
+        font-size: 0.6em;
+        margin-right: 10px;
+        vertical-align: 0.15em;
+      }
+      .section-headline .text-subtle {
+        font-family: var(--sx-ui);
+        letter-spacing: 0;
+      }
+
+      /* Observations (theme-aware washes) */
+      .observation-item.danger {
+        background-color: var(--sx-danger-wash);
+        border-left-color: var(--sx-bad);
+      }
+      .observation-item.warning {
+        background-color: rgba(245, 192, 74, 0.1);
+        border-left-color: var(--sx-warn);
+      }
+      .observation-item.success {
+        background-color: rgba(74, 222, 156, 0.09);
+        border-left-color: var(--sx-ok);
+      }
+      .observation-item.info {
+        background-color: var(--sx-glow2);
+        border-left-color: var(--sx-accent);
+      }
+      .observation-icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border-radius: 50%;
+        border: 1px solid var(--sx-border);
+        background: var(--sx-surface);
+        font-size: 1rem;
+      }
+
+      /* Progress */
+      .progress-bar {
+        background-color: var(--sx-border);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        position: relative;
+        overflow: hidden;
+        background-color: var(--sx-accent);
+        border-radius: 99px;
+        transition: width 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .progress-fill.accent {
+        background-color: var(--sx-gold);
+      }
+      .progress-fill.success {
+        background-color: var(--sx-ok);
+      }
+      .progress-fill::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          100deg,
+          transparent 30%,
+          rgba(255, 255, 255, 0.35) 50%,
+          transparent 70%
+        );
+        transform: translateX(-100%);
+        animation: sxShine 3.6s 1s ease-in-out infinite;
+      }
+      @keyframes sxShine {
+        to {
+          transform: translateX(100%);
+        }
+      }
+      .distribution-bar {
+        box-shadow: inset 0 0 0 1px var(--sx-border);
+        background-color: var(--sx-border);
+      }
+      .distribution-segment:hover::after {
+        background-color: var(--sx-ink);
+        color: var(--sx-bg-solid, #fff);
+        mix-blend-mode: normal;
+      }
+
+      /* Tables */
+      .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .table th {
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--sx-muted);
+        background: var(--sx-glow2);
+      }
+      .table td,
+      .table th {
+        border-color: var(--sx-border);
+      }
+      .table tbody tr {
+        transition: background-color 0.2s;
+      }
+      .table tbody tr:hover {
+        background-color: var(--sx-glow2);
+      }
+      .legend-color {
+        border-radius: 50%;
+      }
+
+      /* Controls */
+      .btn {
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s,
+          background-color 0.2s,
+          border-color 0.2s;
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+      .btn:active {
+        transform: translateY(0) scale(0.98);
+      }
+      .btn-outline {
+        border-color: var(--sx-border);
+        color: var(--sx-ink);
+      }
+      .btn-outline:hover {
+        border-color: var(--sx-gold);
+        box-shadow: 0 0 0 3px var(--sx-glow2);
+      }
+      .btn:focus-visible,
+      .form-select:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--sx-accent);
+        outline-offset: 2px;
+      }
+      .form-select {
+        background-color: var(--sx-surface);
+        color: var(--sx-ink);
+        border-color: var(--sx-border);
+      }
+
+      /* Mobile */
+      @media (max-width: 768px) {
+        .grid-4 {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 10px !important;
+        }
+        .grid-2 {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .topbar-right {
+          flex-wrap: wrap;
+          gap: 8px;
+          min-width: 0;
+        }
+        .table {
+          min-width: 640px;
+        }
+        .metric-icon {
+          width: 28px;
+          height: 28px;
+        }
+        .metric-label {
+          font-size: 0.65rem;
+          letter-spacing: 0.06em;
+        }
+        .sx-waves {
+          height: 26vh;
+        }
+        .btn,
+        .form-select {
+          min-height: 40px;
+        }
+      }
+      @media (max-width: 360px) {
+        .grid-4 {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
+    <style>
+      html:root:root {
+        --sx-surface: color-mix(in srgb, var(--bg-surface) 84%, transparent);
+        --sx-glass: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+        --sx-border: var(--border-hairline);
+        --sx-ink: var(--text-ink);
+        --sx-muted: var(--text-muted);
+        --sx-subtle: var(--text-subtle);
+        --sx-gold: var(--accent-amber);
+        --sx-accent: var(--accent-blue);
+        --sx-ok: var(--accent-green);
+        --sx-bad: light-dark(#b4232f, #ff8f96);
+        --sx-warn: var(--accent-amber);
+        --sx-glow2: var(--accent-blue-subtle);
+        --sx-ring: var(--border-hairline);
+        --sx-display: var(--font-display);
+        --sx-ui: var(--font-body);
+        --sx-danger-wash: color-mix(in srgb, var(--sx-bad) 10%, transparent);
+        color-scheme: light;
+      }
+      html:root:root[data-theme="dark"],
+      html:root:root[data-theme="night"] {
+        color-scheme: dark;
+      }
+      body[data-sarthi] {
+        background: transparent;
+      }
+      body .sx-atmo {
+        display: none;
+      }
+      body[data-sarthi] :is(.metric-label, .badge, .table th, .text-xs) {
+        font-size: 12px;
+      }
+      body[data-sarthi] .metric-value {
+        font-family: var(--font-display);
+        font-variant-numeric: tabular-nums;
+      }
+      .sx-hero {
+        display: grid;
+        gap: 12px;
+      }
+      .sx-eye {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(110px, 220px) 1fr;
+        gap: 16px;
+        align-items: center;
+      }
+      .sx-eye button {
+        all: unset;
+        cursor: pointer;
+        min-height: 44px;
+      }
+      .sx-eye button:focus-visible {
+        outline: 2px solid var(--border-focus);
+        border-radius: 50%;
+      }
+      .sx-eye svg {
+        width: 100%;
+        fill: none;
+        stroke: var(--gold);
+        stroke-width: 1.2;
+        filter: drop-shadow(0 0 10px var(--gold));
+      }
+      .sx-eye g {
+        transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+      }
+      .sx-eye p {
+        margin: 0;
+      }
+      .sx-eye .l {
+        font: 600 clamp(1rem, 3.5vw, 1.5rem)/1.4 var(--font-display);
+      }
+      body[data-sarthi] :is(.metric-card, .track-card) {
+        background-image: radial-gradient(
+          180px circle at var(--mx, 120%) var(--my, 0),
+          color-mix(in srgb, var(--gold) 22%, transparent),
+          transparent
+        );
+      }
+      body[data-sarthi] :is(.metric-card, .track-card):is(:hover, :active) {
+        transform: perspective(700px) rotateX(var(--rx, 0deg))
+          rotateY(var(--ry, 0deg)) translateY(-3px);
+      }
+      .progress-fill::before {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 18px;
+        background: linear-gradient(90deg, transparent, var(--flame-2));
+        clip-path: polygon(0 0, 55% 0, 100% 50%, 55% 100%, 0 100%);
+      }
+      #observationsContainer > p::before,
+      #attendanceTbody td[colspan="6"]::before {
+        content: "";
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        margin-right: 8px;
+        vertical-align: -3px;
+        border: 2px dashed var(--gold);
+        border-radius: 50%;
+        animation: sxSpin 6s linear infinite;
+      }
+      .sx-dim {
+        opacity: 0.28;
+      }
+      .legend-item,
+      .distribution-segment,
+      #distributionTbody tr {
+        cursor: pointer;
+        transition: opacity 0.25s;
+      }
+      .legend-item {
+        min-height: 44px;
+      }
+      .observation-item.sx-seen {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      @media (max-width: 768px) {
+        body[data-sarthi] :is(.btn, .form-select) {
+          min-height: 44px;
+        }
+        body[data-sarthi] .form-select {
+          font-size: 16px;
+        }
+        .sx-eye {
+          grid-template-columns: 110px 1fr;
+        }
+      }
     </style>
   </head>
-  <body>
+  <body data-sarthi="analytics">
+    <div class="sx-atmo" aria-hidden="true">
+      <svg class="sx-waves" viewBox="0 0 2880 320" preserveAspectRatio="none">
+        <path
+          fill="var(--sx-wave)"
+          d="M0 180 C240 100 480 260 720 180 S1200 100 1440 180 S1920 260 2160 180 S2640 100 2880 180 V320 H0Z"
+        />
+        <path
+          fill="var(--sx-wave)"
+          opacity=".6"
+          d="M0 230 C300 160 540 300 840 230 S1320 170 1440 230 S2040 300 2340 230 S2760 170 2880 230 V320 H0Z"
+        /></svg
+      ><svg
+        class="sx-rings"
+        viewBox="0 0 200 200"
+        fill="none"
+        stroke="var(--sx-ring)"
+        stroke-width=".6"
+      >
+        <circle cx="100" cy="100" r="96" />
+        <circle cx="100" cy="100" r="78" />
+        <circle cx="100" cy="100" r="60" />
+        <circle cx="100" cy="100" r="42" />
+        <circle cx="100" cy="100" r="24" />
+        <path d="M100 4V196M4 100H196M32 32L168 168M168 32L32 168" />
+      </svg>
+    </div>
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -302,14 +965,29 @@
 
         <div class="page-container">
           <!-- Transparent Architecture Banner -->
-          <div
-            class="card"
-            style="
-              margin-bottom: var(--space-6);
-              border-left: 4px solid var(--color-ink);
-              background-color: var(--color-bg-subtle);
-            "
-          >
+          <div class="card sx-hero" style="margin-bottom: var(--space-6)">
+            <div class="sx-eye">
+              <button type="button" aria-label="Show the next insight">
+                <svg viewBox="0 0 200 120" aria-hidden="true">
+                  <path d="M6 60Q100-34 194 60Q100 154 6 60Z" />
+                  <g data-d="6">
+                    <circle cx="100" cy="60" r="36" />
+                    <circle cx="100" cy="60" r="28" stroke-dasharray="34 8" />
+                  </g>
+                  <g data-d="14">
+                    <circle cx="100" cy="60" r="18" stroke-dasharray="4 4" />
+                    <circle cx="100" cy="60" r="8" fill="var(--gold)" />
+                  </g>
+                </svg>
+              </button>
+              <div>
+                <p class="l">See your journey clearly, and kindly.</p>
+                <p class="sarthi-verse" lang="sa">
+                  उद्धरेदात्मनात्मानं नात्मानमवसादयेत्
+                </p>
+                <p class="text-subtle text-xs">Gita 6.5</p>
+              </div>
+            </div>
             <div
               style="
                 display: flex;
@@ -378,7 +1056,19 @@
             <div class="metric-card">
               <div class="metric-card-top">
                 <span class="metric-label">Total Focus Time</span>
-                <span class="metric-icon">🎯</span>
+                <span class="metric-icon" aria-hidden="true"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="5" />
+                    <circle cx="12" cy="12" r="1.2" /></svg
+                ></span>
               </div>
               <div class="metric-value" id="cardFocusHours">
                 0.0<span
@@ -402,7 +1092,18 @@
             <div class="metric-card">
               <div class="metric-card-top">
                 <span class="metric-label">Task Completion Rate</span>
-                <span class="metric-icon">📋</span>
+                <span class="metric-icon" aria-hidden="true"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="5" y="4" width="14" height="17" rx="2" />
+                    <path d="M9 4h6v3H9zM9 12l2 2 4-4" /></svg
+                ></span>
               </div>
               <div class="metric-value" id="cardTaskRate">
                 0<span
@@ -426,7 +1127,19 @@
             <div class="metric-card">
               <div class="metric-card-top">
                 <span class="metric-label">Attendance Health</span>
-                <span class="metric-icon">🎓</span>
+                <span class="metric-icon" aria-hidden="true"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M2 9l10-5 10 5-10 5zM6 11.5V16c3 2.5 9 2.5 12 0v-4.5"
+                    /></svg
+                ></span>
               </div>
               <div class="metric-value" id="cardAttendanceRate">
                 100<span
@@ -450,7 +1163,19 @@
             <div class="metric-card">
               <div class="metric-card-top">
                 <span class="metric-label">Weight Progression</span>
-                <span class="metric-icon">💪</span>
+                <span class="metric-icon" aria-hidden="true"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M3 12h2M19 12h2M5 8v8M19 8v8M8 6v12M16 6v12M8 12h8"
+                    /></svg
+                ></span>
               </div>
               <div class="metric-value" id="cardWeightDelta">
                 0.0<span
@@ -496,7 +1221,11 @@
             </div>
             <div class="grid-2">
               <!-- Web Development Course -->
-              <div class="track-card">
+              <div
+                class="track-card"
+                data-sarthi-card
+                data-sarthi-key="web-dev"
+              >
                 <div class="track-card-header">
                   <div class="track-title">
                     <span>🌐</span>
@@ -527,7 +1256,7 @@
               </div>
 
               <!-- DSA 136 Course -->
-              <div class="track-card">
+              <div class="track-card" data-sarthi-card data-sarthi-key="dsa">
                 <div class="track-card-header">
                   <div class="track-title">
                     <span>💻</span>
@@ -556,7 +1285,11 @@
               </div>
 
               <!-- Oratory 13-Week Program -->
-              <div class="track-card">
+              <div
+                class="track-card"
+                data-sarthi-card
+                data-sarthi-key="oratory"
+              >
                 <div class="track-card-header">
                   <div class="track-title">
                     <span>🎙</span>
@@ -586,15 +1319,19 @@
                 </div>
               </div>
 
-              <!-- Savings & Celebration Goal -->
-              <div class="track-card">
+              <!-- Savings & Piggy Bank Goals -->
+              <div
+                class="track-card"
+                data-sarthi-card
+                data-sarthi-key="expenses"
+              >
                 <div class="track-card-header">
                   <div class="track-title">
-                    <span>🏔</span>
-                    <span>Mountain Trekking & Birthday Fund</span>
+                    <span>🐷</span>
+                    <span>Piggy Banks &amp; Savings Goals</span>
                   </div>
-                  <a href="rewards.html" class="btn btn-outline btn-sm"
-                    >Fund Details →</a
+                  <a href="expenses.html#piggybanks" class="btn btn-outline btn-sm"
+                    >Open Expenses →</a
                   >
                 </div>
                 <div class="progress-bar">
@@ -901,22 +1638,22 @@
 
       // Palette mapping for focus categories
       const CATEGORY_COLORS = {
-        study: "#1F2937", // Charcoal
-        webdev: "#E05A1B", // Terracotta / Primary
-        dsa: "#1D4ED8", // Blue
-        academic: "#15803D", // Green
-        college: "#047857", // Emerald
-        hackathon: "#7C3AED", // Purple
-        oratory: "#B45309", // Amber
-        personal: "#4B5563", // Slate
-        general: "#6B7280", // Gray
+        study: "var(--accent-blue)",
+        webdev: "var(--accent-ember)",
+        dsa: "var(--accent-blue-deep)",
+        academic: "var(--accent-green)",
+        college: "var(--flame-1)",
+        hackathon: "var(--text-ink)",
+        oratory: "var(--accent-amber)",
+        personal: "var(--text-muted)",
+        general: "var(--text-subtle)",
       };
 
       async function init() {
+        renderLayout("analytics");
         const user = await checkAuth();
         if (!user) return;
 
-        renderLayout("analytics");
         setupEventListeners();
         await fetchAllData();
       }
@@ -953,8 +1690,9 @@
           api.get("/planner/slack-days"),
           api.get("/courses"),
           api.get("/courses/oratory/weeks"),
-          api.get("/personal/rewards-savings"),
+          api.get("/personal/rewards-savings").catch(() => null),
           api.get("/insights/summary").catch(() => null),
+          api.get("/finance/piggy-banks").catch(() => null),
         ]);
 
         // 1. Focus History
@@ -1002,9 +1740,15 @@
           rawOratoryWeeks = results[8].value.weeks || [];
         }
 
-        // 10. Savings
+        // 10. Savings / Piggy Banks
         if (results[9].status === "fulfilled" && results[9].value?.success) {
           rawSavingsData = results[9].value;
+        }
+        if (results[11]?.status === "fulfilled" && results[11].value?.success) {
+          rawSavingsData = {
+            ...(rawSavingsData || {}),
+            piggyBanks: results[11].value.piggyBanks || [],
+          };
         }
 
         const backendInsights =
@@ -1360,16 +2104,29 @@
             ? `${completedWeeks} weekly speech drill sessions completed`
             : "Start Week 1: Speech Diagnostics & Baseline";
 
-        // 4. Savings & Reward
-        const savingsObj = rawSavingsData?.savings || {
-          targetAmount: 5000,
-          currentAmount: 0,
-        };
-        const currentSaved = (savingsObj.contributions || []).reduce(
-          (sum, c) => sum + (c.amount || 0),
-          savingsObj.currentAmount || 0,
-        );
-        const targetAmount = savingsObj.targetAmount || 5000;
+        // 4. Piggy Banks & Savings
+        const piggies = Array.isArray(rawSavingsData?.piggyBanks)
+          ? rawSavingsData.piggyBanks.filter((pb) => pb.status !== "archived")
+          : [];
+        let currentSaved = 0;
+        let targetAmount = 5000;
+        if (piggies.length > 0) {
+          currentSaved = piggies.reduce((s, p) => s + Number(p.currentBalance || 0), 0);
+          targetAmount = Math.max(
+            1,
+            piggies.filter((p) => !p.isLegacyUnassigned).reduce((s, p) => s + Number(p.targetAmount || 0), 0),
+          );
+        } else {
+          const savingsObj = rawSavingsData?.savings || {
+            targetAmount: 5000,
+            currentAmount: 0,
+          };
+          currentSaved = (savingsObj.contributions || []).reduce(
+            (sum, c) => sum + (c.amount || 0),
+            savingsObj.currentAmount || 0,
+          );
+          targetAmount = savingsObj.targetAmount || 5000;
+        }
         const savingsPct = Math.min(
           100,
           Math.round((currentSaved / targetAmount) * 100),
@@ -1557,7 +2314,7 @@
             }
 
             return `
-          <tr style="${isShortage ? "background-color: #FEF2F2;" : ""}">
+          <tr style="${isShortage ? "background-color: var(--sx-danger-wash);" : ""}">
             <td>
               <div style="font-weight: 700; color: var(--color-ink);">${sub.name}</div>
               <div class="text-subtle text-xs">${sub.code} ${sub.faculty ? `· Prof. ${sub.faculty}` : ""}</div>
@@ -1660,6 +2417,182 @@
       }
 
       init();
+    </script>
+    <script type="module">
+      try {
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const $ = (q) => document.querySelector(q),
+          $$ = (q) => [...document.querySelectorAll(q)];
+        const play = (el, frames, delay = 0, duration = 450) =>
+          calm ||
+          el.animate(frames, {
+            duration,
+            delay,
+            easing: "cubic-bezier(.2,1.3,.4,1)",
+            fill: "backwards",
+          });
+        const arrow = [
+          { opacity: 0, transform: "translateX(-28px)" },
+          { opacity: 1, transform: "none" },
+        ];
+
+        // Numbers roll from the previous value
+        $$(
+          ".metric-value,#capacityAllocatedVal,#slackDaysRemainingVal",
+        ).forEach((el) => {
+          let old = parseFloat(el.textContent) || 0;
+          new MutationObserver(() => {
+            const node = el.firstChild,
+              text = node?.nodeValue || "";
+            if (!/^-?[\d.]+$/.test(text.trim())) return play(el, arrow);
+            const to = parseFloat(text),
+              from = old,
+              places = (text.split(".")[1] || "").length,
+              t0 = performance.now();
+            old = to;
+            if (calm || from === to) return;
+            const step = (t) => {
+              if (el.firstChild !== node) return;
+              const p = Math.min(1, (t - t0) / 600);
+              node.nodeValue =
+                p === 1
+                  ? text
+                  : (from + (to - from) * (1 - (1 - p) ** 3)).toFixed(places);
+              if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          }).observe(el, { childList: true });
+        });
+
+        // Only new rows and insights arrive; a refresh does not replay them
+        const lists = [
+          ["#observationsContainer", ".observation-item"],
+          ["#attendanceTbody", "tr"],
+          ["#distributionTbody", "tr"],
+          ["#focusLegendContainer", ".legend-item"],
+          ["#focusDistributionBar", ".distribution-segment"],
+        ];
+        lists.forEach(([host, item]) => {
+          let seen = new Set();
+          new MutationObserver(() => {
+            const next = new Set();
+            $$(`${host} ${item}`).forEach((el, i) => {
+              const key = el.dataset.tooltip || el.textContent.trim();
+              next.add(key);
+              if (!seen.has(key))
+                play(
+                  el,
+                  item[1] === "d"
+                    ? [{ transform: "scaleY(0)" }, { transform: "none" }]
+                    : arrow,
+                  i * 70,
+                );
+            });
+            seen = next;
+          }).observe($(host), { childList: true });
+        });
+
+        // Sections below the first screen assemble once
+        const io = new IntersectionObserver((entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            io.unobserve(e.target);
+            play(
+              e.target,
+              [
+                { opacity: 0.2, transform: "translateY(36px) scale(.97)" },
+                { opacity: 1, transform: "none" },
+              ],
+              0,
+              600,
+            );
+          }),
+        );
+        $$(".page-container .card:not(.sx-hero), .track-card").forEach((el) => {
+          if (el.getBoundingClientRect().top > innerHeight) io.observe(el);
+        });
+
+        // Sanjaya's gaze: the eye follows touch, pointer and scroll
+        const layers = $$(".sx-eye g"),
+          eye = $(".sx-eye button");
+        const look = (x, y) => {
+          const r = eye.getBoundingClientRect();
+          const dx = Math.max(
+            -1,
+            Math.min(1, (x - r.left - r.width / 2) / 300),
+          );
+          const dy = Math.max(
+            -1,
+            Math.min(1, (y - r.top - r.height / 2) / 300),
+          );
+          if (!calm)
+            layers.forEach(
+              (g) =>
+                (g.style.transform = `translate(${dx * g.dataset.d}px,${dy * g.dataset.d * 0.6}px)`),
+            );
+        };
+        const point = (e) => {
+          look(e.clientX, e.clientY);
+          const card = e.target.closest?.(".metric-card,.track-card");
+          if (!card || calm) return;
+          const r = card.getBoundingClientRect(),
+            x = (e.clientX - r.left) / r.width,
+            y = (e.clientY - r.top) / r.height;
+          Object.entries({
+            "--mx": `${x * 100}%`,
+            "--my": `${y * 100}%`,
+            "--rx": `${(0.5 - y) * 6}deg`,
+            "--ry": `${(x - 0.5) * 6}deg`,
+          }).forEach(([k, v]) => card.style.setProperty(k, v));
+        };
+        addEventListener("pointermove", point, { passive: true });
+        addEventListener("pointerdown", point, { passive: true });
+        addEventListener(
+          "scroll",
+          () => look(innerWidth / 2, innerHeight - scrollY),
+          { passive: true },
+        );
+
+        // Tap the eye to walk through the insights one by one
+        let at = 0;
+        eye.addEventListener("click", () => {
+          const items = $$(".observation-item");
+          if (!items.length) return;
+          items.forEach((el) => el.classList.remove("sx-seen"));
+          const el = items[at++ % items.length];
+          el.classList.add("sx-seen");
+          el.scrollIntoView({
+            behavior: calm ? "auto" : "smooth",
+            block: "center",
+          });
+        });
+
+        // Touch one focus category and the others recede
+        let focus = "";
+        const parts = () =>
+          $$(".legend-item,.distribution-segment,#distributionTbody tr");
+        const nameOf = (el) =>
+          (
+            el.dataset.tooltip?.split(":")[0] ||
+            el.querySelector("span[style],strong")?.textContent ||
+            ""
+          )
+            .trim()
+            .toLowerCase();
+        addEventListener("click", (e) => {
+          const hit = e.target.closest(
+            ".legend-item,.distribution-segment,#distributionTbody tr",
+          );
+          if (!hit) return;
+          focus = focus === nameOf(hit) ? "" : nameOf(hit);
+          parts().forEach((el) =>
+            el.classList.toggle("sx-dim", !!focus && nameOf(el) !== focus),
+          );
+        });
+        $("#timeRangeFilter").addEventListener("change", () => (focus = ""));
+      } catch (err) {
+        console.warn("Analytics motion skipped", err);
+      }
     </script>
   </body>
 </html>

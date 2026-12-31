@@ -3,8 +3,8 @@
   <head>
     <script src="../assets/js/route-guard.js"></script>
 
-<meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Exploration Lab — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,9 +12,10 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
       .explore-banner {
-        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        background: var(--bg-surface);
         color: var(--text-ink);
         border-radius: var(--radius-lg);
         padding: var(--space-6) var(--space-8);
@@ -26,7 +27,7 @@
         overflow: hidden;
       }
       .explore-banner::after {
-        content: "🔬";
+        content: none;
         position: absolute;
         right: 2rem;
         bottom: -0.5rem;
@@ -132,32 +133,32 @@
         transition: background-color var(--transition-fast);
       }
       .exp-node-header:hover {
-        background: rgba(0, 0, 0, 0.02);
+        background: var(--accent-blue-subtle);
       }
       .exp-hierarchy-level-2 {
         margin: var(--space-2) 0 var(--space-2) var(--space-4);
-        border-left: 3px solid #64748b;
+        border-left: 3px solid var(--accent-blue);
         border-radius: var(--radius-sm);
         border: 1px solid var(--border-hairline);
-        background: #ffffff;
+        background: var(--bg-surface);
         overflow: hidden;
       }
       .exp-hierarchy-level-2 .exp-node-header {
         padding: var(--space-2) var(--space-3);
-        background: rgba(241, 245, 249, 0.6);
+        background: var(--bg-subtle);
         font-size: 0.875rem;
       }
       .exp-hierarchy-level-3 {
         margin: var(--space-2) 0 var(--space-2) var(--space-4);
-        border-left: 2px solid #94a3b8;
+        border-left: 2px solid var(--gold);
         border-radius: var(--radius-sm);
         border: 1px solid var(--border-hairline);
-        background: #fafafa;
+        background: var(--bg-surface);
         overflow: hidden;
       }
       .exp-hierarchy-level-3 .exp-node-header {
         padding: var(--space-2) var(--space-3);
-        background: #f8fafc;
+        background: var(--bg-subtle);
         font-size: 0.8125rem;
       }
       .tree-chevron {
@@ -256,8 +257,246 @@
         }
       }
     </style>
+    <style>
+      [data-sarthi="explore"] {
+        --color-bg-paper: var(--bg-surface);
+        --color-bg-base: var(--bg-subtle);
+        --color-bg-subtle: var(--bg-subtle);
+        --color-border: var(--border-hairline);
+        --color-ink: var(--text-ink);
+        --color-muted: var(--text-muted);
+        --color-charcoal: var(--text-muted);
+        --color-primary: var(--accent-blue);
+      }
+      .explore-banner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+        gap: 16px;
+        align-items: center;
+        border: 1px solid var(--border-hairline);
+        background:
+          radial-gradient(
+            circle at 85% 40%,
+            color-mix(in srgb, var(--gold) 28%, transparent),
+            transparent 45%
+          ),
+          var(--bg-surface);
+      }
+      .explore-banner h1 {
+        font-size: clamp(2rem, 6vw, 3.2rem) !important;
+      }
+      .x-line {
+        font-weight: 700;
+        color: var(--text-ink);
+      }
+      .x-tree {
+        width: 100%;
+        position: relative;
+        z-index: 2;
+        touch-action: pan-y;
+        overflow: visible;
+        fill: none;
+        stroke-linecap: round;
+      }
+      .x-tree path {
+        stroke: var(--gold);
+        stroke-width: 2.5;
+        stroke-dasharray: 1;
+        animation: xd 0.9s both;
+      }
+      .x-tree g {
+        transition: transform 0.5s var(--ease-spring, ease-out);
+        transform-origin: 150px 215px;
+        cursor: pointer;
+      }
+      .x-tree circle {
+        fill: var(--accent-blue);
+        stroke: var(--gold);
+      }
+      .x-tree .leaf {
+        fill: var(--accent-green);
+        stroke: none;
+      }
+      .x-tree .ring {
+        fill: none;
+        opacity: 0.3;
+        stroke-dasharray: 60 18;
+        transform-origin: 150px 110px;
+      }
+      .x-tree g.lit path {
+        stroke-width: 5;
+      }
+      .x-tree g.lit circle {
+        fill: var(--flame-1);
+      }
+      [data-theme="dark"] .x-tree {
+        filter: drop-shadow(0 0 7px var(--gold));
+      }
+      @keyframes xd {
+        from {
+          stroke-dashoffset: 1;
+        }
+      }
+      .track-grid {
+        grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+        perspective: 900px;
+      }
+      .track-card {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        position: relative;
+        background:
+          radial-gradient(
+            260px circle at var(--mx, -300px) var(--my, -300px),
+            color-mix(
+              in srgb,
+              var(--sarthi-accent, var(--gold)) 16%,
+              transparent
+            ),
+            transparent 70%
+          ),
+          var(--bg-surface);
+      }
+      .track-card::before {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        padding: 2px;
+        background: conic-gradient(
+          from var(--a, 0deg),
+          transparent 85%,
+          var(--gold),
+          transparent
+        );
+        mask:
+          linear-gradient(#000 0 0) content-box exclude,
+          linear-gradient(#000 0 0);
+        pointer-events: none;
+        opacity: 0;
+      }
+      @property --a {
+        syntax: "<angle>";
+        inherits: false;
+        initial-value: 0deg;
+      }
+      .track-card:hover::before,
+      .track-card:active::before,
+      .track-card.lit::before {
+        opacity: 1;
+        animation: xs 2s linear infinite;
+      }
+      @keyframes xs {
+        to {
+          --a: 360deg;
+        }
+      }
+      .progress-fill {
+        position: relative;
+        transition: width 0.7s cubic-bezier(0.2, 1.3, 0.4, 1);
+        box-shadow: 0 0 10px var(--gold);
+      }
+      .tab-group {
+        position: relative;
+      }
+      .tab-group .tab-btn.active {
+        border-color: transparent;
+      }
+      .x-bow {
+        position: absolute;
+        left: 0;
+        bottom: -3px;
+        height: 7px;
+        border-bottom: 3px solid var(--gold);
+        border-radius: 0 0 50% 50%;
+        transition: 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+        pointer-events: none;
+      }
+      .modal-backdrop:not(.hidden) .modal-box {
+        animation: xu 0.32s ease-out;
+      }
+      @keyframes xu {
+        from {
+          clip-path: inset(0 0 100% 0);
+          opacity: 0.4;
+        }
+      }
+      .exp-node-header + div {
+        animation: xu 0.3s;
+      }
+      .form-input:focus,
+      .form-select:focus,
+      .form-textarea:focus {
+        border-color: var(--gold);
+        box-shadow: 0 2px 0 var(--gold);
+      }
+      .btn-primary:hover {
+        background-image: linear-gradient(
+          110deg,
+          transparent 40%,
+          #fff5 50%,
+          transparent 60%
+        );
+        background-size: 250% 100%;
+        animation: xh 1.6s;
+      }
+      @keyframes xh {
+        from {
+          background-position: 120% 0;
+        }
+        to {
+          background-position: -20% 0;
+        }
+      }
+      #btnExecuteDeleteConfirm:disabled {
+        animation: xp 1s infinite alternate;
+      }
+      @keyframes xp {
+        to {
+          opacity: 0.5;
+        }
+      }
+      .note-item {
+        overflow-wrap: anywhere;
+      }
+      .synthesis-section.x-wait {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      .synthesis-section {
+        transition:
+          opacity 0.6s,
+          transform 0.6s;
+      }
+      .x-idle .x-tree {
+        animation: xb 6s ease-in-out infinite alternate;
+      }
+      @keyframes xb {
+        to {
+          transform: scale(1.035);
+        }
+      }
+      @media (max-width: 768px) {
+        .explore-banner {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .x-tree {
+          max-height: 200px;
+        }
+        #synthesisForm > * {
+          flex: 1 1 100% !important;
+          width: 100% !important;
+        }
+        .tab-btn,
+        .btn,
+        .topic-focus-btn,
+        .exp-node-header {
+          min-height: 44px;
+        }
+      }
+    </style>
   </head>
-  <body>
+  <body data-sarthi="explore">
     <div class="app-layout">
       <main class="app-main">
         <!-- Topbar -->
@@ -310,11 +549,12 @@
                     line-height: 1.3;
                   "
                 >
-                  Section X: Dedicated space for secondary exploratory skills —
-                  Advanced Excel, Financial Modelling, PowerPoint Deck Design,
-                  Linux Command Line, and emerging tools. Low pressure,
-                  consistent mastery.
+                  Anveshan
                 </h1>
+                <p class="x-line">Curiosity is courage without armour.</p>
+                <p class="sarthi-verse" lang="sa">
+                  न हि ज्ञानेन सदृशं पवित्रमिह विद्यते <small>Gita 4.38</small>
+                </p>
                 <p
                   style="
                     font-size: 0.875rem;
@@ -323,11 +563,16 @@
                     line-height: 1.5;
                   "
                 >
-                  Complement core engineering with multiplier micro-skills. Pick
-                  a focus topic, start a timed immersion sprint, and track your
-                  steady growth.
+                  Your space for Excel, financial modelling, decks, Linux and
+                  emerging tools. Pick a focus topic, start a timed immersion
+                  sprint, and track your steady growth.
                 </p>
               </div>
+              <svg
+                class="x-tree"
+                viewBox="0 0 300 220"
+                aria-hidden="true"
+              ></svg>
               <div class="sarthi-wave-container" aria-hidden="true">
                 <svg
                   class="sarthi-wave-layer sarthi-wave-layer-1"
@@ -489,7 +734,7 @@
             </div>
 
             <div class="bounded-scroll-container">
-              <div id="tracksContainer" class="track-grid">
+              <div id="tracksContainer" class="track-grid sarthi-entity-grid">
                 <!-- Dynamically populated -->
               </div>
             </div>
@@ -954,9 +1199,10 @@
             <div class="form-group">
               <label class="form-label" for="newExpPriority">Priority</label>
               <select id="newExpPriority" class="form-select">
-                <option value="P1">P1 — High Focus</option>
-                <option value="P2" selected>P2 — Regular Exploration</option>
-                <option value="P3">P3 — Low Pressure / Curiosity</option>
+                <option value="P1">P1 — Critical Priority</option>
+                <option value="P2" selected>P2 — High Focus</option>
+                <option value="P3">P3 — Medium / Regular</option>
+                <option value="P4">P4 — Low Pressure / Optional</option>
               </select>
             </div>
             <div class="form-group">
@@ -1133,9 +1379,10 @@
             <div class="form-group">
               <label class="form-label" for="editExpPriority">Priority</label>
               <select id="editExpPriority" class="form-select">
-                <option value="P1">P1 — High Focus</option>
-                <option value="P2">P2 — Regular Exploration</option>
-                <option value="P3">P3 — Low Pressure / Curiosity</option>
+                <option value="P1">P1 — Critical Priority</option>
+                <option value="P2">P2 — High Focus</option>
+                <option value="P3">P3 — Medium / Regular</option>
+                <option value="P4">P4 — Low Pressure / Optional</option>
               </select>
             </div>
           </div>
@@ -1268,9 +1515,10 @@
             <div class="form-group">
               <label class="form-label">Priority</label>
               <select id="activityPriorityInput" class="form-select">
-                <option value="P1">P1</option>
-                <option value="P2" selected>P2</option>
-                <option value="P3">P3</option>
+                <option value="P1">P1 — Critical</option>
+                <option value="P2" selected>P2 — High</option>
+                <option value="P3">P3 — Medium</option>
+                <option value="P4">P4 — Low</option>
               </select>
             </div>
           </div>
@@ -1453,10 +1701,13 @@
               </div>
               <div class="text-subtle text-xs">
                 Copy these instructions to convert a PDF or syllabus into the
-                Exploration CSV format with dynamic sections and preserved timings.
+                Exploration CSV format with dynamic sections and preserved
+                timings.
               </div>
             </div>
-            <div style="display: flex; align-items: center; gap: var(--space-2)">
+            <div
+              style="display: flex; align-items: center; gap: var(--space-2)"
+            >
               <button
                 type="button"
                 id="btnCopyExploreConversionPrompt"
@@ -1688,7 +1939,7 @@
             style="
               font-weight: 700;
               font-size: 0.875rem;
-              color: #991b1b;
+              color: var(--color-danger);
               margin-bottom: 4px;
             "
           >
@@ -1697,7 +1948,7 @@
           <p
             style="
               font-size: 0.8125rem;
-              color: #7f1d1d;
+              color: var(--text-ink);
               margin: 0;
               line-height: 1.4;
             "
@@ -1709,8 +1960,8 @@
           <div
             style="
               font-size: 0.75rem;
-              color: #166534;
-              background: #dcfce7;
+              color: var(--accent-green);
+              background: var(--bg-subtle);
               padding: 4px 8px;
               border-radius: 4px;
               margin-top: var(--space-2);
@@ -1735,7 +1986,7 @@
             type="button"
             class="btn btn-sm"
             id="btnExecuteDeleteConfirm"
-            style="background: #dc2626; color: #ffffff; font-weight: 700"
+            style="background: #b4232f; color: #fff; font-weight: 700"
           >
             Yes, Delete Permanently
           </button>
@@ -1749,9 +2000,14 @@
         renderLayout,
         notifyCourseNavigationChanged,
       } from "../assets/js/nav.js";
-      import { api } from "../assets/js/api.js";
+      import { api, apiFetchRaw } from "../assets/js/api.js";
       import { showToast } from "../assets/js/toast.js";
       import { formatMinutes } from "../assets/js/utils.js";
+      import {
+        buildCourseOrLabCardHtml,
+        buildHierarchyTreeHtml,
+        buildEmptyEntityStateHtml,
+      } from "../assets/js/course-ui.js";
       import { COURSES_CONVERSION_PROMPT } from "../assets/js/coursesConversionPrompt.js";
 
       let currentExplorations = [];
@@ -1807,10 +2063,10 @@
       }
 
       async function init() {
+        renderLayout("explore");
         const user = await checkAuth();
         if (!user) return;
 
-        renderLayout("explore");
         setupEventListeners();
 
         await loadExplorations();
@@ -2007,19 +2263,15 @@
           "singleExpActivitiesContainer",
         );
         if (!activities.length) {
-          actContainer.innerHTML = `
-          <div class="card" style="text-align: center; padding: var(--space-8);">
-            <div style="font-size: 2rem; margin-bottom: var(--space-2);">📋</div>
-            <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: var(--space-2);">No Activities Yet</h3>
-            <p class="text-muted text-sm" style="max-width: 440px; margin: 0 auto var(--space-4);">
-              Import a CSV syllabus for <strong>${escapeHtml(exp.title)}</strong>, or add individual practice activities.
-            </p>
-            <div style="display: flex; justify-content: center; gap: var(--space-2);">
-              <button class="btn btn-primary btn-sm" id="btnSingleEmptyImport">📥 Import CSV</button>
-              <button class="btn btn-outline btn-sm" id="btnSingleEmptyAdd">+ Add Activity</button>
-            </div>
-          </div>
-        `;
+          actContainer.innerHTML = buildEmptyEntityStateHtml({
+            emoji: exp.emoji || "🔬",
+            title: exp.title || "Exploration Lab",
+            message: `Import a CSV syllabus for ${exp.title}, or add individual practice activities.`,
+            primaryBtnId: "btnSingleEmptyImport",
+            primaryBtnLabel: "📥 Import CSV",
+            secondaryBtnId: "btnSingleEmptyAdd",
+            secondaryBtnLabel: "+ Add Activity",
+          });
           document
             .getElementById("btnSingleEmptyImport")
             ?.addEventListener("click", () => openImportModalForExp(exp.slug));
@@ -2070,137 +2322,18 @@
             hierarchy = [...secMap.values()].sort((a, b) => a.order - b.order);
           }
 
-          let html = "";
-          for (const m of hierarchy) {
-            const mTotal = m.totalActivitiesCount || 0;
-            const mDone = m.completedActivitiesCount || 0;
-            const mPct = mTotal > 0 ? Math.round((mDone / mTotal) * 100) : 0;
-            const mDur = m.totalContentMinutes
-              ? `${m.totalContentMinutes}m content · ${m.totalEffortMinutes}m effort`
-              : `${m.totalEffortMinutes}m effort`;
+          actContainer.innerHTML = buildHierarchyTreeHtml(hierarchy, {
+            courseTitle: exp.title || "Exploration",
+            defaultMultiplier: multiplier,
+          });
 
-            html += `
-            <div class="exp-hierarchy-level-1" data-main-id="${escapeHtml(m.id)}">
-              <div class="exp-node-header main-header" onclick="toggleNode(this)">
-                <div style="flex-grow: 1; padding-right: var(--space-3);">
-                  <strong style="font-size: 0.9375rem; color: var(--color-ink);">${String(m.order).padStart(2, "0")}. ${escapeHtml(m.name)}</strong>
-                  ${m.description ? `<div class="text-subtle text-xs" style="margin-top: 2px;">${escapeHtml(m.description)}</div>` : ""}
-                  <div class="text-subtle text-xs" style="margin-top: 2px; font-variant-numeric: tabular-nums;">
-                    ${mDur}
-                  </div>
-                </div>
-                <div style="display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0;">
-                  <span class="badge ${mDone === mTotal && mTotal > 0 ? "badge-success" : "badge-neutral"} text-xs">
-                    ${mDone} / ${mTotal} (${mPct}%)
-                  </span>
-                  <span class="tree-chevron">▼</span>
-                </div>
-              </div>
-              <!-- Collapsed by default -->
-              <div class="exp-main-body" style="display: none; padding: var(--space-2);">
-          `;
-
-            if (m.hasSubsections && m.subsections && m.subsections.length > 0) {
-              for (const s of m.subsections) {
-                const sTotal = s.totalActivitiesCount || 0;
-                const sDone = s.completedActivitiesCount || 0;
-                const sDur = s.totalContentMinutes
-                  ? `${s.totalContentMinutes}m content · ${s.totalEffortMinutes}m effort`
-                  : `${s.totalEffortMinutes}m effort`;
-
-                html += `
-                <div class="exp-hierarchy-level-2" data-sub-id="${escapeHtml(s.id)}">
-                  <div class="exp-node-header sub-header" onclick="toggleNode(this)">
-                    <div style="flex-grow: 1; padding-right: var(--space-2);">
-                      <strong style="color: var(--color-ink); font-size: 0.875rem;">${String(s.order).padStart(2, "0")}. ${escapeHtml(s.name)}</strong>
-                      ${s.description ? `<div class="text-subtle text-xs" style="margin-top: 1px;">${escapeHtml(s.description)}</div>` : ""}
-                      <div class="text-subtle text-xs" style="margin-top: 1px;">${sDur}</div>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0;">
-                      <span class="badge ${sDone === sTotal && sTotal > 0 ? "badge-success" : "badge-neutral"} text-xs">
-                        ${sDone} / ${sTotal}
-                      </span>
-                      <span class="tree-chevron">▼</span>
-                    </div>
-                  </div>
-                  <div class="exp-sub-body" style="display: none; padding: var(--space-2);">
-              `;
-
-                if (
-                  s.hasSubSubsections &&
-                  s.subSubsections &&
-                  s.subSubsections.length > 0
-                ) {
-                  for (const ss of s.subSubsections) {
-                    const ssTotal = ss.totalActivitiesCount || 0;
-                    const ssDone = ss.completedActivitiesCount || 0;
-                    const ssDur = ss.totalContentMinutes
-                      ? `${ss.totalContentMinutes}m content · ${ss.totalEffortMinutes}m effort`
-                      : `${ss.totalEffortMinutes}m effort`;
-
-                    html += `
-                    <div class="exp-hierarchy-level-3" data-subsub-id="${escapeHtml(ss.id)}">
-                      <div class="exp-node-header subsub-header" onclick="toggleNode(this)">
-                        <div style="flex-grow: 1; padding-right: var(--space-2);">
-                          <strong style="color: var(--color-ink); font-size: 0.8125rem;">▸ ${escapeHtml(ss.name)}</strong>
-                          ${ss.description ? `<div class="text-subtle text-xs" style="margin-top: 1px;">${escapeHtml(ss.description)}</div>` : ""}
-                          <div class="text-subtle text-xs" style="margin-top: 1px;">${ssDur}</div>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0;">
-                          <span class="badge ${ssDone === ssTotal && ssTotal > 0 ? "badge-success" : "badge-neutral"} text-xs">
-                            ${ssDone} / ${ssTotal}
-                          </span>
-                          <span class="tree-chevron">▼</span>
-                        </div>
-                      </div>
-                      <div class="exp-subsub-body" style="display: none; padding: var(--space-1);">
-                        <ul class="topic-list" style="margin: 0; padding: 0;">
-                          ${renderSingleExpActivityList(ss.activities || [], exp, multiplier)}
-                        </ul>
-                      </div>
-                    </div>
-                  `;
-                  }
-                }
-
-                if (s.directActivities && s.directActivities.length > 0) {
-                  html += `
-                  <ul class="topic-list" style="margin: 0; padding: 0;">
-                    ${renderSingleExpActivityList(s.directActivities, exp, multiplier)}
-                  </ul>
-                `;
-                }
-
-                html += `
-                  </div>
-                </div>
-              `;
-              }
-            }
-
-            if (m.directActivities && m.directActivities.length > 0) {
-              html += `
-              <ul class="topic-list" style="margin: 0; padding: 0;">
-                ${renderSingleExpActivityList(m.directActivities, exp, multiplier)}
-              </ul>
-            `;
-            }
-
-            html += `
-              </div>
-            </div>
-          `;
-          }
-
-          actContainer.innerHTML = html;
-
-          // Wire activity checkboxes
           actContainer
-            .querySelectorAll(".single-exp-act-chk")
+            .querySelectorAll(".act-complete-chk")
             .forEach((chk) => {
               chk.addEventListener("change", async (e) => {
                 const actId = e.target.dataset.id;
-                const effort = Number(e.target.dataset.effort) || 45;
+                const found = activities.find((a) => String(a._id) === String(actId));
+                const effort = Number(found?.totalEffortMinutes) || 45;
                 const isChecked = e.target.checked;
                 try {
                   if (isChecked) {
@@ -2263,7 +2396,7 @@
             const actNum = act.activityNumber || idx + 1;
 
             return `
-          <li class="topic-item ${isCompleted ? "completed" : ""}" style="padding: var(--space-2) var(--space-3); margin-bottom: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border-hairline); background: #FFFFFF;">
+          <li class="topic-item ${isCompleted ? "completed" : ""}" style="padding: var(--space-2) var(--space-3); margin-bottom: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border-hairline); background: var(--bg-surface);">
             <label class="topic-left" style="cursor: pointer; display: flex; align-items: center; gap: var(--space-2); flex-grow: 1;">
               <input type="checkbox"
                      class="single-exp-act-chk"
@@ -2274,7 +2407,7 @@
                      style="width: 17px; height: 17px; accent-color: var(--color-success, #16A34A);">
               <div>
                 <div style="display: flex; align-items: center; gap: var(--space-2);">
-                  <span class="badge badge-neutral text-xs" style="font-size: 0.7rem;">#${actNum}</span>
+                  <span class="badge badge-neutral text-xs" style="font-size: 0.75rem;">#${actNum}</span>
                   <strong class="topic-name" style="font-size: 0.9rem;">${escapeHtml(act.title)}</strong>
                 </div>
                 ${act.description || act.notes ? `<div class="text-subtle text-xs" style="margin-top: 2px;">${escapeHtml(act.description || act.notes)}</div>` : ""}
@@ -2452,80 +2585,28 @@
               activities.reduce((s, a) => s + (a.totalEffortMinutes || 0), 0),
             );
             const remMin = Math.max(0, totalMin - completedMin);
-
-            let statusBadge = isCompleted
-              ? '<span class="badge badge-neutral text-xs" style="background: rgba(100, 116, 139, 0.12); color: #475569;" title="Completed and retained in exploration history">✓ Completed</span>'
-              : pct === 100 && total > 0
-                ? '<span class="badge badge-success text-xs">✓ Mastered</span>'
-                : '<span class="badge badge-p3 text-xs">Active</span>';
-
             const trackerLink = `tracker.html?slug=${encodeURIComponent(exp.slug)}`;
+            const safeTitle = escapeHtml(exp.title);
+            const extraButtons = `
+              <button type="button" class="btn btn-outline btn-sm btn-log-session" data-slug="${escapeHtml(exp.slug)}" data-title="${safeTitle}" title="Record real exploration time directly">⚡ Log</button>
+              ${
+                isCompleted
+                  ? `<button type="button" class="btn btn-outline btn-sm btn-reopen-exp" data-slug="${escapeHtml(exp.slug)}" title="Reopen exploration">↺ Reopen</button>`
+                  : `<button type="button" class="btn btn-outline btn-sm btn-complete-exp" data-slug="${escapeHtml(exp.slug)}" title="Mark completed and archive">✓ Complete</button>`
+              }
+            `;
 
-            return `
-          <div class="track-card" data-slug="${exp.slug}">
-            <div>
-              <div class="track-header">
-                <div>
-                  <div style="display: flex; align-items: center; gap: var(--space-2);">
-                    <h3 class="track-title">
-                      <a href="${trackerLink}" style="text-decoration: none; color: inherit; display: inline-flex; align-items: center; gap: 6px;" title="Open Dedicated Exploration Tracker">
-                        <span>${exp.emoji || "🔬"}</span>${escapeHtml(exp.title)}
-                      </a>
-                    </h3>
-                    <span class="badge badge-neutral text-xs">${exp.priority || "P2"}</span>
-                  </div>
-                  <div class="text-subtle text-xs" style="margin-top: 2px;">${exp.instructor || "Self-Directed Exploration"}</div>
-                </div>
-                <div>${statusBadge}</div>
-              </div>
-
-              <p class="track-description">${escapeHtml(exp.description || "Self-directed exploration workspace.")}</p>
-
-              <!-- Progress bar & metrics -->
-              <div style="margin-bottom: var(--space-3);">
-                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 4px;">
-                  <span class="text-subtle">${done} of ${total} activities completed</span>
-                  <span style="font-weight: 700; color: var(--color-ink);">${pct}%</span>
-                </div>
-                <div class="progress-bar" style="margin-bottom: var(--space-2);">
-                  <div class="progress-fill ${pct === 100 || isCompleted ? "success" : "accent"}" style="width: ${pct}%;"></div>
-                </div>
-                <div class="text-subtle text-xs" style="display: flex; justify-content: space-between;">
-                  <span>${formatMinutes(completedMin)} completed</span>
-                  <span>${formatMinutes(remMin)} remaining</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Footer actions -->
-            <div class="track-footer" style="flex-wrap: wrap; gap: var(--space-2);">
-              <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
-                <button class="btn btn-outline btn-sm btn-import-exp" data-slug="${exp.slug}" data-title="${escapeHtml(exp.title)}" title="Import structured syllabus CSV">
-                  📥 Import CSV
-                </button>
-                <button class="btn btn-outline btn-sm btn-edit-exp" data-slug="${exp.slug}" title="Edit exploration settings">
-                  ⚙ Settings
-                </button>
-                <button class="btn btn-outline btn-sm btn-delete-exp" data-slug="${exp.slug}" data-title="${escapeHtml(exp.title)}" style="color: var(--color-danger, #dc2626); border-color: rgba(220, 38, 38, 0.4);" title="Delete exploration">
-                  🗑 Delete
-                </button>
-                <button class="btn btn-outline btn-sm btn-log-session" data-slug="${exp.slug}" data-title="${escapeHtml(exp.title)}" title="Record real exploration time directly">
-                  ⚡ Log
-                </button>
-                ${
-                  isCompleted
-                    ? `<button class="btn btn-outline btn-sm btn-reopen-exp" data-slug="${exp.slug}" title="Reopen exploration">↺ Reopen</button>`
-                    : `<button class="btn btn-outline btn-sm btn-complete-exp" data-slug="${exp.slug}" title="Mark completed and archive">✓ Complete</button>`
-                }
-              </div>
-              <a href="${trackerLink}" 
-                 class="btn btn-primary btn-sm" 
-                 style="font-weight: 600; margin-left: auto;">
-                View Tracker →
-              </a>
-            </div>
-          </div>
-        `;
+            return buildCourseOrLabCardHtml(exp, {
+              kind: "exploration",
+              trackerHref: trackerLink,
+              percent: pct,
+              progressSummary: `${done} of ${total} activities completed`,
+              doneSummary: `<strong>${pct}%</strong>`,
+              rightMeta: `<span>${formatMinutes(completedMin)} completed</span><span>${formatMinutes(remMin)} remaining</span>`,
+              isCompleted,
+              subtitle: escapeHtml(exp.instructor || "Self-Directed Exploration"),
+              extraActionButtons: extraButtons,
+            });
           })
           .join("");
 
@@ -2735,7 +2816,7 @@
               ${escapeHtml(n.title)}
             </div>
             <div style="display: flex; gap: var(--space-2); align-items: center;">
-              <span class="badge badge-p2" style="font-size: 0.7rem;">${escapeHtml(n.tags && n.tags[0] ? n.tags[0] : "Note")}</span>
+              <span class="badge badge-p2" style="font-size: 0.75rem;">${escapeHtml(n.tags && n.tags[0] ? n.tags[0] : "Note")}</span>
               <span class="text-subtle text-xs">${n.date || "Today"}</span>
             </div>
           </div>
@@ -2822,14 +2903,21 @@
 
               if (targetDate) {
                 try {
-                  const distRes = await api.post(`/courses/${encodeURIComponent(slug)}/distribute`, {
-                    targetDate,
-                    multiplier: defaultPracticeMultiplier,
-                  });
+                  const distRes = await api.post(
+                    `/courses/${encodeURIComponent(slug)}/distribute`,
+                    {
+                      targetDate,
+                      multiplier: defaultPracticeMultiplier,
+                    },
+                  );
                   if (distRes.success && distRes.distribution?.pacingCoaching) {
                     const c = distRes.distribution.pacingCoaching;
                     if (c.type === "narrow_budget") {
-                      showToast(`⚠️ Schedule tight: Recommended multiplier is ${c.recommendedMultiplier || "lower"}. Check Calendar!`, "warning", 6000);
+                      showToast(
+                        `⚠️ Schedule tight: Recommended multiplier is ${c.recommendedMultiplier || "lower"}. Check Calendar!`,
+                        "warning",
+                        6000,
+                      );
                     }
                   }
                 } catch (distErr) {
@@ -3072,20 +3160,9 @@
           .getElementById("btnDownloadExploreCsvTemplate")
           ?.addEventListener("click", async () => {
             try {
-              const port = window.location.port;
-              const apiBase =
-                port &&
-                port !== "5000" &&
-                ["localhost", "127.0.0.1"].includes(window.location.hostname)
-                  ? "http://localhost:5000"
-                  : "";
-              const token = localStorage.getItem("sarthi_token");
-              const response = await fetch(
-                `${apiBase}/api/courses/template/csv?kind=exploration`,
-                {
-                  headers: token ? { Authorization: `Bearer ${token}` } : {},
-                  credentials: "include",
-                },
+              const response = await apiFetchRaw(
+                "/courses/template/csv?kind=exploration",
+                { method: "GET" },
               );
               if (!response.ok)
                 throw new Error(
@@ -3126,7 +3203,8 @@
               }
               status.textContent = "Prompt copied successfully!";
             } catch (error) {
-              status.textContent = "Could not copy the prompt. Please try again.";
+              status.textContent =
+                "Could not copy the prompt. Please try again.";
             }
           });
 
@@ -3207,7 +3285,7 @@
                   if (m.subsections && m.subsections.length > 0) {
                     for (const s of m.subsections) {
                       rows.push(`
-                    <tr style="background: rgba(241, 245, 249, 0.5); font-weight: 600;">
+                    <tr style="background: var(--bg-subtle); font-weight: 600;">
                       <td style="padding: 6px 6px 6px 16px; border: 1px solid var(--border-hairline);">↳ Sub ${s.order}</td>
                       <td style="padding: 6px; border: 1px solid var(--border-hairline);">${escapeHtml(s.name)}</td>
                       <td style="padding: 6px; border: 1px solid var(--border-hairline);">${s.totalContentMinutes}m</td>
@@ -3218,7 +3296,7 @@
                       if (s.subSubsections && s.subSubsections.length > 0) {
                         for (const ss of s.subSubsections) {
                           rows.push(`
-                        <tr style="background: #FAFAFA;">
+                        <tr style="background: var(--bg-surface);">
                           <td style="padding: 6px 6px 6px 26px; border: 1px solid var(--border-hairline);">↳ ▸ ${ss.order}</td>
                           <td style="padding: 6px; border: 1px solid var(--border-hairline);">${escapeHtml(ss.name)}</td>
                           <td style="padding: 6px; border: 1px solid var(--border-hairline);">${ss.totalContentMinutes}m</td>
@@ -3342,6 +3420,268 @@
       }
 
       init();
+    </script>
+    <script type="module">
+      try {
+        const $ = (q) => document.querySelector(q),
+          calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const tree = $(".x-tree"),
+          box = $("#tracksContainer"),
+          notes = $("#synthesisList"),
+          tabs = $(".tab-group"),
+          sec = $(".synthesis-section");
+        const cards = () => [...box.querySelectorAll(".track-card")];
+        const anim = (el, k, d = 350, delay = 0) =>
+          calm
+            ? null
+            : el.animate(k, {
+                duration: d,
+                delay,
+                easing: "cubic-bezier(.2,1.2,.4,1)",
+                fill: "backwards",
+              });
+        function petals(r, n = 14) {
+          if (calm) return;
+          for (let i = 0; i < n; i++) {
+            const p = document.createElement("i");
+            p.className = "sarthi-spark";
+            p.setAttribute("aria-hidden", "true");
+            p.style.left = r.left + r.width * Math.random() + "px";
+            p.style.top = r.top + r.height * Math.random() + "px";
+            document.body.append(p);
+            p.animate(
+              [
+                { opacity: 1 },
+                {
+                  opacity: 0,
+                  transform: `translate(${Math.random() * 160 - 80}px,${60 + Math.random() * 120}px) rotate(${Math.random() * 540}deg)`,
+                },
+              ],
+              1100,
+            ).onfinish = () => p.remove();
+          }
+        }
+        let seen = new Set(),
+          leaves = 0;
+        function draw(quiet) {
+          const list = cards().slice(0, 24),
+            n = list.length,
+            now = new Set();
+          let h =
+            '<circle class="ring" cx="150" cy="110" r="105" stroke="var(--gold)"/><path pathLength="1" d="M150 215C146 185 154 160 150 130"/>';
+          list.forEach((c, i) => {
+            const id = c.dataset.slug,
+              pct =
+                parseFloat(c.querySelector(".progress-fill")?.style.width) || 0,
+              a = Math.PI * (1.08 + (0.84 * (i + 0.5)) / n),
+              len = 65 + pct * 0.55,
+              x = 150 + Math.cos(a) * len * 1.15,
+              y = 135 + Math.sin(a) * len;
+            now.add(id);
+            h += `<g data-k="${i}"><path pathLength="1" ${quiet || seen.has(id) ? 'style="animation:none"' : ""} d="M150 ${140 + (i % 3) * 14}Q${150 + (x - 150) * 0.25} ${y + 25} ${x} ${y}"/><circle cx="${x}" cy="${y}" r="${5 + pct / 25}"/><circle cx="${x}" cy="${y}" r="18" style="opacity:0"/></g>`;
+          });
+          for (let i = 0; i < Math.min(leaves, 30); i++)
+            h += `<circle class="leaf" cx="${95 + ((i * 37) % 110)}" cy="${150 + ((i * 23) % 55)}" r="3"/>`;
+          if (!n) h += '<circle cx="150" cy="125" r="7"/>';
+          tree.innerHTML = h;
+          seen = now;
+        }
+        const light = (i, on) => {
+          tree.querySelector(`g[data-k="${i}"]`)?.classList.toggle("lit", on);
+          cards()[i]?.classList.toggle("lit", on);
+        };
+        tree.addEventListener("click", (e) => {
+          const i = e.target.closest("g")?.dataset.k;
+          if (i == null) return;
+          cards()[i].scrollIntoView({
+            behavior: calm ? "auto" : "smooth",
+            block: "center",
+          });
+          light(i, true);
+          setTimeout(() => light(i, false), 2000);
+        });
+        const hero = $(".explore-banner");
+        hero.addEventListener("pointermove", (e) => {
+          if (calm) return;
+          const r = hero.getBoundingClientRect(),
+            d = (e.clientX - r.left) / r.width - 0.5;
+          tree
+            .querySelectorAll("g")
+            .forEach(
+              (g, i) =>
+                (g.style.transform = `rotate(${d * (4 + (i % 3) * 2)}deg)`),
+            );
+        });
+        addEventListener(
+          "scroll",
+          () => {
+            const ring = tree.querySelector(".ring");
+            if (ring && !calm)
+              ring.style.transform = `rotate(${scrollY / 4}deg)`;
+          },
+          { passive: true, capture: true },
+        );
+        for (const ev of ["pointerover", "pointerout"])
+          box.addEventListener(ev, (e) => {
+            const c = e.target.closest(".track-card");
+            if (c)
+              tree
+                .querySelector(`g[data-k="${cards().indexOf(c)}"]`)
+                ?.classList.toggle("lit", ev === "pointerover");
+          });
+        box.addEventListener("pointermove", (e) => {
+          const c = e.target.closest(".track-card");
+          if (!c) return;
+          const r = c.getBoundingClientRect();
+          c.style.setProperty("--mx", e.clientX - r.left + "px");
+          c.style.setProperty("--my", e.clientY - r.top + "px");
+        });
+        let prev = new Map(),
+          done = null,
+          filter = "";
+        const remember = () =>
+          cards().forEach((c) =>
+            prev.set(c.dataset.slug, {
+              r: c.getBoundingClientRect(),
+              w: c.querySelector(".progress-fill").style.width,
+            }),
+          );
+        document.addEventListener("click", remember, true);
+        document.addEventListener("submit", remember, true);
+        new MutationObserver(() => {
+          const f = tabs.querySelector(".active")?.id,
+            same = f === filter,
+            dir = f > filter ? 1 : -1,
+            ids = new Set();
+          cards().forEach((c, i) => {
+            const id = c.dataset.slug,
+              old = prev.get(id),
+              r = c.getBoundingClientRect(),
+              bar = c.querySelector(".progress-fill");
+            ids.add(id);
+            if (!filter) return;
+            if (!same)
+              anim(
+                c,
+                [
+                  { opacity: 0, transform: `translateX(${dir * 30}px)` },
+                  { opacity: 1, transform: "none" },
+                ],
+                300,
+                Math.min(i, 8) * 40,
+              );
+            else if (!old)
+              anim(
+                c,
+                [
+                  { opacity: 0, transform: "translateY(-40px) rotate(-2deg)" },
+                  { opacity: 1, transform: "none" },
+                ],
+                350,
+              );
+            else {
+              if (old.r.left !== r.left || old.r.top !== r.top)
+                anim(c, [
+                  {
+                    transform: `translate(${old.r.left - r.left}px,${old.r.top - r.top}px)`,
+                  },
+                  { transform: "none" },
+                ]);
+              anim(bar, [{ width: old.w }, { width: bar.style.width }], 700);
+            }
+          });
+          const d = +$("#countCompletedExps").textContent;
+          if (done !== null && d > done) {
+            petals(hero.getBoundingClientRect(), 50);
+            anim(
+              tree,
+              [
+                { transform: "scale(1)" },
+                { transform: "scale(1.15)" },
+                { transform: "scale(1)" },
+              ],
+              900,
+            );
+          } else if (same)
+            prev.forEach((v, id) => {
+              if (!ids.has(id)) petals(v.r);
+            });
+          if (cards().length || box.children.length) done = d;
+          const first = !filter;
+          filter = f;
+          prev = new Map();
+          remember();
+          draw(first);
+          bow();
+        }).observe(box, { childList: true });
+        const mark = document.createElement("i");
+        mark.className = "x-bow";
+        mark.setAttribute("aria-hidden", "true");
+        tabs.append(mark);
+        function bow() {
+          const t = tabs.querySelector(".active");
+          if (t) {
+            mark.style.width = t.offsetWidth + "px";
+            mark.style.transform = `translateX(${t.offsetLeft}px)`;
+          }
+        }
+        addEventListener("resize", bow);
+        bow();
+        let known = null;
+        new MutationObserver(() => {
+          const items = [...notes.querySelectorAll(".note-item")];
+          items.forEach((n) => {
+            if (known && !known.has(n.dataset.noteId)) {
+              anim(
+                n,
+                [
+                  { opacity: 0, transform: "translateX(-60px)" },
+                  { opacity: 1, transform: "none" },
+                ],
+                350,
+              );
+              petals(n.getBoundingClientRect());
+            }
+          });
+          known = new Set(items.map((n) => n.dataset.noteId));
+          leaves = items.length;
+          draw();
+        }).observe(notes, { childList: true });
+        for (const id of [
+          "statActiveTracks",
+          "statTopicsDone",
+          "statTotalHours",
+        ]) {
+          const el = document.getElementById(id);
+          new MutationObserver(() =>
+            anim(el, [
+              { opacity: 0, transform: "translateY(70%)" },
+              { opacity: 1, transform: "none" },
+            ]),
+          ).observe(el, { childList: true });
+        }
+        if (!calm && sec.getBoundingClientRect().top > innerHeight) {
+          sec.classList.add("x-wait");
+          new IntersectionObserver(([e], o) => {
+            if (e.isIntersecting) {
+              sec.classList.remove("x-wait");
+              o.disconnect();
+            }
+          }).observe(sec);
+        }
+        let t;
+        const wake = () => {
+          document.body.classList.remove("x-idle");
+          clearTimeout(t);
+          t = setTimeout(() => document.body.classList.add("x-idle"), 20000);
+        };
+        for (const ev of ["pointerdown", "pointermove", "keydown", "scroll"])
+          addEventListener(ev, wake, { passive: true });
+        wake();
+        draw();
+      } catch (e) {
+        console.warn("Explore motion:", e);
+      }
     </script>
   </body>
 </html>

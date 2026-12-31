@@ -1,20 +1,22 @@
 import jwt from "jsonwebtoken";
 import { config } from "../config/env.js";
 
-export function authenticate(req, res, next) {
-  let token = null;
-
-  // 1. Check cookies
-  if (req.cookies && req.cookies.sarthi_token) {
-    token = req.cookies.sarthi_token;
-  }
-  // 2. Check Authorization header
-  else if (
+export function extractToken(req) {
+  // Prefer explicit Authorization Bearer header (for native/Capacitor and fresh session tokens)
+  if (
     req.headers.authorization &&
     req.headers.authorization.startsWith("Bearer ")
   ) {
-    token = req.headers.authorization.split(" ")[1];
+    return req.headers.authorization.split(" ")[1];
   }
+  if (req.cookies && req.cookies.sarthi_token) {
+    return req.cookies.sarthi_token;
+  }
+  return null;
+}
+
+export function authenticate(req, res, next) {
+  const token = extractToken(req);
 
   if (!token) {
     return res.status(401).json({
@@ -47,15 +49,7 @@ export function authenticate(req, res, next) {
 }
 
 export function optionalAuth(req, res, next) {
-  let token = null;
-  if (req.cookies && req.cookies.sarthi_token) {
-    token = req.cookies.sarthi_token;
-  } else if (
-    req.headers.authorization &&
-    req.headers.authorization.startsWith("Bearer ")
-  ) {
-    token = req.headers.authorization.split(" ")[1];
-  }
+  const token = extractToken(req);
 
   if (token) {
     try {

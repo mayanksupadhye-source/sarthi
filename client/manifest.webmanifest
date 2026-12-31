@@ -11,6 +11,12 @@
       "src": "/favicon.svg",
       "sizes": "64x64",
       "type": "image/svg+xml"
+    },
+    {
+      "src": "/assets/sarthi-logo.jpeg",
+      "sizes": "192x192 512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }

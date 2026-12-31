@@ -71,7 +71,7 @@ const hackathonSchema = new mongoose.Schema(
     },
     submittedAt: { type: Date, default: null },
     completedAt: { type: Date, default: null },
-    priority: { type: String, enum: ["P1", "P2", "P3"], default: "P2" },
+    priority: { type: String, enum: ["P1", "P2", "P3", "P4"], default: "P2" },
     teamMembers: [
       {
         name: { type: String, required: true },

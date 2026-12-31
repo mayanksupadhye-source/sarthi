@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import { authenticate } from '../middleware/auth.js';
 import { Task } from '../models/Task.js';
 import { FocusSession } from '../models/FocusSession.js';
@@ -7,7 +8,6 @@ import { Setting } from '../models/Setting.js';
 import { WeightLog } from '../models/WeightLog.js';
 import { SlackDayLog } from '../models/SlackDayLog.js';
 import { Habit } from '../models/Habit.js';
-import { HabitLog } from '../models/HabitLog.js';
 
 const router = express.Router();
 router.use(authenticate);
@@ -24,10 +24,52 @@ router.use(authenticate);
 router.get('/summary', async (req, res, next) => {
   try {
     const userId = req.user.id;
+    const userObjId = mongoose.Types.ObjectId.isValid(userId)
+      ? new mongoose.Types.ObjectId(userId)
+      : userId;
     const today = new Date().toISOString().split('T')[0];
+    const currentMonth = today.substring(0, 7);
+
+    // Run all independent reads in parallel with projections & lean()
+    const [
+      subjects,
+      pendingTasks,
+      settingsDoc,
+      focusAgg,
+      monthlySlackDays,
+      latestWeightLog,
+      activeHabitsCount,
+    ] = await Promise.all([
+      AcademicSubject.find({ userId, archivedAt: null })
+        .select('name conductedHours attendedHours')
+        .lean(),
+      Task.find({ userId, status: { $in: ['pending', 'in-progress'] } })
+        .select('priority remainingMinutes estimatedMinutes')
+        .lean(),
+      Setting.findOne({ userId })
+        .select('dailyMaxWorkMinutes monthlySlackDaysAllowed monthlySlackDayAllowance')
+        .lean(),
+      FocusSession.aggregate([
+        { $match: { userId: userObjId, status: 'completed' } },
+        {
+          $group: {
+            _id: null,
+            totalMinutes: { $sum: { $ifNull: ['$actualMinutes', 0] } },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
+      SlackDayLog.countDocuments({
+        userId,
+        date: { $regex: `^${currentMonth}` },
+      }),
+      WeightLog.findOne({ userId }).sort({ date: -1 }).select('weightKg date').lean(),
+      Habit.countDocuments({ userId, isActive: true }),
+    ]);
+
+    const settings = settingsDoc || { dailyMaxWorkMinutes: 480 };
 
     // 1. Attendance check
-    const subjects = await AcademicSubject.find({ userId });
     const attendanceAlerts = [];
     for (const sub of subjects) {
       const total = sub.conductedHours || 0;
@@ -45,36 +87,23 @@ router.get('/summary', async (req, res, next) => {
     }
 
     // 2. Task Backlog & Overload check
-    const pendingTasks = await Task.find({ userId, status: { $in: ['pending', 'in-progress'] } });
     const p1Tasks = pendingTasks.filter(t => t.priority === 'P1');
     const totalBacklogMinutes = pendingTasks.reduce((sum, t) => sum + (t.remainingMinutes || t.estimatedMinutes || 0), 0);
-    const settings = await Setting.findOne({ userId }) || { dailyMaxWorkMinutes: 480 };
     const maxCapacity = settings.dailyMaxWorkMinutes || 480;
-
     const backlogDaysEquivalent = maxCapacity > 0 ? (totalBacklogMinutes / maxCapacity).toFixed(1) : 0;
 
     // 3. Focus Sessions stats
-    const focusSessions = await FocusSession.find({ userId, status: 'completed' });
-    const totalFocusMinutes = focusSessions.reduce((sum, s) => sum + (s.actualMinutes || 0), 0);
+    const totalFocusMinutes = focusAgg[0]?.totalMinutes || 0;
+    const focusSessionsCount = focusAgg[0]?.count || 0;
 
     // 4. Slack Day buffer
-    const currentMonth = today.substring(0, 7);
-    const monthlySlackDays = await SlackDayLog.countDocuments({
-      userId,
-      date: { $regex: `^${currentMonth}` }
-    });
-    const slackAllowed = settings.monthlySlackDaysAllowed ?? 3;
+    const slackAllowed = settings.monthlySlackDaysAllowed ?? settings.monthlySlackDayAllowance ?? 3;
     const slackRemaining = Math.max(0, slackAllowed - monthlySlackDays);
 
     // 5. Weight Progress
-    const weightLogs = await WeightLog.find({ userId }).sort({ date: 1 });
     const startWeight = 90;
-    const targetWeight = 73;
-    const currentWeight = weightLogs.length > 0 ? weightLogs[weightLogs.length - 1].weightKg : startWeight;
+    const currentWeight = latestWeightLog ? latestWeightLog.weightKg : startWeight;
     const weightLost = Math.max(0, startWeight - currentWeight);
-
-    // 6. Habit Check-in rate (last 7 days)
-    const activeHabits = await Habit.find({ userId, isActive: true });
 
     // Generate explainable observations
     const observations = [];
@@ -111,7 +140,7 @@ router.get('/summary', async (req, res, next) => {
         type: 'success',
         category: 'Focus Momentum',
         title: `${Math.round(totalFocusMinutes / 60)} hours logged in deep focus`,
-        detail: `${focusSessions.length} focus sessions completed across tracked modules.`
+        detail: `${focusSessionsCount} focus sessions completed across tracked modules.`
       });
     }
 
@@ -121,7 +150,7 @@ router.get('/summary', async (req, res, next) => {
       metrics: {
         totalFocusMinutes,
         totalFocusHours: (totalFocusMinutes / 60).toFixed(1),
-        focusSessionsCount: focusSessions.length,
+        focusSessionsCount,
         pendingTasksCount: pendingTasks.length,
         p1TasksCount: p1Tasks.length,
         totalBacklogMinutes,
@@ -131,7 +160,7 @@ router.get('/summary', async (req, res, next) => {
         slackDaysRemaining: slackRemaining,
         currentWeightKg: currentWeight,
         weightLostKg: Math.round(weightLost * 10) / 10,
-        activeHabitsCount: activeHabits.length
+        activeHabitsCount
       },
       attendanceAlerts,
       observations

@@ -85,23 +85,38 @@ export class AllocationService {
       };
     });
 
-    // 3. Build timetable resolution map
+    // 3. Build timetable resolution map (preserving multi-timetable independence + defaults)
     const templateMap = new Map();
+    const idMap = new Map();
+    const dowNames = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
     for (const t of templates) {
-      templateMap.set(t.dayType, t);
+      if (t._id) idMap.set(t._id.toString(), t);
+      if (t.slug) idMap.set(t.slug, t);
+      const existing = templateMap.get(t.dayType);
+      // Prefer active or latest effective version without letting extra custom templates overwrite system dayTypes
+      if (!existing || t.isActive || (t.effectiveFrom || "") > (existing.effectiveFrom || "")) {
+        templateMap.set(t.dayType, t);
+      }
     }
 
+    const activeCustomTemplates = templates.filter(
+      (t) => t.isActive && !["weekday", "saturday", "sunday", "holiday", "exam"].includes(t.dayType),
+    );
+
     const timetablePerDate = (dateStr) => {
-      // Priority 1: TimetableActivation date-range overrides (e.g. exam profile)
-      // Most recently created activation wins if ranges overlap (activations sorted by createdAt: -1)
+      // Priority 1: TimetableActivation date-range overrides (e.g. exam profile or custom timetable)
       const activeRange = activations.find(
         (a) => a.startDate <= dateStr && dateStr <= a.endDate,
       );
       if (activeRange) {
-        const tmpl = templateMap.get(activeRange.profileId);
+        const tmpl =
+          (activeRange.timetableId && idMap.get(activeRange.timetableId.toString())) ||
+          idMap.get(activeRange.profileId) ||
+          templateMap.get(activeRange.profileId);
         return {
-          dayType: activeRange.profileId,
+          dayType: tmpl?.dayType || activeRange.profileId,
           activeProfile: activeRange.profileId,
+          timetableId: tmpl?._id?.toString() || null,
           isConfirmedSchedule: true,
           scheduleSource: "activation",
           blocks: tmpl ? tmpl.blocks || [] : [],
@@ -114,13 +129,29 @@ export class AllocationService {
         if (exc.customBlocks && exc.customBlocks.length > 0) {
           return { dayType: exc.templateOverride || "custom", activeProfile: exc.templateOverride || "custom", isConfirmedSchedule: true, scheduleSource: "exception", blocks: exc.customBlocks };
         }
-        const tmpl = templateMap.get(exc.templateOverride);
-        if (tmpl) return { dayType: exc.templateOverride, activeProfile: exc.templateOverride, isConfirmedSchedule: true, scheduleSource: "exception", blocks: tmpl.blocks || [] };
+        const tmpl = idMap.get(exc.templateOverride) || templateMap.get(exc.templateOverride);
+        if (tmpl) return { dayType: tmpl.dayType || exc.templateOverride, activeProfile: exc.templateOverride, isConfirmedSchedule: true, scheduleSource: "exception", blocks: tmpl.blocks || [] };
       }
 
-      // Priority 3: Standard day-of-week templates (assumed default)
+      // Priority 3: Active custom timetable scoped to this day of week (if explicitly activated by user)
       const [y, m, d] = dateStr.split("-").map(Number);
       const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = Sunday, 6 = Saturday
+      const dowCode = dowNames[dow];
+      const activeCustom = activeCustomTemplates.find(
+        (t) => !Array.isArray(t.days) || t.days.length === 0 || t.days.includes(dowCode),
+      );
+      if (activeCustom) {
+        return {
+          dayType: activeCustom.dayType,
+          activeProfile: activeCustom.slug || activeCustom.dayType,
+          timetableId: activeCustom._id?.toString() || null,
+          isConfirmedSchedule: false,
+          scheduleSource: "active-custom",
+          blocks: activeCustom.blocks || [],
+        };
+      }
+
+      // Priority 4: Standard day-of-week templates (assumed default)
       const key = dow === 0 ? "sunday" : dow === 6 ? "saturday" : "weekday";
       const tmpl = templateMap.get(key);
       return { dayType: key, activeProfile: key, isConfirmedSchedule: false, scheduleSource: "assumed-default", blocks: tmpl ? tmpl.blocks || [] : [] };

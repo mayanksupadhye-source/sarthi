@@ -29,6 +29,7 @@ const readingLogSchema = new mongoose.Schema(
 );
 
 readingLogSchema.index({ userId: 1, bookId: 1, date: -1, createdAt: -1 });
+readingLogSchema.index({ userId: 1, date: 1 });
 
 export const ReadingLog =
   mongoose.models.ReadingLog || mongoose.model("ReadingLog", readingLogSchema);

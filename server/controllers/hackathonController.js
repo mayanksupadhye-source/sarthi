@@ -24,8 +24,8 @@ function validateHackathonPayload(payload) {
   if (!Number.isFinite(budget) || budget < 0.5 || budget > 40) {
     return { error: "Weekly effort budget must be between 0.5 and 40 hours." };
   }
-  if (payload.priority && !["P1", "P2", "P3"].includes(payload.priority)) {
-    return { error: "Priority must be P1, P2, or P3." };
+  if (payload.priority && !["P1", "P2", "P3", "P4"].includes(payload.priority)) {
+    return { error: "Priority must be P1, P2, P3, or P4." };
   }
   const stageResult = normalizeHackathonStages(
     payload.stages,

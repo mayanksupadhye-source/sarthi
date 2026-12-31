@@ -32,9 +32,22 @@ const settingSchema = new mongoose.Schema({
   noSugarChallengeEnabled: { type: Boolean, default: true },
   personalHeadline: { type: String, default: "", trim: true, maxlength: 160 },
   savingsTargetAmount: { type: Number, default: 5000 },
+  defaultAttendanceThreshold: { type: Number, default: 75, min: 1, max: 100 },
+  calendarRangeStart: { type: String, default: "" },
+  calendarRangeEnd: { type: String, default: "" },
+  calendarDefaultRangeMonths: { type: Number, default: 4, min: 1, max: 18 },
   weightCheckInSequence: { type: Number, default: 0, min: 0 },
+  theme: { type: String, enum: ["light", "dark"], default: "light" },
   updatedAt: { type: Date, default: Date.now },
 });
+
+export function normalizeTheme(value) {
+  if (typeof value !== "string") return null;
+  const v = value.trim().toLowerCase();
+  if (v === "dark" || v === "night") return "dark";
+  if (v === "light") return "light";
+  return null;
+}
 
 export const Setting =
   mongoose.models.Setting || mongoose.model("Setting", settingSchema);

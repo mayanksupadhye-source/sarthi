@@ -4,21 +4,96 @@
     <script src="../assets/js/route-guard.js"></script>
 
 <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Fitness &amp; Weight — SARTHI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Fitness &amp; Weight — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
     <link rel="stylesheet" href="../assets/css/reset.css" />
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
       .fitness-page {
         --fitness-green: var(--accent-green, #059669);
       }
-      .fitness-page .weight-hero {
+      /* ═══ AKHADA — CONDITIONING & WEIGHT HERO ═══ */
+      .ak-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 20px;
+        border: 1px solid var(--border-hairline);
         border-left: 4px solid var(--fitness-green);
+        background:
+          radial-gradient(620px circle at var(--mx, 82%) var(--my, 24%), color-mix(in srgb, var(--fitness-green) 14%, transparent), transparent 62%),
+          linear-gradient(135deg, color-mix(in srgb, var(--bg-surface) 94%, var(--fitness-green) 6%) 0%, var(--bg-surface) 100%);
+        padding: clamp(20px, 3vw, 28px);
         margin-bottom: var(--space-6);
+        box-shadow: var(--shadow-sm);
+      }
+      .ak-hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(200px, 0.72fr);
+        gap: clamp(16px, 3vw, 28px);
+        align-items: center;
+      }
+      .ak-eyebrow {
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--fitness-green);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .ak-eyebrow::before {
+        content: "";
+        width: 18px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--fitness-green), var(--gold));
+        border-radius: 2px;
+      }
+      .ak-gita {
+        border-left: 2px solid color-mix(in srgb, var(--gold) 65%, transparent);
+        padding: 4px 0 4px 12px;
+        margin: 10px 0 12px;
+      }
+      .ak-gita-sa {
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--text-ink);
+      }
+      .ak-gita-en {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+      .ak-stage {
+        position: relative;
+        border-radius: 16px;
+        padding: 12px;
+        background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--fitness-green) 11%, var(--bg-elevated)), var(--bg-subtle));
+        border: 1px solid var(--border-hairline);
+        text-align: center;
+        transform: translate3d(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -5px), 0);
+        transition: transform 0.2s ease-out;
+      }
+      .ak-stage svg {
+        display: block;
+        width: min(176px, 100%);
+        height: auto;
+        margin: 0 auto;
+        overflow: visible;
+      }
+      .ak-ring-halo {
+        animation: akHalo 4.8s ease-in-out infinite;
+        transform-origin: 90px 90px;
+      }
+      @keyframes akHalo {
+        0%, 100% { opacity: 0.5; transform: scale(0.97); }
+        50% { opacity: 0.95; transform: scale(1.03); }
       }
       .fitness-page .weight-hero-top {
         display: flex;
@@ -28,13 +103,16 @@
         flex-wrap: wrap;
       }
       .fitness-page .weight-hero h2 {
-        font-size: 1.25rem;
+        font-family: var(--font-display, Georgia, serif);
+        font-size: clamp(1.25rem, 2.2vw, 1.6rem);
         margin: 0.35rem 0;
+        color: var(--text-ink);
       }
       .fitness-page .weight-current {
         color: var(--fitness-green);
         font-size: 1.65rem;
         font-weight: 800;
+        font-variant-numeric: tabular-nums;
       }
       .fitness-page .weight-progress {
         margin-top: var(--space-5);
@@ -47,13 +125,14 @@
         margin-bottom: var(--space-2);
         font-size: 0.8125rem;
         font-weight: 600;
-        color: var(--color-charcoal);
+        color: var(--text-ink);
       }
       .fitness-page .weight-progress .progress-bar {
         overflow: hidden;
+        background: var(--bg-subtle);
       }
       .fitness-page .weight-progress .progress-fill {
-        transition: width 0.65s ease;
+        transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .fitness-page .fitness-grid {
         display: grid;
@@ -69,21 +148,27 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: var(--space-3);
-        margin-top: var(--space-5);
+        margin-top: var(--space-4);
       }
       .fitness-page .fitness-stat {
         padding: var(--space-3);
-        border: 1px solid var(--color-border);
+        border: 1px solid var(--border-hairline);
         border-radius: var(--radius-sm);
-        background: var(--color-bg-subtle);
+        background: var(--bg-subtle);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+      .fitness-page .fitness-stat:hover {
+        transform: translateY(-2px);
+        border-color: color-mix(in srgb, var(--fitness-green) 45%, var(--border-hairline));
       }
       .fitness-page .fitness-stat strong {
         display: block;
-        color: var(--color-ink);
-        font-size: 1.05rem;
+        color: var(--text-ink);
+        font-size: 1.08rem;
+        font-variant-numeric: tabular-nums;
       }
       .fitness-page .fitness-stat span {
-        color: var(--color-muted);
+        color: var(--text-muted);
         font-size: 0.75rem;
       }
       .fitness-page .fitness-chart {
@@ -102,6 +187,14 @@
         stroke-dashoffset: 1500;
         animation: fitness-chart-draw 0.8s ease-out forwards;
       }
+      .fitness-page .fitness-chart circle {
+        cursor: pointer;
+        transition: r 0.18s ease, stroke-width 0.18s ease;
+      }
+      .fitness-page .fitness-chart circle:hover {
+        r: 8;
+        stroke-width: 5;
+      }
       .fitness-page .weight-history {
         max-height: 420px;
         overflow: auto;
@@ -111,8 +204,13 @@
         grid-template-columns: 1fr auto auto;
         gap: var(--space-3);
         align-items: center;
-        padding: var(--space-3) 0;
-        border-bottom: 1px solid var(--color-border);
+        padding: var(--space-3) 6px;
+        border-bottom: 1px solid var(--border-hairline);
+        border-radius: 6px;
+        transition: background-color 0.18s ease;
+      }
+      .fitness-page .weight-row:hover {
+        background: var(--bg-subtle);
       }
       .fitness-page .weight-row:last-child {
         border-bottom: 0;
@@ -127,16 +225,16 @@
         font-size: 1.2rem;
         line-height: 1.55;
         font-weight: 650;
-        color: var(--color-ink);
+        color: var(--text-ink);
       }
       .fitness-page .quote-author {
         margin-top: var(--space-3);
-        color: var(--color-muted);
+        color: var(--text-muted);
         font-size: 0.875rem;
       }
       .fitness-page .fitness-form-message {
         min-height: 1.25rem;
-        color: var(--color-muted);
+        color: var(--text-muted);
         font-size: 0.8rem;
       }
       .fitness-celebration {
@@ -147,6 +245,7 @@
         place-items: center;
         padding: 1rem;
         background: rgba(15, 23, 42, 0.56);
+        backdrop-filter: blur(6px);
       }
       .fitness-celebration[hidden] {
         display: none;
@@ -155,7 +254,9 @@
         max-width: 440px;
         padding: 2rem;
         text-align: center;
-        background: var(--color-bg-paper);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        color: var(--text-ink);
         border-radius: var(--radius-md);
         box-shadow: var(--shadow-lg);
         animation: fitness-pop 0.35s ease-out both;
@@ -174,6 +275,16 @@
           47px 50px,
           61px 45px;
         animation: fitness-confetti 0.9s ease-out both;
+      }
+      .modal-backdrop {
+        backdrop-filter: blur(6px);
+      }
+      .modal-box {
+        animation: akModalUnroll 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes akModalUnroll {
+        from { opacity: 0; transform: translateY(10px) scale(0.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
       }
       @keyframes fitness-pop {
         from {
@@ -205,6 +316,7 @@
         }
       }
       @media (max-width: 850px) {
+        .ak-hero-grid,
         .fitness-page .fitness-grid {
           grid-template-columns: 1fr;
         }
@@ -237,6 +349,9 @@
           max-height: calc(100dvh - 24px);
           overflow-y: auto;
         }
+        .form-input {
+          font-size: 16px;
+        }
         .fitness-page .modal-box form > div[style*="justify-content:flex-end"] {
           display: grid !important;
           grid-template-columns: 1fr;
@@ -244,18 +359,23 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
+        .ak-stage,
+        .ak-ring-halo,
+        .fitness-page .fitness-stat,
         .fitness-page .progress-fill,
         .fitness-page .fitness-chart path,
+        .fitness-page .modal-box,
         .fitness-celebration-card,
         .fitness-celebration-card::before {
-          animation: none;
-          transition: none;
+          animation: none !important;
+          transition: none !important;
+          transform: none !important;
           stroke-dashoffset: 0;
         }
       }
     </style>
   </head>
-  <body>
+  <body data-sarthi="fitness">
     <div class="app-layout">
       <main class="app-main fitness-page">
         <header class="app-topbar">
@@ -271,47 +391,72 @@
           </div>
         </header>
         <div class="page-container">
-          <section class="card weight-hero">
-            <div class="weight-hero-top">
+          <section class="ak-hero weight-hero" id="akHero" aria-label="Akhada Conditioning Arena">
+            <div class="ak-hero-grid">
               <div>
-                <span class="badge badge-success">14-DAY WEIGHT CHECK-IN</span>
-                <h2>90 kg starting point → 73 kg target</h2>
-                <p class="text-subtle text-sm">
-                  A steady 17 kg journey, measured one check-in at a time.
-                </p>
-              </div>
-              <div>
-                <div class="weight-current" id="currentWeightVal">90 kg</div>
-                <div class="text-subtle text-sm" id="checkInSummary">
-                  No check-ins recorded yet
+                <div class="ak-eyebrow">Akhada · Physical Conditioning</div>
+                <div class="weight-hero-top">
+                  <div>
+                    <span class="badge badge-success">14-DAY WEIGHT CHECK-IN</span>
+                    <h2>90 kg starting point → 73 kg target</h2>
+                    <p class="text-subtle text-sm">
+                      A steady 17 kg journey, measured one check-in at a time.
+                    </p>
+                  </div>
+                  <div>
+                    <div class="weight-current" id="currentWeightVal">90 kg</div>
+                    <div class="text-subtle text-sm" id="checkInSummary">
+                      No check-ins recorded yet
+                    </div>
+                  </div>
+                </div>
+                <div class="ak-gita">
+                  <div class="ak-gita-sa">उद्धरेदात्मनात्मानं नात्मानमवसादयेत्</div>
+                  <div class="ak-gita-en">Gita 6.5 · Lift yourself by your own effort; never let yourself sink.</div>
+                </div>
+                <div class="fitness-stats">
+                  <div class="fitness-stat">
+                    <strong id="weightLostVal">0 kg</strong
+                    ><span>Total lost from 90 kg</span>
+                  </div>
+                  <div class="fitness-stat">
+                    <strong id="weightRemainingVal">17 kg</strong
+                    ><span>Remaining to 73 kg</span>
+                  </div>
+                  <div class="fitness-stat">
+                    <strong id="weightPercentVal">0%</strong
+                    ><span>Goal progress</span>
+                  </div>
+                </div>
+                <div class="weight-progress">
+                  <div class="progress-label-bar">
+                    <span>Progress toward target</span
+                    ><span id="progressLabel">0%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div
+                      class="progress-fill"
+                      id="weightProgressBar"
+                      style="width: 0%; background: var(--accent-green)"
+                    ></div>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="fitness-stats">
-              <div class="fitness-stat">
-                <strong id="weightLostVal">0 kg</strong
-                ><span>Total lost from 90 kg</span>
-              </div>
-              <div class="fitness-stat">
-                <strong id="weightRemainingVal">17 kg</strong
-                ><span>Remaining to 73 kg</span>
-              </div>
-              <div class="fitness-stat">
-                <strong id="weightPercentVal">0%</strong
-                ><span>Goal progress</span>
-              </div>
-            </div>
-            <div class="weight-progress">
-              <div class="progress-label-bar">
-                <span>Progress toward target</span
-                ><span id="progressLabel">0%</span>
-              </div>
-              <div class="progress-bar">
-                <div
-                  class="progress-fill"
-                  id="weightProgressBar"
-                  style="width: 0%; background: var(--accent-green)"
-                ></div>
+              <div class="ak-stage" id="akStage">
+                <svg viewBox="0 0 180 180" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="akAura" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="var(--accent-green)" stop-opacity="0.28" />
+                      <stop offset="100%" stop-color="var(--accent-green)" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle class="ak-ring-halo" cx="90" cy="90" r="72" fill="url(#akAura)" />
+                  <circle cx="90" cy="90" r="64" fill="none" stroke="color-mix(in srgb, var(--border-hairline) 85%, transparent)" stroke-width="10" />
+                  <circle id="akDialArc" cx="90" cy="90" r="64" fill="none" stroke="var(--accent-green)" stroke-width="10" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402" transform="rotate(-90 90 90)" style="transition: stroke-dashoffset 0.7s cubic-bezier(0.22,1,0.36,1)" />
+                  <text id="akDialPct" x="90" y="88" text-anchor="middle" font-size="24" font-weight="800" fill="var(--text-ink)">0%</text>
+                  <text x="90" y="108" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="1.4" fill="var(--text-muted)">TO 73 KG</text>
+                </svg>
+                <div class="text-xs text-subtle" id="akStageReadout">17 kg discipline span</div>
               </div>
             </div>
           </section>
@@ -478,9 +623,10 @@
         return m ? `${m[3]}/${m[2]}/${m[1]}` : "—";
       };
       async function init() {
+        renderLayout("fitness");
         const user = await checkAuth();
         if (!user) return;
-        renderLayout("fitness");
+
         document.getElementById("weightDate").value = getTodayString();
         setupEvents();
         await Promise.all([loadWeight(), loadQuote()]);
@@ -585,7 +731,7 @@
           .join(" ");
         const targetY = y(73),
           startY = y(90);
-        host.innerHTML = `<svg viewBox="0 0 1000 220" role="img" aria-label="Weight entries from ${escapeHtml(points[0].date)} through ${escapeHtml(points.at(-1).date)}"><line x1="45" y1="${startY}" x2="955" y2="${startY}" stroke="#94a3b8" stroke-dasharray="6 6"/><text x="48" y="${Math.max(16, startY - 7)}" font-size="13" fill="#64748b">90 kg start</text><line x1="45" y1="${targetY}" x2="955" y2="${targetY}" stroke="#059669" stroke-dasharray="6 6"/><text x="48" y="${Math.max(16, targetY - 7)}" font-size="13" fill="#047857">73 kg target</text><path d="${path}" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${coords.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="6" fill="#fff" stroke="#059669" stroke-width="4"><title>${escapeHtml(p.date)}: ${fmt(p.value)} kg</title></circle>`).join("")}<text x="55" y="210" font-size="12" fill="#64748b">${escapeHtml(coords[0].date)}</text><text x="945" y="210" text-anchor="end" font-size="12" fill="#64748b">${escapeHtml(coords.at(-1).date)}</text></svg>`;
+        host.innerHTML = `<svg viewBox="0 0 1000 220" role="img" aria-label="Weight entries from ${escapeHtml(points[0].date)} through ${escapeHtml(points.at(-1).date)}"><line x1="45" y1="${startY}" x2="955" y2="${startY}" stroke="var(--border-hairline)" stroke-dasharray="6 6"/><text x="48" y="${Math.max(16, startY - 7)}" font-size="13" fill="var(--text-muted)">90 kg start</text><line x1="45" y1="${targetY}" x2="955" y2="${targetY}" stroke="var(--accent-green)" stroke-dasharray="6 6"/><text x="48" y="${Math.max(16, targetY - 7)}" font-size="13" fill="var(--accent-green)">73 kg target</text><path d="${path}" fill="none" stroke="var(--accent-green)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${coords.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="6" fill="var(--bg-surface)" stroke="var(--accent-green)" stroke-width="4"><title>${escapeHtml(p.date)}: ${fmt(p.value)} kg</title></circle>`).join("")}<text x="55" y="210" font-size="12" fill="var(--text-muted)">${escapeHtml(coords[0].date)}</text><text x="945" y="210" text-anchor="end" font-size="12" fill="var(--text-muted)">${escapeHtml(coords.at(-1).date)}</text></svg>`;
       }
       function showCelebration(reward) {
         if (!reward) return;
@@ -654,6 +800,55 @@
           });
       }
       init();
+    </script>
+    <script type="module">
+      (() => {
+        const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const hero = document.getElementById("akHero");
+        const stage = document.getElementById("akStage");
+        const dialArc = document.getElementById("akDialArc");
+        const dialPct = document.getElementById("akDialPct");
+        const readout = document.getElementById("akStageReadout");
+        const bar = document.getElementById("weightProgressBar");
+
+        const syncDial = () => {
+          const pct = Math.max(0, Math.min(100, parseFloat(bar?.style.width) || 0));
+          if (dialArc) dialArc.style.strokeDashoffset = String(402 - (402 * pct) / 100);
+          if (dialPct) dialPct.textContent = `${Math.round(pct)}%`;
+          const cur = document.getElementById("currentWeightVal")?.textContent || "90 kg";
+          if (readout) readout.textContent = `${cur.split("·")[0].trim()} · Target 73 kg`;
+        };
+        if (bar) new MutationObserver(syncDial).observe(bar, { attributes: true, attributeFilter: ["style"] });
+
+        document.addEventListener("pointermove", (e) => {
+          if (!hero) return;
+          const r = hero.getBoundingClientRect();
+          hero.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+          hero.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+          if (stage && !still() && e.clientY >= r.top && e.clientY <= r.bottom) {
+            stage.style.setProperty("--px", (((e.clientX - r.left) / r.width) - 0.5).toFixed(3));
+            stage.style.setProperty("--py", (((e.clientY - r.top) / r.height) - 0.5).toFixed(3));
+          }
+        }, { passive: true });
+
+        window.addEventListener("sarthi:themechange", syncDial);
+
+        new MutationObserver((recs) => {
+          recs.forEach((rec) => rec.addedNodes.forEach((n) => {
+            if (!n.matches) return;
+            if (n.matches(".toast-success") || n.querySelector?.(".toast-success")) {
+              if (stage && !still()) {
+                stage.animate([
+                  { boxShadow: "0 0 0 0 color-mix(in srgb, var(--accent-green) 60%, transparent)" },
+                  { boxShadow: "0 0 0 18px transparent" }
+                ], { duration: 640, easing: "ease-out" });
+              }
+            }
+          }));
+        }).observe(document.body, { childList: true, subtree: true });
+
+        syncDial();
+      })();
     </script>
   </body>
 </html>

@@ -154,14 +154,16 @@ export function formatTimeRange(startTime, endTime, tz = "Asia/Kolkata") {
  * Returns HTML badge element for priority levels
  */
 export function getPriorityBadge(priority) {
-  switch (priority) {
+  switch (String(priority || "P2").toUpperCase()) {
     case "P1":
-      return '<span class="badge badge-p1">P1 Essential</span>';
+      return '<span class="badge badge-p1">P1 Critical</span>';
     case "P2":
-      return '<span class="badge badge-p2">P2 Core</span>';
+      return '<span class="badge badge-p2">P2 High</span>';
     case "P3":
-      return '<span class="badge badge-p3">P3 Optional</span>';
+      return '<span class="badge badge-p3">P3 Medium</span>';
+    case "P4":
+      return '<span class="badge badge-p4">P4 Low</span>';
     default:
-      return `<span class="badge badge-p2">${priority}</span>`;
+      return `<span class="badge badge-p2">${escapeHtml(priority)}</span>`;
   }
 }

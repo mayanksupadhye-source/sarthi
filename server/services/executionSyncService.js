@@ -184,7 +184,15 @@ export class ExecutionSyncService {
               course.totalLectures = allActs.length;
               course.completedLectures = allActs.filter(a => a.status === 'completed' || (a.isWatched && a.isCodeDone)).length;
               course.totalMinutes = allActs.reduce((s, a) => s + (a.totalEffortMinutes || 0), 0);
-              course.completedMinutes = allActs.filter(a => a.status === 'completed' || (a.isWatched && a.isCodeDone)).reduce((s, a) => s + (a.actualMinutes || a.totalEffortMinutes || 0), 0);
+              course.completedMinutes = Math.round(allActs.reduce((s, a) => {
+                if (a.status === 'completed' || (a.isWatched && a.isCodeDone)) {
+                  return s + (a.actualMinutes || a.totalEffortMinutes || 0);
+                }
+                if (a.status === 'in-progress' && (a.actualMinutes || 0) > 0) {
+                  return s + Math.min(a.totalEffortMinutes || a.actualMinutes, a.actualMinutes);
+                }
+                return s;
+              }, 0));
             }
 
             // When the last activity is completed, automatically mark the course/exploration as archived (completed)

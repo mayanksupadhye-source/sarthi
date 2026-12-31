@@ -2,9 +2,8 @@
 <html lang="en">
   <head>
     <script src="../assets/js/route-guard.js"></script>
-
-<meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Night Routine & Habits — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,27 +11,211 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
+      /* Sadhana — Living Diya Circle Layer */
+      [data-sarthi="habits"] .page-headline {
+        font-family: var(--font-display);
+      }
+      .sd-hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(18px, 3vw, 28px);
+        margin-bottom: var(--space-6);
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: clamp(16px, 3vw, 28px);
+        align-items: center;
+        isolation: isolate;
+      }
+      .sd-hero-glow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        background: radial-gradient(
+          300px circle at var(--mx, 76%) var(--my, 40%),
+          color-mix(in srgb, var(--flame-2) 18%, transparent),
+          transparent 72%
+        );
+      }
+      .sd-kicker {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent-amber);
+        margin-bottom: 6px;
+      }
+      .sd-hero-title {
+        font-family: var(--font-display);
+        font-size: clamp(1.3rem, 3vw, 1.85rem);
+        font-weight: 800;
+        color: var(--text-ink);
+        line-height: 1.25;
+        margin: 0 0 8px;
+      }
+      .sd-hero-sub {
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+        line-height: 1.55;
+        margin: 0 0 14px;
+      }
+      .sd-metrics {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .sd-metric {
+        flex: 1 1 120px;
+        padding: 10px 14px;
+        border-radius: var(--radius-md);
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
+      }
+      .sd-metric span {
+        display: block;
+        font-size: 12px;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+      .sd-metric strong {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: var(--text-ink);
+      }
+      .sd-verse {
+        padding-top: 10px;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+      .sd-verse .sarthi-verse {
+        display: block;
+        font-size: 1.02rem;
+        line-height: 1.75;
+      }
+
+      /* Interactive Diya Mandala SVG */
+      .sd-mandala-box {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        max-height: 250px;
+        margin-inline: auto;
+        display: grid;
+        place-items: center;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-hairline);
+        background: radial-gradient(
+          circle at 50% 50%,
+          color-mix(in srgb, var(--gold) 14%, var(--bg-subtle)),
+          var(--bg-surface)
+        );
+        overflow: hidden;
+      }
+      .sd-mandala-box svg {
+        width: 100%;
+        height: 100%;
+      }
+      .sd-ring-spin {
+        transform-origin: 120px 120px;
+        transform: rotate(var(--turn, 0deg));
+        transition: transform 0.14s linear;
+      }
+      .sd-diya-node {
+        cursor: pointer;
+        outline: none;
+        transition: transform 0.25s ease;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .sd-diya-node:hover,
+      .sd-diya-node:focus-visible {
+        transform: scale(1.18);
+      }
+      .sd-flame {
+        transform-box: fill-box;
+        transform-origin: center bottom;
+        animation: sdFlicker 2.8s ease-in-out infinite alternate;
+      }
+      @keyframes sdFlicker {
+        0% {
+          transform: scale(0.95) rotate(-2deg);
+        }
+        100% {
+          transform: scale(1.06) rotate(2deg);
+        }
+      }
+      .sd-mandala-box.is-complete {
+        box-shadow: 0 0 28px -6px color-mix(in srgb, var(--gold) 55%, transparent);
+        border-color: var(--gold);
+      }
+
+      /* Habit cards */
       .habit-card {
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 14px;
         padding: var(--space-4) var(--space-5);
-        background-color: var(--color-bg-paper);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-sm);
+        background: var(--bg-surface);
+        color: var(--text-ink);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
         margin-bottom: var(--space-3);
-        transition: all var(--transition-fast);
+        overflow: hidden;
+        transition:
+          transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+          border-color 0.24s ease,
+          box-shadow 0.24s ease;
+      }
+      .habit-card::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: var(--border-hairline);
+        transition: background-color 0.28s ease;
+      }
+      .habit-card.is-lit {
+        border-color: color-mix(in srgb, var(--gold) 55%, var(--border-hairline));
+        background: linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--gold) 10%, var(--bg-surface)),
+          var(--bg-surface)
+        );
+      }
+      .habit-card.is-lit::after {
+        background: linear-gradient(180deg, var(--flame-2), var(--flame-1));
       }
       .habit-card:hover {
-        transform: translateX(3px);
-        border-color: #94a3b8;
-        box-shadow: var(--shadow-sm);
+        transform: translateX(4px);
+        box-shadow: var(--shadow-md);
       }
-      @media (max-width: 600px) {
+      .habit-card.sd-focus-flash {
+        box-shadow:
+          0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent),
+          var(--shadow-lg);
+      }
+      .habit-toggle {
+        flex: 0 0 auto;
+        width: 24px !important;
+        height: 24px !important;
+        accent-color: var(--accent-green);
+      }
+      @media (max-width: 768px) {
+        .sd-hero {
+          grid-template-columns: 1fr;
+        }
         .habit-card {
           align-items: flex-start;
-          gap: 14px;
           padding: 14px 15px;
         }
         .habit-card > div {
@@ -40,22 +223,31 @@
           overflow-wrap: anywhere;
         }
         .habit-toggle {
-          flex: 0 0 24px;
-          width: 24px !important;
-          height: 24px !important;
+          width: 28px !important;
+          height: 28px !important;
           margin-top: 2px;
         }
         .card-header {
           align-items: flex-start;
+          flex-wrap: wrap;
           gap: 10px;
         }
         .card-header .badge {
           white-space: nowrap;
         }
       }
+      @media (prefers-reduced-motion: reduce) {
+        .sd-flame {
+          animation: none !important;
+        }
+        .habit-card,
+        .sd-ring-spin {
+          transition: none !important;
+        }
+      }
     </style>
   </head>
-  <body>
+  <body data-sarthi="habits">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -69,6 +261,45 @@
         </header>
 
         <div class="page-container">
+          <!-- Sadhana Living Mandala Hero -->
+          <section class="card card-hero sd-hero" id="sdHero">
+            <i class="sd-hero-glow" aria-hidden="true"></i>
+            <div>
+              <div class="sd-kicker">Sadhana · साधना</div>
+              <h1 class="sd-hero-title">Small flames, kept daily, outshine one great fire.</h1>
+              <p class="sd-hero-sub">
+                Each lamp in the mandala belongs to one practice for today. Light them gently; an unlit lamp simply waits for tomorrow.
+              </p>
+              <div class="sd-metrics">
+                <div class="sd-metric">
+                  <span>Flames Lit</span>
+                  <strong id="sdLitStat">0 / 0</strong>
+                </div>
+                <div class="sd-metric">
+                  <span>Night Protocol</span>
+                  <strong id="sdNightStat">0 / 0</strong>
+                </div>
+              </div>
+              <div class="sd-verse">
+                <span class="sarthi-verse">अभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते</span>
+                <span>Gita 6.35 · Steadiness comes through patient practice.</span>
+              </div>
+            </div>
+
+            <div class="sd-mandala-box" id="sdMandalaBox" aria-label="Interactive Sadhana diya circle">
+              <svg viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="sd-ring-spin">
+                  <circle cx="120" cy="120" r="98" stroke="var(--border-hairline)" stroke-width="1.2" stroke-dasharray="8 6" />
+                  <circle cx="120" cy="120" r="76" stroke="var(--gold)" stroke-opacity="0.4" stroke-width="1.5" />
+                  <circle cx="120" cy="120" r="36" stroke="var(--accent-blue)" stroke-opacity="0.35" stroke-width="1.2" />
+                </g>
+                <circle id="sdProgressRing" cx="120" cy="120" r="54" stroke="var(--gold)" stroke-width="4" stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="339.29" transform="rotate(-90 120 120)" style="transition: stroke-dashoffset 0.6s cubic-bezier(0.2,0.8,0.2,1);" />
+                <text id="sdCenterPct" x="120" y="126" text-anchor="middle" fill="var(--text-ink)" font-family="var(--font-display)" font-size="20" font-weight="800">0%</text>
+                <g id="sdDiyasGroup"></g>
+              </svg>
+            </div>
+          </section>
+
           <!-- Night Routine Card with Calm Grounding Wave -->
           <div
             class="card card-hero-wave wave-motif-calm"
@@ -145,9 +376,10 @@
       import { showToast } from "../assets/js/toast.js";
 
       async function init() {
+        renderLayout("habits");
         const user = await checkAuth();
         if (!user) return;
-        renderLayout("habits");
+
         await loadHabits();
       }
 
@@ -182,7 +414,7 @@
         container.innerHTML = habits
           .map(
             (h) => `
-        <div class="habit-card">
+        <div class="habit-card ${h.isCompletedToday ? "is-lit" : ""}">
           <div>
             <div style="font-weight: 600; font-size: 0.9375rem;">${h.title}</div>
             <span class="text-subtle text-xs">${h.category} · ${h.frequency}${h.groupDurationMinutes ? ` · ${h.groupDurationMinutes} min group` : ""}</span>
@@ -212,6 +444,145 @@
       }
 
       init();
+    </script>
+
+    <script type="module">
+      try {
+        const still = () =>
+          matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const hero = document.getElementById("sdHero");
+        const box = document.getElementById("sdMandalaBox");
+        const ring = document.getElementById("sdProgressRing");
+        const pctEl = document.getElementById("sdCenterPct");
+        const diyasGroup = document.getElementById("sdDiyasGroup");
+        const litStat = document.getElementById("sdLitStat");
+        const nightStat = document.getElementById("sdNightStat");
+        const nightList = document.getElementById("nightRoutineList");
+        const allList = document.getElementById("allHabitsList");
+
+        const C = 2 * Math.PI * 54;
+        let lastChangedChk = null;
+
+        function syncMandala() {
+          const allCards = [...document.querySelectorAll(".habit-card")];
+          const trackable = allCards.filter((c) => {
+            const chk = c.querySelector(".habit-toggle");
+            return chk && !chk.disabled;
+          });
+          allCards.forEach((c) => {
+            const chk = c.querySelector(".habit-toggle");
+            c.classList.toggle("is-lit", Boolean(chk?.checked));
+          });
+          const litCount = trackable.filter(
+            (c) => c.querySelector(".habit-toggle")?.checked,
+          ).length;
+          const total = trackable.length;
+          const pct = total ? Math.round((litCount / total) * 100) : 0;
+
+          if (litStat) litStat.textContent = `${litCount} / ${total}`;
+          const nightTrack = [...(nightList?.querySelectorAll(".habit-toggle:not(:disabled)") || [])];
+          const nightLit = nightTrack.filter((c) => c.checked).length;
+          if (nightStat) nightStat.textContent = `${nightLit} / ${nightTrack.length}`;
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          if (ring) ring.style.strokeDashoffset = String(C * (1 - pct / 100));
+          box?.classList.toggle("is-complete", total > 0 && litCount === total);
+
+          if (diyasGroup) {
+            diyasGroup.innerHTML = "";
+            const displayCards = trackable.slice(0, 16);
+            const n = Math.max(displayCards.length, 1);
+            displayCards.forEach((card, i) => {
+              const chk = card.querySelector(".habit-toggle");
+              const lit = Boolean(chk?.checked);
+              const ang = -Math.PI / 2 + (i / n) * Math.PI * 2;
+              const x = 120 + Math.cos(ang) * 86;
+              const y = 120 + Math.sin(ang) * 86;
+              const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+              g.setAttribute("class", "sd-diya-node");
+              g.setAttribute("tabindex", "0");
+              g.setAttribute("aria-label", chk?.getAttribute("aria-label") || "Habit diya");
+              g.innerHTML = `
+                <path d="M${x - 7} ${y + 3} Q${x} ${y + 10} ${x + 7} ${y + 3} Z" fill="var(--accent-amber)" fill-opacity="${lit ? 0.95 : 0.35}" />
+                ${
+                  lit
+                    ? `<path class="sd-flame" d="M${x} ${y - 10} Q${x + 5} ${y - 2} ${x} ${y + 3} Q${x - 5} ${y - 2} ${x} ${y - 10} Z" fill="var(--flame-2)" stroke="var(--flame-1)" stroke-width="0.9" />`
+                    : `<circle cx="${x}" cy="${y}" r="2.2" fill="var(--text-subtle)" fill-opacity="0.5" />`
+                }
+              `;
+              const jump = () => {
+                card.scrollIntoView({
+                  behavior: still() ? "auto" : "smooth",
+                  block: "center",
+                });
+                card.classList.add("sd-focus-flash");
+                chk?.focus({ preventScroll: true });
+                setTimeout(() => card.classList.remove("sd-focus-flash"), 1200);
+              };
+              g.addEventListener("click", jump);
+              g.addEventListener("keydown", (ev) => {
+                if (ev.key === "Enter" || ev.key === " ") {
+                  ev.preventDefault();
+                  jump();
+                }
+              });
+              diyasGroup.appendChild(g);
+            });
+          }
+        }
+
+        document.addEventListener("change", (e) => {
+          const chk = e.target.closest(".habit-toggle");
+          if (!chk) return;
+          lastChangedChk = chk;
+          syncMandala();
+        });
+
+        // Observe toast confirmation for truth-before-celebration
+        new MutationObserver((records) => {
+          records.forEach((rec) =>
+            rec.addedNodes.forEach((n) => {
+              if (!n.matches) return;
+              const txt = n.textContent || "";
+              if (
+                (n.matches(".toast") || n.querySelector?.(".toast")) &&
+                txt.includes("Habit completed")
+              ) {
+                window.SarthiFX?.celebrate?.(lastChangedChk || box);
+                if (!still() && lastChangedChk) {
+                  lastChangedChk.closest(".habit-card")?.animate(
+                    [
+                      { boxShadow: "0 0 0 0 color-mix(in srgb, var(--flame-2) 70%, transparent)" },
+                      { boxShadow: "0 0 0 14px transparent" },
+                    ],
+                    { duration: 600, easing: "ease-out" },
+                  );
+                }
+              }
+            }),
+          );
+        }).observe(document.body, { childList: true, subtree: true });
+
+        [nightList, allList].forEach((el) => {
+          if (el) {
+            new MutationObserver(syncMandala).observe(el, { childList: true });
+          }
+        });
+
+        hero?.addEventListener("pointermove", (e) => {
+          const r = hero.getBoundingClientRect();
+          hero.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+          hero.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+        });
+        addEventListener(
+          "scroll",
+          () => {
+            if (!still() && box) box.style.setProperty("--turn", `${scrollY / 6}deg`);
+          },
+          { passive: true },
+        );
+      } catch (err) {
+        console.warn("Habits motion skipped", err);
+      }
     </script>
   </body>
 </html>

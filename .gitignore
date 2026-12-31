@@ -162,3 +162,7 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Local scratch/output directories
+tmp/
+output/

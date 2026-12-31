@@ -10,6 +10,10 @@ import { CurriculumActivity } from "../models/CurriculumActivity.js";
 import { ReadingBook } from "../models/ReadingBook.js";
 import { ReadingLog } from "../models/ReadingLog.js";
 import { Assignment } from "../models/Assignment.js";
+import { AcademicSubject } from "../models/AcademicSubject.js";
+import { AcademicTimetable } from "../models/AcademicTimetable.js";
+import { AttendanceRecord } from "../models/AttendanceRecord.js";
+import { AttendanceEngine } from "../services/attendanceEngine.js";
 import { Examination } from "../models/Examination.js";
 import { Hackathon } from "../models/Hackathon.js";
 import { ExecutionRecord } from "../models/ExecutionRecord.js";
@@ -21,38 +25,192 @@ import { removeJournalHistorySchedule } from "../services/journalScheduleMigrati
 import { ensureOratoryTrack } from "./courseController.js";
 import { AllocationService } from "../services/allocationService.js";
 
+const STUDY_CATEGORIES = new Set([
+  "study",
+  "webdev",
+  "dsa",
+  "dsa-cp",
+  "oratory",
+  "exploration",
+  "academics",
+  "programming",
+  "software-dev",
+  "ai-ml",
+  "research",
+  "hackathons",
+  "project-dev",
+  "interview-prep",
+  "exam-prep",
+  "reading",
+]);
+
+function getUtcDayKey(dateStr) {
+  const [y, m, d] = String(dateStr).split("-").map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return dow === 0 ? "sunday" : dow === 6 ? "saturday" : "weekday";
+}
+
+function getUtcDowShort(dateStr) {
+  const [y, m, d] = String(dateStr).split("-").map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][dow];
+}
+
+function shiftUtcDate(dateStr, deltaDays) {
+  const [y, m, d] = String(dateStr).split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  return dt.toISOString().slice(0, 10);
+}
+
+function utcDateDiffDays(startStr, endStr) {
+  const [sy, sm, sd] = String(startStr).split("-").map(Number);
+  const [ey, em, ed] = String(endStr).split("-").map(Number);
+  const t1 = Date.UTC(sy, sm - 1, sd);
+  const t2 = Date.UTC(ey, em - 1, ed);
+  return Math.max(0, Math.round((t2 - t1) / (1000 * 60 * 60 * 24)));
+}
+
+async function resolveEffectiveTemplate(userId, dayType, dateStr) {
+  const dowShort = getUtcDowShort(dateStr);
+  if (!["weekday", "saturday", "sunday", "holiday", "exam"].includes(dayType)) {
+    const explicit = await ScheduleTemplate.findOne({
+      userId,
+      $or: [{ slug: dayType }, { dayType }],
+    }).lean();
+    if (explicit) return explicit;
+  }
+
+  // Check if user marked a custom timetable active for this day-of-week
+  if (["weekday", "saturday", "sunday"].includes(dayType)) {
+    const activeCustoms = await ScheduleTemplate.find({
+      userId,
+      isActive: true,
+      dayType: { $nin: ["weekday", "saturday", "sunday", "holiday", "exam"] },
+    }).lean();
+    const matchedCustom = activeCustoms.find(
+      (t) => !Array.isArray(t.days) || t.days.length === 0 || t.days.includes(dowShort),
+    );
+    if (matchedCustom) return matchedCustom;
+  }
+
+  return (
+    (await ScheduleTemplate.findOne({
+      userId,
+      dayType,
+      effectiveFrom: { $lte: dateStr },
+    })
+      .sort({ effectiveFrom: -1 })
+      .lean()) ||
+    (await ScheduleTemplate.findOne({ userId, dayType }).lean()) ||
+    (await ScheduleTemplate.findOne({ userId, isDefault: true }).lean())
+  );
+}
+
+function computeStudyCapacityFromBlocks(blocks = [], fallback = 330) {
+  if (!Array.isArray(blocks) || blocks.length === 0) return fallback;
+  const total = blocks
+    .filter((b) => STUDY_CATEGORIES.has(String(b.category || "").toLowerCase()))
+    .reduce((sum, b) => sum + (b.durationMinutes || 0), 0);
+  return total > 0 ? total : fallback;
+}
+
 function getMonthKey(dateStr) {
   return dateStr.slice(0, 7); // "YYYY-MM"
+}
+
+export async function getTopbarSummary(req, res, next) {
+  try {
+    const today = req.query.date || getTodayString();
+    const userId = req.user.id;
+
+    // Calculate a 60-day lookback cutoff string for lightweight streak check
+    const [y, m, d] = today.split("-").map(Number);
+    const cutoff = new Date(Date.UTC(y, m - 1, d - 60)).toISOString().slice(0, 10);
+
+    const [tasks, activeDates] = await Promise.all([
+      Task.find({
+        userId,
+        scheduledDate: today,
+        status: { $nin: ["cancelled", "deferred"] },
+      })
+        .select("status activityId title")
+        .lean(),
+      ExecutionRecord.distinct("date", {
+        userId,
+        date: { $gte: cutoff, $lte: today },
+      }),
+    ]);
+
+    // Deduplicate tasks cleanly using the same key as getToday
+    const seen = new Set();
+    let totalTasks = 0;
+    let completedTasks = 0;
+    for (const t of tasks) {
+      const key = t.activityId
+        ? `act:${t.activityId}`
+        : `title:${(t.title || "").trim().toLowerCase()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      totalTasks += 1;
+      if (t.status === "completed") completedTasks += 1;
+    }
+
+    // Compute consecutive days streak ending today or yesterday (fallback 1 to match existing UI expectation)
+    const dateSet = new Set(activeDates || []);
+    let streak = 0;
+    let offset = dateSet.has(today) ? 0 : 1;
+    while (offset < 60) {
+      const checkStr = new Date(Date.UTC(y, m - 1, d - offset)).toISOString().slice(0, 10);
+      if (dateSet.has(checkStr)) {
+        streak += 1;
+        offset += 1;
+      } else {
+        break;
+      }
+    }
+
+    return res.json({
+      success: true,
+      date: today,
+      streak: Math.max(1, streak),
+      totalTasks,
+      completedTasks,
+    });
+  } catch (err) {
+    next(err);
+  }
 }
 
 export async function getToday(req, res, next) {
   try {
     const today = req.query.date || getTodayString();
     const userId = req.user.id;
-    await removeJournalHistorySchedule(userId);
-    try {
-      await ensureOratoryTrack(userId);
-    } catch (trackErr) {
-      console.warn("[getToday] ensureOratoryTrack notice:", trackErr.message);
-    }
+    await Promise.all([
+      removeJournalHistorySchedule(userId),
+      ensureOratoryTrack(userId, { syncCourse: false }).catch((trackErr) => {
+        console.warn("[getToday] ensureOratoryTrack notice:", trackErr.message);
+      }),
+    ]);
 
-    // 1. Get user settings
-    const settings = (await Setting.findOne({ userId })) || {
+    // 1-2. Fetch settings, active date range, exception, and existing DailyPlan in parallel
+    const [settingsDoc, activeRange, dateException, existingDailyPlan] = await Promise.all([
+      Setting.findOne({ userId }).lean(),
+      TimetableActivation.findOne({
+        userId,
+        startDate: { $lte: today },
+        endDate: { $gte: today },
+      })
+        .sort({ createdAt: -1 })
+        .lean(),
+      ScheduleException.findOne({ userId, date: today }).lean(),
+      DailyPlan.findOne({ userId, date: today }),
+    ]);
+
+    const settings = settingsDoc || {
       dailyMaxWorkMinutes: 480,
       monthlySlackDayAllowance: 3,
     };
 
-    // 2. Resolve date-range TimetableActivation (Priority 1: Most recently created wins)
-    const activeRange = await TimetableActivation.findOne({
-      userId,
-      startDate: { $lte: today },
-      endDate: { $gte: today },
-    }).sort({ createdAt: -1 });
-
-    const dateException = await ScheduleException.findOne({
-      userId,
-      date: today,
-    });
     let dayType = "weekday";
     let activeProfile = "";
     let isException = false;
@@ -80,83 +238,72 @@ export async function getToday(req, res, next) {
       dayType = "exam";
       activeProfile = "exam";
     } else {
-      const [y, m, d] = today.split("-").map(Number);
-      const dayOfWeek = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 is Sunday, 6 is Saturday
-      if (dayOfWeek === 0) dayType = "sunday";
-      else if (dayOfWeek === 6) dayType = "saturday";
-      else dayType = "weekday";
+      dayType = getUtcDayKey(today);
       activeProfile = dayType;
     }
 
-    // 3. Get timetable template blocks for today
-    const template =
-      (await ScheduleTemplate.findOne({ userId, dayType })) ||
-      (await ScheduleTemplate.findOne({ userId, isDefault: true }));
-
-    let blocks = [];
-    if (
+    // 3. Get timetable template blocks & ensure DailyPlan in parallel when needed
+    const needsCustomBlocks =
       isException &&
       dateException.customBlocks &&
-      dateException.customBlocks.length > 0
-    ) {
-      blocks = dateException.customBlocks;
-    } else {
-      blocks = template ? template.blocks : [];
-    }
+      dateException.customBlocks.length > 0;
 
-    // Calculate available study/work capacity from non-protected blocks
-    let studyCapacityMinutes = 0;
-    if (blocks && blocks.length > 0) {
-      studyCapacityMinutes = blocks
-        .filter((b) =>
-          ["study", "webdev", "dsa", "oratory", "exploration"].includes(
-            b.category,
-          ),
-        )
-        .reduce((sum, b) => sum + (b.durationMinutes || 0), 0);
-    }
-    if (studyCapacityMinutes === 0) {
-      studyCapacityMinutes = 330; // default 5.5 hours realistic study window
-    }
+    let dailyPlan = existingDailyPlan;
+    const [template] = await Promise.all([
+      needsCustomBlocks
+        ? Promise.resolve(null)
+        : resolveEffectiveTemplate(userId, dayType, today),
+      !dailyPlan
+        ? AllocationService.replanFrom(userId, today, 30)
+            .then(() => DailyPlan.findOne({ userId, date: today }))
+            .then((dp) => {
+              dailyPlan = dp;
+            })
+            .catch((allocErr) => {
+              console.warn("[getToday] AllocationService.replanFrom notice:", allocErr.message);
+            })
+        : Promise.resolve(),
+    ]);
+
+    const blocks = needsCustomBlocks
+      ? dateException.customBlocks
+      : template
+        ? template.blocks
+        : [];
+
+    // Calculate available study/work capacity from non-protected study blocks
+    let studyCapacityMinutes = computeStudyCapacityFromBlocks(blocks, 330);
 
     if (isException && dateException.extraAvailableMinutes !== undefined) {
       studyCapacityMinutes += dateException.extraAvailableMinutes;
     }
 
     // Ensure DailyPlan is loaded before syncing today's CurriculumActivity list so Today & Calendar match 1:1
-    let dailyPlan = await DailyPlan.findOne({ userId, date: today });
-    if (!dailyPlan) {
-      try {
-        await AllocationService.replanFrom(userId, today, 30);
-        dailyPlan = await DailyPlan.findOne({ userId, date: today });
-      } catch (allocErr) {
-        console.warn("[getToday] AllocationService.replanFrom notice:", allocErr.message);
-      }
-    }
-
     const plannedCourseSlugs = new Set(
       (dailyPlan?.coursePlans || []).map((cp) => cp.courseSlug).filter(Boolean)
     );
     const isExamToday = dayType === "exam" || Boolean(dailyPlan?.isExamDay);
 
-    // 4. Link any CurriculumActivity scheduled for today to a canonical Task
-    const scheduledActs = await CurriculumActivity.find({
-      userId,
-      scheduledDate: today,
-      status: { $nin: ["completed", "archived"] },
-      isWatched: { $ne: true },
-    });
-
-    // Dynamically ensure active courses or timetable blocks have today's target activity ready
-    // Respect Course startDate, targetDate, and DailyPlan allocations (never schedule during exam mode or outside date window)
-    const userActiveCourses = isExamToday ? [] : await Course.find({
-      userId,
-      status: { $ne: "archived" },
-      $or: [
-        { startDate: null },
-        { startDate: { $lte: today } },
-      ],
-    }).select("slug category title startDate targetDate totalHours totalMinutes completedMinutes completedLectures totalLectures");
+    // 4. Fetch today's scheduled activities & active courses in parallel
+    const [scheduledActs, userActiveCourses] = await Promise.all([
+      CurriculumActivity.find({
+        userId,
+        scheduledDate: today,
+        status: { $nin: ["completed", "archived"] },
+        isWatched: { $ne: true },
+      }),
+      isExamToday
+        ? Promise.resolve([])
+        : Course.find({
+            userId,
+            status: { $ne: "archived" },
+            $or: [{ startDate: null }, { startDate: { $lte: today } }],
+          })
+            .select(
+              "slug category title startDate targetDate totalHours totalMinutes completedMinutes completedLectures totalLectures",
+            )
+            .lean(),
+    ]);
 
     for (const c of userActiveCourses) {
       // Check if course has already ended
@@ -276,20 +423,28 @@ export async function getToday(req, res, next) {
       }
     }
 
-    for (const act of scheduledActs) {
-      if (act.isManualSession) continue;
-      if (!act.taskId) {
+    const unlinkedActs = scheduledActs.filter(
+      (act) => !act.isManualSession && !act.taskId,
+    );
+    if (unlinkedActs.length > 0) {
+      const existingTodayTasks = await Task.find({
+        userId,
+        scheduledDate: today,
+        status: { $nin: ["cancelled", "deferred"] },
+      });
+      const taskByActivityId = new Map();
+      const taskByTitle = new Map();
+      for (const t of existingTodayTasks) {
+        if (t.activityId) taskByActivityId.set(t.activityId.toString(), t);
+        if (t.title) taskByTitle.set(t.title, t);
+      }
+
+      const savePromises = [];
+      for (const act of unlinkedActs) {
         const expectedTitle = `${act.courseTitle || act.courseSlug.toUpperCase()}: ${act.title}`;
-        // Prevent race condition: check if a Task already exists for this activity
-        let task = await Task.findOne({
-          userId,
-          scheduledDate: today,
-          status: { $nin: ["cancelled", "deferred"] },
-          $or: [
-            { activityId: act._id },
-            { title: expectedTitle },
-          ],
-        });
+        let task =
+          taskByActivityId.get(act._id.toString()) ||
+          taskByTitle.get(expectedTitle);
 
         if (!task) {
           const effortMinutes = Math.max(
@@ -323,23 +478,44 @@ export async function getToday(req, res, next) {
             scheduledDate: today,
             status: act.status || "pending",
           });
+          taskByActivityId.set(act._id.toString(), task);
+          taskByTitle.set(expectedTitle, task);
         } else if (!task.activityId) {
           task.activityId = act._id;
-          await task.save();
+          savePromises.push(task.save());
         }
         act.taskId = task._id;
         if (typeof act.save === "function") {
-          await act.save();
+          savePromises.push(act.save());
         }
       }
+      if (savePromises.length > 0) await Promise.all(savePromises);
     }
 
-    // 5. Get tasks scheduled for today (exclude cancelled/deferred to prevent duplicate display)
-    const rawScheduledTasks = await Task.find({
-      userId,
-      scheduledDate: today,
-      status: { $nin: ["cancelled", "deferred"] },
-    }).sort({ priority: 1, deadline: 1, createdAt: 1 });
+    // 5-7. Fetch today's tasks, missed tasks, and backlog tasks in parallel
+    const [rawScheduledTasks, missedTasks, backlogTasks] = await Promise.all([
+      Task.find({
+        userId,
+        scheduledDate: today,
+        status: { $nin: ["cancelled", "deferred"] },
+      })
+        .sort({ priority: 1, deadline: 1, createdAt: 1 })
+        .lean(),
+      Task.find({
+        userId,
+        scheduledDate: { $lt: today, $ne: null },
+        status: { $in: ["pending", "in-progress"] },
+      })
+        .sort({ priority: 1, deadline: 1 })
+        .lean(),
+      Task.find({
+        userId,
+        $or: [{ scheduledDate: null }, { isDeferred: true }],
+        status: { $in: ["pending", "in-progress"] },
+      })
+        .limit(20)
+        .lean(),
+    ]);
 
     // Safeguard deduplication by activityId or normalized title+date
     const seenTaskKeys = new Set();
@@ -351,20 +527,6 @@ export async function getToday(req, res, next) {
         scheduledTasks.push(t);
       }
     }
-
-    // 6. Get missed tasks from past dates that are still pending/in-progress
-    const missedTasks = await Task.find({
-      userId,
-      scheduledDate: { $lt: today, $ne: null },
-      status: { $in: ["pending", "in-progress"] },
-    }).sort({ priority: 1, deadline: 1 });
-
-    // 7. Get backlog tasks (no scheduled date or deferred)
-    const backlogTasks = await Task.find({
-      userId,
-      $or: [{ scheduledDate: null }, { isDeferred: true }],
-      status: { $in: ["pending", "in-progress"] },
-    }).limit(20);
 
     // 8. Fallback create DailyPlan if still missing
     if (!dailyPlan) {
@@ -390,7 +552,9 @@ export async function getToday(req, res, next) {
       });
     }
 
-    // 9. Cross-module data fetching (Reading, Academics, Exams, Hackathons, Executions)
+    // 9-10. Cross-module data fetching + Slack + Recovery + WeightLog in a single parallel batch
+    const monthKey = getMonthKey(today);
+    const activeSlugsForNext = [...new Set(scheduledActs.map((a) => a.courseSlug).filter(Boolean))];
     const [
       activeBooks,
       todayReadingLogs,
@@ -400,9 +564,13 @@ export async function getToday(req, res, next) {
       executionRecords,
       completedCurriculumActs,
       userCourses,
+      slackLogsInMonth,
+      recoveryStatus,
+      latestWeightLog,
+      candidateNextActs,
     ] = await Promise.all([
-      ReadingBook.find({ userId, status: "reading" }),
-      ReadingLog.find({ userId, date: today }),
+      ReadingBook.find({ userId, status: "reading" }).lean(),
+      ReadingLog.find({ userId, date: today }).lean(),
       Assignment.find({
         userId,
         $or: [
@@ -411,16 +579,17 @@ export async function getToday(req, res, next) {
         ],
       })
         .sort({ dueDate: 1 })
-        .limit(10),
+        .limit(10)
+        .lean(),
       Examination.find({
         userId,
         $or: [{ examDate: today }, { "preparationDates.date": today }],
-      }),
+      }).lean(),
       Hackathon.find({
         userId,
         lifecycleStatus: { $in: ["active", "submission-due", "upcoming"] },
-      }),
-      ExecutionRecord.find({ userId, date: today }).sort({ createdAt: -1 }),
+      }).lean(),
+      ExecutionRecord.find({ userId, date: today }).sort({ createdAt: -1 }).lean(),
       CurriculumActivity.find({
         userId,
         $or: [
@@ -433,8 +602,21 @@ export async function getToday(req, res, next) {
             },
           },
         ],
-      }),
-      Course.find({ userId }).select("slug category title"),
+      }).lean(),
+      Course.find({ userId }).select("slug category title").lean(),
+      SlackDayLog.find({ userId, monthKey }).sort({ date: -1 }).lean(),
+      ExecutionSyncService.getRecoveryBalance(userId),
+      WeightLog.findOne({ userId }).sort({ date: -1 }).lean(),
+      activeSlugsForNext.length > 0
+        ? CurriculumActivity.find({
+            userId,
+            courseSlug: { $in: activeSlugsForNext },
+            status: { $ne: "completed" },
+          })
+            .sort({ sectionNumber: 1, subsectionNumber: 1, activityNumber: 1 })
+            .select("courseSlug title sectionTitle sectionNumber activityNumber contentDurationMinutes totalEffortMinutes remainingMinutes")
+            .lean()
+        : Promise.resolve([]),
     ]);
 
     const expCourseSlugs = new Set(
@@ -508,24 +690,26 @@ export async function getToday(req, res, next) {
       })),
     ];
 
-    // Build next upcoming activities map for seamless continuation & advance study
+    // Build next upcoming activities map in memory (replaces N+1 findOne loop)
+    const nextActsBySlug = new Map();
+    for (const cand of candidateNextActs) {
+      if (!nextActsBySlug.has(cand.courseSlug)) nextActsBySlug.set(cand.courseSlug, []);
+      nextActsBySlug.get(cand.courseSlug).push(cand);
+    }
+
     const nextActivitiesMap = new Map();
     for (const act of scheduledActs) {
-      const nextAct = await CurriculumActivity.findOne({
-        userId,
-        courseSlug: act.courseSlug,
-        status: { $ne: "completed" },
-        _id: { $ne: act._id },
-        $or: [
-          { sectionNumber: { $gt: act.sectionNumber } },
-          {
-            sectionNumber: act.sectionNumber,
-            activityNumber: { $gt: act.activityNumber },
-          },
-        ],
-      }).sort({ sectionNumber: 1, subsectionNumber: 1, activityNumber: 1 });
+      const actIdStr = act._id?.toString();
+      const candidates = nextActsBySlug.get(act.courseSlug) || [];
+      const nextAct = candidates.find(
+        (c) =>
+          c._id?.toString() !== actIdStr &&
+          (c.sectionNumber > act.sectionNumber ||
+            (c.sectionNumber === act.sectionNumber &&
+              c.activityNumber > act.activityNumber)),
+      );
       if (nextAct) {
-        nextActivitiesMap.set(act._id.toString(), {
+        nextActivitiesMap.set(actIdStr, {
           id: nextAct._id,
           title: nextAct.title,
           sectionTitle: nextAct.sectionTitle,
@@ -555,9 +739,7 @@ export async function getToday(req, res, next) {
         const isOratory = act.courseSlug === "oratory";
         const trackerUrl = isOratory
           ? "oratory.html"
-          : isExp
-            ? `explore.html?slug=${act.courseSlug}`
-            : `tracker.html?slug=${act.courseSlug}`;
+          : `tracker.html?slug=${encodeURIComponent(act.courseSlug)}`;
         const nextActivity = nextActivitiesMap.get(act._id.toString()) || null;
         const hasPartialProgress =
           (act.actualMinutes > 0 && act.remainingMinutes > 0) ||
@@ -656,21 +838,71 @@ export async function getToday(req, res, next) {
     });
     const blockAllocations = blockCurriculumMap?.blockAllocations || [];
 
-    // 10. Slack days summary & Active Recovery Status
-    const monthKey = getMonthKey(today);
-    const slackLogsInMonth = await SlackDayLog.find({
-      userId,
-      monthKey,
-    }).sort({ date: -1 });
+    // 10. Slack days summary & Active Recovery Status (pre-fetched in parallel above)
     const slackDaysCount = slackLogsInMonth.length;
     const slackDayAllowance =
       settings.monthlySlackDayAllowance !== undefined
         ? settings.monthlySlackDayAllowance
         : 3;
-    const recoveryStatus =
-      await ExecutionSyncService.getRecoveryBalance(userId);
     const isSunday = dayType === "sunday" || new Date(today).getDay() === 0;
-    const latestWeightLog = await WeightLog.findOne({ userId }).sort({ date: -1 });
+
+    // Academic Intelligence: today's college sessions, pending attendance & realistic workload feasibility
+    let academicSummary = {
+      scheduledToday: 0,
+      pendingAttendance: 0,
+      presentToday: 0,
+      absentToday: 0,
+      cancelledToday: 0,
+      collegeMinutesToday: 0,
+      sessions: [],
+      workloadFeasibility: null,
+    };
+    try {
+      const [acTimetables, acSubjects, acRecords, acExceptions] = await Promise.all([
+        AcademicTimetable.find({ userId }).lean(),
+        AcademicSubject.find({ userId }).lean(),
+        AttendanceRecord.find({ userId, date: today }).lean(),
+        ScheduleException.find({ userId, date: today }).lean(),
+      ]);
+      const subjectsById = new Map(acSubjects.map((s) => [String(s._id), s]));
+      const acScheduled = AttendanceEngine.generateScheduledSessionsForRange({
+        timetables: acTimetables,
+        exceptions: acExceptions,
+        subjectsById,
+        startDate: today,
+        endDate: today,
+      });
+      const enrichedAc = acScheduled.map((sess) => {
+        const matched = acRecords.find(
+          (r) =>
+            String(r.subjectId) === sess.subjectId &&
+            r.type === sess.type &&
+            (r.slotKey === sess.slotKey || !r.slotKey || r.slotKey === "manual"),
+        );
+        return { ...sess, status: matched ? matched.status : "pending" };
+      });
+      const collegeMinutesToday = enrichedAc
+        .filter((s) => s.status !== "cancelled")
+        .reduce((sum, s) => sum + (s.durationMinutes || 0), 0);
+      const workloadFeasibility = AttendanceEngine.evaluateWorkloadFeasibility({
+        tasks: scheduledTasks,
+        collegeMinutesToday,
+        dailyProductiveMinutes: studyCapacityMinutes || 300,
+        maxDailyWorkMinutes: settings.dailyMaxWorkMinutes || 480,
+      });
+      academicSummary = {
+        scheduledToday: enrichedAc.length,
+        pendingAttendance: enrichedAc.filter((s) => s.status === "pending").length,
+        presentToday: enrichedAc.filter((s) => s.status === "present").length,
+        absentToday: enrichedAc.filter((s) => s.status === "absent").length,
+        cancelledToday: enrichedAc.filter((s) => s.status === "cancelled").length,
+        collegeMinutesToday,
+        sessions: enrichedAc,
+        workloadFeasibility,
+      };
+    } catch (acErr) {
+      console.warn("[getToday] academicSummary notice:", acErr.message);
+    }
 
     return res.json({
       success: true,
@@ -705,6 +937,8 @@ export async function getToday(req, res, next) {
         assignments: academicAssignments,
         exams: academicExams,
       },
+      academicSummary,
+      workloadFeasibility: academicSummary.workloadFeasibility,
       hackathons: activeHackathons,
       executionRecords,
       missedTasksCount: missedTasks.length,
@@ -750,32 +984,29 @@ export async function replanDay(req, res, next) {
       monthlySlackDayAllowance: 3,
     };
 
-    // 2. Fetch timetable capacity (respecting ScheduleException overrides)
-    const targetException = await ScheduleException.findOne({
-      userId,
-      date: targetDate,
-    });
-    let dayType = "weekday";
-    if (targetException) {
+    // 2. Fetch timetable capacity (respecting TimetableActivation & ScheduleException overrides)
+    const [activeRange, targetException] = await Promise.all([
+      TimetableActivation.findOne({
+        userId,
+        startDate: { $lte: targetDate },
+        endDate: { $gte: targetDate },
+      })
+        .sort({ createdAt: -1 })
+        .lean(),
+      ScheduleException.findOne({ userId, date: targetDate }),
+    ]);
+    let dayType = getUtcDayKey(targetDate);
+    if (activeRange) {
+      dayType = activeRange.profileId;
+    } else if (targetException) {
       dayType = targetException.templateOverride || "holiday";
-    } else {
-      const dayOfWeek = new Date(targetDate).getDay();
-      if (dayOfWeek === 0) dayType = "sunday";
-      else if (dayOfWeek === 6) dayType = "saturday";
     }
 
-    const template = await ScheduleTemplate.findOne({ userId, dayType });
-    let studyCapacityMinutes = 330;
-    if (template && template.blocks) {
-      studyCapacityMinutes =
-        template.blocks
-          .filter((b) =>
-            ["study", "webdev", "dsa", "oratory", "exploration"].includes(
-              b.category,
-            ),
-          )
-          .reduce((sum, b) => sum + (b.durationMinutes || 0), 0) || 330;
-    }
+    const template = await resolveEffectiveTemplate(userId, dayType, targetDate);
+    let studyCapacityMinutes = computeStudyCapacityFromBlocks(
+      targetException?.customBlocks?.length ? targetException.customBlocks : template?.blocks || [],
+      330,
+    );
     if (targetException && targetException.extraAvailableMinutes) {
       studyCapacityMinutes += targetException.extraAvailableMinutes;
     }
@@ -974,6 +1205,14 @@ export async function confirmReplan(req, res, next) {
       },
       { new: true, upsert: true },
     );
+
+    // 5. Intelligently redistribute remaining workload across upcoming available days (after targetDate)
+    const nextDateStr = shiftUtcDate(targetDate, 1);
+    try {
+      await AllocationService.replanFrom(userId, nextDateStr, 150);
+    } catch (replanErr) {
+      console.warn("[confirmReplan] Replan notice:", replanErr.message);
+    }
 
     return res.json({
       success: true,
@@ -1249,6 +1488,12 @@ export async function recordAvailability(req, res, next) {
     }
     await exception.save();
 
+    try {
+      await AllocationService.replanFrom(userId, date, 150);
+    } catch (replanErr) {
+      console.warn("[recordAvailability] Replan notice:", replanErr.message);
+    }
+
     // Check eligible activities that can fit in this opportunity
     const opportunities = [];
     if (delta > 0) {
@@ -1338,18 +1583,26 @@ export async function allocateCurriculum(req, res, next) {
     const { date = getTodayString(), materializeTasks = false } = req.body;
     const userId = req.user.id;
 
-    // 1. Get schedule blocks for date
-    const dateException = await ScheduleException.findOne({ userId, date });
+    // 1. Get schedule blocks for date (respecting TimetableActivation, ScheduleException & custom active timetables)
+    const [activeRange, dateException] = await Promise.all([
+      TimetableActivation.findOne({
+        userId,
+        startDate: { $lte: date },
+        endDate: { $gte: date },
+      })
+        .sort({ createdAt: -1 })
+        .lean(),
+      ScheduleException.findOne({ userId, date }),
+    ]);
     let blocks = [];
-    if (dateException && dateException.customBlocks?.length) {
+    if (activeRange) {
+      const tmpl = await resolveEffectiveTemplate(userId, activeRange.profileId, date);
+      blocks = tmpl ? tmpl.blocks : [];
+    } else if (dateException && dateException.customBlocks?.length) {
       blocks = dateException.customBlocks;
     } else {
-      const dayOfWeek = new Date(date).getDay();
-      const dayType =
-        dayOfWeek === 0 ? "sunday" : dayOfWeek === 6 ? "saturday" : "weekday";
-      const tmpl =
-        (await ScheduleTemplate.findOne({ userId, dayType })) ||
-        (await ScheduleTemplate.findOne({ userId, isDefault: true }));
+      const dayType = dateException?.templateOverride || getUtcDayKey(date);
+      const tmpl = await resolveEffectiveTemplate(userId, dayType, date);
       blocks = tmpl ? tmpl.blocks : [];
     }
 
@@ -1480,9 +1733,13 @@ export async function getCalendarEvents(req, res, next) {
       courses,
       activations,
       templates,
+      academicTimetables,
+      attendanceRecords,
+      userSettings,
     ] = await Promise.all([
       Task.find({
         userId,
+        status: { $ne: "cancelled" },
         $or: [
           { scheduledDate: { $gte: startDateStr, $lte: endDateStr } },
           { deadline: { $gte: startDateStr, $lte: endDateStr } },
@@ -1490,6 +1747,7 @@ export async function getCalendarEvents(req, res, next) {
       }),
       Examination.find({
         userId,
+        status: { $ne: "cancelled" },
         $or: [
           { examDate: { $gte: startDateStr, $lte: endDateStr } },
           { "preparationDates.date": { $gte: startDateStr, $lte: endDateStr } },
@@ -1497,6 +1755,7 @@ export async function getCalendarEvents(req, res, next) {
       }),
       Assignment.find({
         userId,
+        status: { $ne: "cancelled" },
         dueDate: { $gte: startDateStr, $lte: endDateStr },
       }),
       Hackathon.find({
@@ -1532,7 +1791,20 @@ export async function getCalendarEvents(req, res, next) {
       Course.find({ userId }).select("slug title emoji category status totalLectures completedLectures totalMinutes completedMinutes totalHours startDate targetDate"),
       TimetableActivation.find({ userId }).sort({ createdAt: -1 }),
       ScheduleTemplate.find({ userId }),
+      AcademicTimetable.find({ userId }).lean(),
+      AttendanceRecord.find({
+        userId,
+        date: { $gte: startDateStr, $lte: endDateStr },
+      }).populate("subjectId", "name code type").lean(),
+      Setting.findOne({ userId }).select("calendarRangeStart calendarRangeEnd defaultAttendanceThreshold").lean(),
     ]);
+
+    const collegeHoursByDate = AttendanceEngine.getDailyCollegeMinutesByDate({
+      timetables: academicTimetables,
+      exceptions,
+      startDate: startDateStr,
+      endDate: endDateStr,
+    });
 
     // Calculate Whole Month Target Summary for course curriculum progress and study effort
     const plannedActivities = curriculumActivities.filter(
@@ -1559,8 +1831,8 @@ export async function getCalendarEvents(req, res, next) {
         if (cStart <= endDateStr && cEnd >= startDateStr) {
           const overlapStart = cStart > startDateStr ? cStart : startDateStr;
           const overlapEnd = cEnd < endDateStr ? cEnd : endDateStr;
-          const overlapDays = Math.max(1, Math.round((new Date(overlapEnd) - new Date(overlapStart)) / (1000 * 60 * 60 * 24)) + 1);
-          const totalDays = Math.max(1, Math.round((new Date(cEnd) - new Date(cStart)) / (1000 * 60 * 60 * 24)) + 1);
+          const overlapDays = utcDateDiffDays(overlapStart, overlapEnd) + 1;
+          const totalDays = utcDateDiffDays(cStart, cEnd) + 1;
           const courseDailyMins = (c.totalHours * 60) / totalDays;
           plannedMinutes += Math.round(courseDailyMins * overlapDays);
         }
@@ -1601,6 +1873,20 @@ export async function getCalendarEvents(req, res, next) {
       courses,
       activations,
       templates,
+      academicTimetables: academicTimetables.map((t) => ({
+        _id: t._id,
+        name: t.name,
+        version: t.version,
+        effectiveFrom: t.effectiveFrom,
+        effectiveTo: t.effectiveTo,
+        activeDays: t.activeDays,
+      })),
+      attendanceRecords,
+      collegeHoursByDate,
+      calendarRange: {
+        startDate: userSettings?.calendarRangeStart || "",
+        endDate: userSettings?.calendarRangeEnd || "",
+      },
       monthTargetSummary,
     });
   } catch (err) {

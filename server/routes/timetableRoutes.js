@@ -2,6 +2,10 @@ import express from 'express';
 import {
   getTemplates,
   getTemplateByDayType,
+  createTemplate,
+  duplicateTemplate,
+  activateTemplate,
+  deleteTemplate,
   updateTemplate,
   createTemplateVersion,
   addBlockToTemplate,
@@ -21,11 +25,15 @@ import { authenticate } from '../middleware/auth.js';
 const router = express.Router();
 router.use(authenticate);
 
-// Template Routes
+// Template / Unlimited Timetable Routes
 router.get('/templates', getTemplates);
+router.post('/templates', createTemplate);
 router.post('/templates/version', createTemplateVersion);
 router.get('/templates/:dayType', getTemplateByDayType);
 router.put('/templates/:id', updateTemplate);
+router.delete('/templates/:id', deleteTemplate);
+router.post('/templates/:id/duplicate', duplicateTemplate);
+router.post('/templates/:id/activate', activateTemplate);
 router.post('/templates/:id/blocks', addBlockToTemplate);
 router.put('/templates/:id/blocks/:blockId', updateBlockInTemplate);
 router.delete('/templates/:id/blocks/:blockId', deleteBlockFromTemplate);

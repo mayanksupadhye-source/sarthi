@@ -23,61 +23,104 @@ import {
   getOratoryWeeksSeed,
 } from "../services/courseSeeder.js";
 
-export async function syncCourseFromActivities(userId, courseSlug) {
+const oratoryVerifiedUsers = new Set();
+
+export async function syncCourseFromActivities(
+  userId,
+  courseSlug,
+  { triggerReplan = true } = {},
+) {
   if (!userId || !courseSlug) return null;
   const course = await Course.findOne({ userId, slug: courseSlug });
   if (!course) return null;
 
-  const allActs = await CurriculumActivity.find({ userId, courseSlug });
+  const allActs = await CurriculumActivity.find({ userId, courseSlug })
+    .select("status isWatched isCodeDone totalEffortMinutes actualMinutes")
+    .lean();
+  let nextTotalLectures = course.totalLectures;
+  let nextCompletedLectures = course.completedLectures;
+  let nextTotalMinutes = course.totalMinutes;
+  let nextCompletedMinutes = course.completedMinutes;
+  let nextTotalHours = course.totalHours;
+  let nextStatus = course.status;
+
   if (allActs.length > 0) {
-    course.totalLectures = allActs.length;
-    course.completedLectures = allActs.filter(
+    nextTotalLectures = allActs.length;
+    nextCompletedLectures = allActs.filter(
       (a) => a.status === "completed" || (a.isWatched && a.isCodeDone),
     ).length;
-    course.totalMinutes = Math.round(
+    nextTotalMinutes = Math.round(
       allActs.reduce((s, a) => s + (a.totalEffortMinutes || 0), 0),
     );
-    course.completedMinutes = Math.round(
-      allActs
-        .filter(
-          (a) => a.status === "completed" || (a.isWatched && a.isCodeDone),
-        )
-        .reduce(
-          (s, a) => s + (a.actualMinutes || a.totalEffortMinutes || 0),
-          0,
-        ),
+    nextCompletedMinutes = Math.round(
+      allActs.reduce((s, a) => {
+        if (a.status === "completed" || (a.isWatched && a.isCodeDone)) {
+          return s + (a.actualMinutes || a.totalEffortMinutes || 0);
+        }
+        if (a.status === "in-progress" && (a.actualMinutes || 0) > 0) {
+          return s + Math.min(a.totalEffortMinutes || a.actualMinutes, a.actualMinutes);
+        }
+        return s;
+      }, 0),
     );
-    course.totalHours = Math.round((course.totalMinutes / 60) * 10) / 10;
-    if (course.totalLectures > 0 && course.completedLectures >= course.totalLectures) {
-      course.status = "archived";
-    } else if (course.status === "archived" && course.completedLectures < course.totalLectures) {
-      course.status = "active";
+    nextTotalHours = Math.round((nextTotalMinutes / 60) * 10) / 10;
+    if (nextTotalLectures > 0 && nextCompletedLectures >= nextTotalLectures) {
+      nextStatus = "archived";
+    } else if (nextStatus === "archived" && nextCompletedLectures < nextTotalLectures) {
+      nextStatus = "active";
     }
   } else {
     // Manual hours course without CSV syllabus
-    if (course.totalHours > 0 && !course.totalMinutes) {
-      course.totalMinutes = Math.round(course.totalHours * 60);
-    } else if (course.totalMinutes > 0 && !course.totalHours) {
-      course.totalHours = Math.round((course.totalMinutes / 60) * 10) / 10;
+    if (nextTotalHours > 0 && !nextTotalMinutes) {
+      nextTotalMinutes = Math.round(nextTotalHours * 60);
+    } else if (nextTotalMinutes > 0 && !nextTotalHours) {
+      nextTotalHours = Math.round((nextTotalMinutes / 60) * 10) / 10;
     }
   }
-  course.updatedAt = new Date();
-  await course.save();
 
-  try {
-    await AllocationService.replanFrom(userId, getTodayString());
-  } catch (replanErr) {
-    // Non-blocking trigger notice
+  const changed =
+    course.totalLectures !== nextTotalLectures ||
+    course.completedLectures !== nextCompletedLectures ||
+    course.totalMinutes !== nextTotalMinutes ||
+    course.completedMinutes !== nextCompletedMinutes ||
+    course.totalHours !== nextTotalHours ||
+    course.status !== nextStatus;
+
+  if (changed) {
+    course.totalLectures = nextTotalLectures;
+    course.completedLectures = nextCompletedLectures;
+    course.totalMinutes = nextTotalMinutes;
+    course.completedMinutes = nextCompletedMinutes;
+    course.totalHours = nextTotalHours;
+    course.status = nextStatus;
+    course.updatedAt = new Date();
+    await course.save();
+  }
+
+  if (triggerReplan) {
+    try {
+      await AllocationService.replanFrom(userId, getTodayString());
+    } catch (replanErr) {
+      // Non-blocking trigger notice
+    }
   }
 
   return course;
 }
 
-export async function ensureOratoryTrack(userId) {
+export async function ensureOratoryTrack(
+  userId,
+  { syncCourse = false, forceCheck = false } = {},
+) {
   if (!userId) return null;
+  const userKey = String(userId);
+  if (!forceCheck && !syncCourse && oratoryVerifiedUsers.has(userKey)) {
+    return null;
+  }
 
   // 1. Ensure OratoryWeek has all 13 weekly plans
   let weeks = await OratoryWeek.find({ userId }).sort({ weekNumber: 1 });
+  let needsSync = false;
   if (weeks.length === 0) {
     const seed = getOratoryWeeksSeed();
     const docs = seed.map((w) => ({
@@ -90,6 +133,7 @@ export async function ensureOratoryTrack(userId) {
     }));
     await OratoryWeek.insertMany(docs);
     weeks = await OratoryWeek.find({ userId }).sort({ weekNumber: 1 });
+    needsSync = true;
   }
 
   // 2. Ensure Course record exists for oratory
@@ -111,13 +155,14 @@ export async function ensureOratoryTrack(userId) {
       totalHours: Math.round((((weeks.length || 13) * 45) / 60) * 10) / 10,
       status: "active",
     });
+    needsSync = true;
   }
 
   // 3. Ensure CurriculumActivity records exist for all 13 weeks
   const existingActs = await CurriculumActivity.find({
     userId,
     courseSlug: "oratory",
-  });
+  }).sort({ activityNumber: 1 });
   if (existingActs.length < (weeks.length || 13)) {
     const existingWeekNums = new Set(
       existingActs.map((a) => Number(a.activityNumber)),
@@ -153,15 +198,16 @@ export async function ensureOratoryTrack(userId) {
     }
     if (actsToInsert.length > 0) {
       await CurriculumActivity.insertMany(actsToInsert);
+      needsSync = true;
     }
   }
 
   // 4. Bi-directional sync: ensure status in OratoryWeek matches CurriculumActivity
-  const allActs = await CurriculumActivity.find({
-    userId,
-    courseSlug: "oratory",
-  }).sort({ activityNumber: 1 });
+  const allActs = needsSync
+    ? await CurriculumActivity.find({ userId, courseSlug: "oratory" }).sort({ activityNumber: 1 })
+    : existingActs;
   const actMap = new Map(allActs.map((a) => [Number(a.activityNumber), a]));
+  const writeOps = [];
   for (const w of weeks) {
     const act = actMap.get(w.weekNumber);
     if (act) {
@@ -172,17 +218,23 @@ export async function ensureOratoryTrack(userId) {
         act.actualMinutes = act.actualMinutes || act.totalEffortMinutes || 45;
         act.remainingMinutes = 0;
         act.completedAt = w.completedAt || new Date();
-        await act.save();
+        writeOps.push(act.save());
+        needsSync = true;
       } else if (!w.isCompleted && act.status === "completed") {
         w.isCompleted = true;
         w.completedAt = act.completedAt || new Date();
-        await w.save();
+        writeOps.push(w.save());
+        needsSync = true;
       }
     }
   }
+  if (writeOps.length > 0) await Promise.all(writeOps);
 
-  // 5. Keep Course progress in ground truth sync
-  await syncCourseFromActivities(userId, "oratory");
+  // 5. Keep Course progress in sync without triggering an expensive 150-day replan on GETs
+  if (syncCourse || needsSync) {
+    await syncCourseFromActivities(userId, "oratory", { triggerReplan: syncCourse });
+  }
+  oratoryVerifiedUsers.add(userKey);
   return { course, weeks, activities: allActs };
 }
 
@@ -304,9 +356,9 @@ export async function runCourseTimelineDistribution(userId, course) {
 
 export async function getCourses(req, res, next) {
   try {
-    // Ensure Oratory track and ground-truth activities exist
+    // Ensure Oratory track exists without triggering heavy 150-day replanning on GET
     try {
-      await ensureOratoryTrack(req.user.id);
+      await ensureOratoryTrack(req.user.id, { syncCourse: false });
     } catch (oratoryErr) {
       console.warn("[getCourses] ensureOratoryTrack notice:", oratoryErr.message);
     }
@@ -315,9 +367,11 @@ export async function getCourses(req, res, next) {
     if (req.query.category) {
       filter.category = req.query.category;
     }
-    const courses = await Course.find(filter).select(
-      "slug title emoji category priority instructor description notes defaultPracticeMultiplier status startDate targetDate totalHours totalLectures completedLectures totalMinutes completedMinutes",
-    );
+    const courses = await Course.find(filter)
+      .select(
+        "slug title emoji category priority instructor description notes defaultPracticeMultiplier status startDate targetDate totalHours totalLectures completedLectures totalMinutes completedMinutes",
+      )
+      .lean();
 
     // Ground-truth aggregation from CurriculumActivity so all lecture completions & additions ALWAYS reflect in Courses Hub
     try {
@@ -385,26 +439,39 @@ export async function getCourses(req, res, next) {
         for (const c of courses) {
           const s = statsMap.get(c.slug);
           if (s && s.actCount > 0) {
+            const nextTotalMin = Math.round(s.totalEffort);
+            const nextCompMin = Math.round(s.completedEffort);
+            const nextTotalHrs = Math.round((s.totalEffort / 60) * 10) / 10;
+
+            const changed =
+              c.totalLectures !== s.actCount ||
+              c.completedLectures !== s.completedCount ||
+              c.totalMinutes !== nextTotalMin ||
+              c.completedMinutes !== nextCompMin ||
+              c.totalHours !== nextTotalHrs;
+
             c.totalLectures = s.actCount;
             c.completedLectures = s.completedCount;
-            c.totalMinutes = Math.round(s.totalEffort);
-            c.completedMinutes = Math.round(s.completedEffort);
-            c.totalHours = Math.round((s.totalEffort / 60) * 10) / 10;
+            c.totalMinutes = nextTotalMin;
+            c.completedMinutes = nextCompMin;
+            c.totalHours = nextTotalHrs;
 
-            updates.push(
-              Course.updateOne(
-                { _id: c._id },
-                {
-                  $set: {
-                    totalLectures: s.actCount,
-                    completedLectures: s.completedCount,
-                    totalMinutes: Math.round(s.totalEffort),
-                    completedMinutes: Math.round(s.completedEffort),
-                    totalHours: Math.round((s.totalEffort / 60) * 10) / 10,
+            if (changed) {
+              updates.push(
+                Course.updateOne(
+                  { _id: c._id },
+                  {
+                    $set: {
+                      totalLectures: s.actCount,
+                      completedLectures: s.completedCount,
+                      totalMinutes: nextTotalMin,
+                      completedMinutes: nextCompMin,
+                      totalHours: nextTotalHrs,
+                    },
                   },
-                },
-              ),
-            );
+                ),
+              );
+            }
           }
         }
         if (updates.length > 0) {
@@ -478,12 +545,29 @@ export async function createCourse(req, res, next) {
       if (totalLecturesNum > 0 && (!existing.sections || existing.sections.length === 0)) {
         existing.totalLectures = totalLecturesNum;
       }
+      if (priority !== undefined && ["P1", "P2", "P3", "P4"].includes(priority)) {
+        existing.priority = priority;
+      }
       existing.status = "active";
       existing.updatedAt = new Date();
       await existing.save();
 
       // Ensure stats match ground-truth activities if any exist
       await syncCourseFromActivities(req.user.id, courseSlug);
+
+      if (existing.startDate && existing.targetDate) {
+        try {
+          await runCourseTimelineDistribution(req.user.id, existing);
+        } catch (genErr) {
+          console.warn("[createCourse restore] Timeline distribution notice:", genErr.message);
+        }
+      }
+
+      try {
+        await AllocationService.replanFrom(req.user.id, getTodayString());
+      } catch (replanErr) {
+        console.warn("[createCourse restore] Replan notice:", replanErr.message);
+      }
 
       return res.status(200).json({ success: true, course: existing, restored: true });
     }
@@ -494,7 +578,7 @@ export async function createCourse(req, res, next) {
       title: title.trim(),
       emoji: emoji && typeof emoji === "string" ? emoji.trim() : "📚",
       category: category || "course",
-      priority: ["P1", "P2", "P3"].includes(priority) ? priority : "P2",
+      priority: ["P1", "P2", "P3", "P4"].includes(priority) ? priority : "P2",
       instructor: instructor.trim(),
       description: description.trim(),
       notes: notes && typeof notes === "string" ? notes.trim() : "",
@@ -562,7 +646,7 @@ export async function updateCourse(req, res, next) {
     if (instructor !== undefined) course.instructor = instructor.trim();
     if (description !== undefined) course.description = description.trim();
     if (notes !== undefined) course.notes = notes.trim();
-    if (priority !== undefined && ["P1", "P2", "P3"].includes(priority))
+    if (priority !== undefined && ["P1", "P2", "P3", "P4"].includes(priority))
       course.priority = priority;
     const oldMultiplier = Number(course.defaultPracticeMultiplier) || 2;
     const newMultiplier =
@@ -1225,7 +1309,7 @@ export async function createCourseActivity(req, res, next) {
       actualMinutes: 0,
       remainingMinutes: estEffort,
       activityType: chosenType,
-      priority: ["P1", "P2", "P3"].includes(priority) ? priority : "P2",
+      priority: ["P1", "P2", "P3", "P4"].includes(priority) ? priority : "P2",
       deadline: deadline || null,
       notes: notes.trim(),
       status: "pending",
@@ -1483,8 +1567,8 @@ export async function commitCsvImport(req, res, next) {
       console.warn("Timeline auto-distribution warning on CSV commit:", distErr.message);
     }
 
-    // Keep parent course stats 100% synchronized
-    await syncCourseFromActivities(req.user.id, courseSlug);
+    // Keep parent course stats 100% synchronized and replan future daily targets
+    await syncCourseFromActivities(req.user.id, courseSlug, { triggerReplan: true });
 
     return res.json({ success: true, ...result, distribution });
   } catch (err) {

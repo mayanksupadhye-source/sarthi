@@ -580,17 +580,22 @@ export async function getFitnessQuote(req, res) {
 }
 
 // --- HABITS & ROUTINES ---
+const nightRoutineVerifiedUsers = new Set();
+
 export async function getHabits(req, res, next) {
   try {
     const date = req.query.date || new Date().toISOString().split("T")[0];
     await ensureNightRoutine(req.user.id);
-    const habits = await Habit.find({ userId: req.user.id, isActive: true });
-    const logs = await HabitLog.find({ userId: req.user.id, date });
+    const [habits, logs] = await Promise.all([
+      Habit.find({ userId: req.user.id, isActive: true }).lean(),
+      HabitLog.find({ userId: req.user.id, date }).select("habitId completed").lean(),
+    ]);
 
+    const logByHabitId = new Map(logs.map((l) => [l.habitId.toString(), l]));
     const habitStatuses = habits.map((h) => {
-      const log = logs.find((l) => l.habitId.toString() === h._id.toString());
+      const log = logByHabitId.get(h._id.toString());
       return {
-        ...h.toObject(),
+        ...h,
         isCompletedToday: Boolean(log && log.completed),
       };
     });
@@ -677,33 +682,55 @@ const NIGHT_ROUTINE = [
 ];
 
 async function ensureNightRoutine(userId) {
+  const key = userId ? String(userId) : "";
+  if (key && nightRoutineVerifiedUsers.has(key)) return;
+
+  const titles = NIGHT_ROUTINE.flatMap((s) => [s.title, ...s.aliases]);
+  const existingHabits = await Habit.find({
+    userId,
+    title: { $in: titles },
+  });
+  const byTitle = new Map(existingHabits.map((h) => [h.title, h]));
+
+  const ops = [];
   for (const step of NIGHT_ROUTINE) {
-    let habit = await Habit.findOne({
-      userId,
-      title: { $in: [step.title, ...step.aliases] },
-    });
+    let habit =
+      byTitle.get(step.title) ||
+      step.aliases.map((a) => byTitle.get(a)).find(Boolean);
     if (!habit) {
-      habit = await Habit.create({
-        userId,
-        title: step.title,
-        category: "night-routine",
-        timeOfDay: "night",
-        frequency: "daily",
-        isTrackable: true,
-      });
-    } else if (habit.title !== step.title) {
-      habit.title = step.title;
+      ops.push(
+        Habit.create({
+          userId,
+          title: step.title,
+          category: "night-routine",
+          timeOfDay: "night",
+          frequency: "daily",
+          durationMinutes: step.durationMinutes,
+          routineGroup: step.routineGroup,
+          groupDurationMinutes: step.groupDurationMinutes,
+          isTrackable: step.isTrackable,
+        }),
+      );
+      continue;
     }
-    habit.category = "night-routine";
-    habit.timeOfDay = "night";
-    habit.frequency = "daily";
-    habit.durationMinutes = step.durationMinutes;
-    habit.routineGroup = step.routineGroup;
-    habit.groupDurationMinutes = step.groupDurationMinutes;
+    if (habit.title !== step.title) habit.title = step.title;
+    if (habit.category !== "night-routine") habit.category = "night-routine";
+    if (habit.timeOfDay !== "night") habit.timeOfDay = "night";
+    if (habit.frequency !== "daily") habit.frequency = "daily";
+    if (habit.durationMinutes !== step.durationMinutes)
+      habit.durationMinutes = step.durationMinutes;
+    if (habit.routineGroup !== step.routineGroup)
+      habit.routineGroup = step.routineGroup;
+    if (habit.groupDurationMinutes !== step.groupDurationMinutes)
+      habit.groupDurationMinutes = step.groupDurationMinutes;
     if (habit.isTrackable === undefined || habit.isTrackable === null)
       habit.isTrackable = step.isTrackable;
-    await habit.save();
+    if (habit.isModified()) {
+      ops.push(habit.save());
+    }
   }
+  if (ops.length > 0) await Promise.all(ops);
+  if (key) nightRoutineVerifiedUsers.add(key);
 }
 
 export async function toggleHabitCheckin(req, res, next) {

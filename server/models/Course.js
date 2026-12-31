@@ -43,7 +43,7 @@ const courseSchema = new mongoose.Schema({
   title: { type: String, required: true },
   emoji: { type: String, default: "📚" },
   category: { type: String, default: "course", index: true }, // 'course', 'exploration', 'oratory', 'academic'
-  priority: { type: String, enum: ["P1", "P2", "P3"], default: "P2" },
+  priority: { type: String, enum: ["P1", "P2", "P3", "P4"], default: "P2" },
   instructor: { type: String, default: "" },
   description: { type: String, default: "" },
   notes: { type: String, default: "" },

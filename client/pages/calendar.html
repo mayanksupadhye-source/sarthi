@@ -3,10 +3,25 @@
   <head>
     <script src="../assets/js/route-guard.js"></script>
 
-<meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Calendar — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <script>
+      /* Early theme paint (no flash). Reads existing sarthi_theme key; never writes it. */
+      try {
+        var t = (localStorage.getItem("sarthi_theme") || "").trim().toLowerCase();
+        var r = document.documentElement;
+        if (t === "dark" || t === "night") r.setAttribute("data-theme", "dark");
+        else r.removeAttribute("data-theme");
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="../assets/css/variables.css" />
     <link rel="stylesheet" href="../assets/css/reset.css" />
     <link rel="stylesheet" href="../assets/css/typography.css" />
@@ -58,8 +73,8 @@
         opacity: 0.5;
       }
       .cal-day-cell.today {
-        background-color: #fffbeb;
-        border: 1px solid #fcd34d;
+        background-color: color-mix(in srgb, var(--c-hol) 15%, var(--bg-surface, #ffffff));
+        border: 1px solid var(--c-hol);
       }
       .cal-date-num {
         font-weight: 700;
@@ -86,27 +101,27 @@
         color: var(--color-p1);
       }
       .cal-event-pill.exam {
-        border-left-color: #dc2626;
-        background-color: #fee2e2;
-        color: #991b1b;
+        border-left-color: var(--c-exam);
+        background-color: color-mix(in srgb, var(--c-exam) 13%, transparent);
+        color: var(--c-exam);
         font-weight: 700;
       }
       .cal-event-pill.exam-prep {
-        border-left-color: #ea580c;
-        background-color: #ffedd5;
-        color: #9a3412;
+        border-left-color: var(--c-prep);
+        background-color: color-mix(in srgb, var(--c-prep) 13%, transparent);
+        color: var(--c-prep);
         font-weight: 600;
       }
       .cal-event-pill.assignment {
-        border-left-color: #7c3aed;
-        background-color: #f5f3ff;
-        color: #6d28d9;
+        border-left-color: var(--c-asg);
+        background-color: color-mix(in srgb, var(--c-asg) 13%, transparent);
+        color: var(--c-asg);
         font-weight: 600;
       }
       .cal-event-pill.slack {
-        border-left-color: #059669;
-        background-color: #ecfdf5;
-        color: #047857;
+        border-left-color: var(--c-ok);
+        background-color: color-mix(in srgb, var(--c-ok) 13%, transparent);
+        color: var(--c-ok);
         font-weight: 600;
       }
       @media (max-width: 768px) {
@@ -148,34 +163,98 @@
         }
       }
       .cal-event-pill.holiday {
-        border-left-color: #2563eb;
-        background-color: #eff6ff;
-        color: #1d4ed8;
+        border-left-color: var(--c-hol);
+        background-color: color-mix(in srgb, var(--c-hol) 13%, transparent);
+        color: var(--c-hol);
         font-weight: 600;
       }
       .cal-event-pill.lecture {
-        border-left-color: #0284c7;
-        background-color: #f0f9ff;
-        color: #0369a1;
+        border-left-color: var(--c-lec);
+        background-color: color-mix(in srgb, var(--c-lec) 13%, transparent);
+        color: var(--c-lec);
         font-weight: 600;
       }
       .cal-event-pill.hackathon {
-        border-left-color: #9333ea;
-        background-color: #faf5ff;
-        color: #7e22ce;
+        border-left-color: var(--c-hack);
+        background-color: color-mix(in srgb, var(--c-hack) 13%, transparent);
+        color: var(--c-hack);
         font-weight: 700;
       }
       .cal-day-cell {
         cursor: pointer;
-        transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
       }
       .cal-day-cell:hover {
-        background-color: #f8fafc;
+        background-color: color-mix(in srgb, var(--color-primary) 7%, var(--bg-surface, #ffffff));
       }
       .cal-day-cell.selected-day {
-        background-color: #f0fdf4 !important;
-        border: 2px solid #16a34a !important;
+        background-color: color-mix(in srgb, var(--c-ok) 14%, var(--bg-surface, #ffffff)) !important;
+        border: 2px solid var(--c-ok) !important;
         box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25);
+      }
+      .cal-view-switcher {
+        display: inline-flex;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--bg-canvas, #f1f5f9);
+        border: 1px solid var(--color-border);
+      }
+      .cal-view-btn {
+        border: none;
+        background: transparent;
+        color: var(--color-muted);
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 5px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .cal-view-btn.active {
+        background: var(--color-primary);
+        color: #ffffff;
+      }
+      .cal-week-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .cal-week-col {
+        background: var(--color-bg-paper);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        padding: 10px;
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        cursor: pointer;
+      }
+      .cal-week-col.today {
+        border-color: var(--c-hol);
+        background: color-mix(in srgb, var(--c-hol) 12%, var(--bg-surface, #ffffff));
+      }
+      .cal-week-col.selected-day {
+        border: 2px solid var(--c-ok);
+      }
+      .cal-day-focus-view {
+        background: var(--color-bg-paper);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        padding: 16px;
+      }
+      @media (max-width: 900px) {
+        .cal-week-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 520px) {
+        .cal-week-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
       }
       .month-target-bar {
         display: grid;
@@ -236,9 +315,507 @@
         background: var(--color-bg-paper);
         font-size: 0.875rem;
       }
+
+      /* ===== SARTHI visual layer: Divine Horizon (light) / Chakravyuha (dark) ===== */
+      :root {
+        --sx-bg1: #f8fbff;
+        --sx-bg2: #eaf5f2;
+        --sx-surface: rgba(255, 255, 255, 0.84);
+        --sx-surface-2: rgba(244, 249, 255, 0.9);
+        --sx-line: rgba(70, 80, 150, 0.14);
+        --sx-ink: #1f2433;
+        --sx-muted: #5d6580;
+        --sx-gold: #b8924a;
+        --sx-accent: #3b3f8f;
+        --sx-accent-soft: rgba(59, 63, 143, 0.1);
+        --sx-glow: rgba(184, 146, 74, 0.35);
+        --sx-shadow: 0 6px 24px -10px rgba(40, 50, 110, 0.22);
+        --sx-chakra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='none' stroke='%23b8924a' stroke-width='1'%3E%3Ccircle cx='200' cy='200' r='190'/%3E%3Ccircle cx='200' cy='200' r='150'/%3E%3Ccircle cx='200' cy='200' r='110'/%3E%3Ccircle cx='200' cy='200' r='70'/%3E%3Ccircle cx='200' cy='200' r='30'/%3E%3Cpath d='M200 10V390M10 200H390M66 66L334 334M334 66L66 334M200 10L200 390M105 35L295 365M295 35L105 365M35 105L365 295M365 105L35 295'/%3E%3C/svg%3E");
+        --sx-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 80Q150 20 300 80T600 80T900 80T1200 80V160H0Z' fill='%2394b8e8' fill-opacity='.14'/%3E%3Cpath d='M0 110Q150 60 300 110T600 110T900 110T1200 110V160H0Z' fill='%2388cdb8' fill-opacity='.16'/%3E%3C/svg%3E");
+      }
+      :root[data-theme="dark"],
+      html.dark,
+      html.dark-theme,
+      body.dark,
+      body.dark-theme,
+      body[data-theme="dark"] {
+        --sx-bg1: #0e0920;
+        --sx-bg2: #1b1236;
+        --sx-surface: rgba(34, 24, 64, 0.78);
+        --sx-surface-2: rgba(46, 33, 86, 0.82);
+        --sx-line: rgba(167, 139, 250, 0.2);
+        --sx-ink: #ece8f8;
+        --sx-muted: #a79fc6;
+        --sx-gold: #d4af6a;
+        --sx-accent: #b9a6ff;
+        --sx-accent-soft: rgba(167, 139, 250, 0.16);
+        --sx-glow: rgba(139, 92, 246, 0.45);
+        --sx-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.7);
+        --sx-chakra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='none' stroke='%23a78bfa' stroke-width='1'%3E%3Ccircle cx='200' cy='200' r='190'/%3E%3Ccircle cx='200' cy='200' r='150'/%3E%3Ccircle cx='200' cy='200' r='110'/%3E%3Ccircle cx='200' cy='200' r='70'/%3E%3Ccircle cx='200' cy='200' r='30'/%3E%3Cpath d='M200 10V390M10 200H390M66 66L334 334M334 66L66 334M105 35L295 365M295 35L105 365M35 105L365 295M365 105L35 295'/%3E%3C/svg%3E");
+        --sx-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 80Q150 20 300 80T600 80T900 80T1200 80V160H0Z' fill='%237c5cff' fill-opacity='.12'/%3E%3Cpath d='M0 110Q150 60 300 110T600 110T900 110T1200 110V160H0Z' fill='%23c084fc' fill-opacity='.08'/%3E%3C/svg%3E");
+      }
+      body {
+        font-family:
+          "Inter",
+          "Noto Sans Devanagari",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        color: var(--sx-ink);
+        background: var(--sx-bg1);
+        transition:
+          background-color 0.4s ease,
+          color 0.3s ease;
+      }
+      /* ambient layers (pure CSS, GPU transforms, no DOM changes) */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: -20%;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            40% 35% at 20% 15%,
+            var(--sx-accent-soft),
+            transparent 70%
+          ),
+          radial-gradient(45% 40% at 85% 25%, var(--sx-glow), transparent 72%),
+          linear-gradient(160deg, var(--sx-bg1), var(--sx-bg2));
+        opacity: 0.9;
+        animation: sxDrift 28s ease-in-out infinite alternate;
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        right: -18vmin;
+        top: 8vh;
+        width: 70vmin;
+        height: 70vmin;
+        z-index: 0;
+        pointer-events: none;
+        background: var(--sx-chakra) center/contain no-repeat;
+        opacity: 0.09;
+        animation: sxSpin 240s linear infinite;
+      }
+      html::after {
+        content: "";
+        position: fixed;
+        left: 0;
+        bottom: 0;
+        width: 200%;
+        height: 22vh;
+        z-index: 0;
+        pointer-events: none;
+        background: var(--sx-wave) 0 100%/50% 100% repeat-x;
+        animation: sxWave 40s linear infinite;
+      }
+      .app-layout {
+        position: relative;
+        z-index: 1;
+      }
+      @keyframes sxDrift {
+        to {
+          transform: translate3d(3%, 2%, 0) scale(1.05);
+        }
+      }
+      @keyframes sxSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes sxWave {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      @keyframes sxRise {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .page-container > * {
+        animation: sxRise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      .page-container > *:nth-child(2) {
+        animation-delay: 0.07s;
+      }
+      .page-container > *:nth-child(3) {
+        animation-delay: 0.14s;
+      }
+      .page-container > *:nth-child(4) {
+        animation-delay: 0.21s;
+      }
+      /* topbar & headings */
+      .app-topbar {
+        background: var(--sx-surface);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--sx-line);
+        box-shadow: 0 1px 0 var(--sx-glow);
+      }
+      .page-headline {
+        font-family: "Cinzel", Georgia, serif;
+        letter-spacing: 0.06em;
+        color: var(--sx-ink);
+      }
+      #currentMonthYearLabel {
+        font-family: "Cinzel", Georgia, serif;
+        font-size: clamp(1.05rem, 3.6vw, 1.6rem) !important;
+        letter-spacing: 0.05em;
+        color: var(--sx-ink);
+        position: relative;
+        padding-bottom: 6px;
+      }
+      #currentMonthYearLabel::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 1px;
+        background: linear-gradient(90deg, var(--sx-gold), transparent);
+      }
+      /* buttons */
+      .page-container .btn {
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.25s ease,
+          background-color 0.25s ease,
+          border-color 0.25s ease;
+      }
+      .page-container .btn:hover {
+        transform: translateY(-1px);
+      }
+      .page-container .btn:active {
+        transform: translateY(0) scale(0.98);
+      }
+      .page-container .btn-outline {
+        background: var(--sx-surface);
+        border-color: var(--sx-line);
+        color: var(--sx-ink);
+      }
+      .page-container .btn-outline:hover {
+        border-color: var(--sx-gold);
+        box-shadow: 0 0 0 3px var(--sx-accent-soft);
+      }
+      .page-container .btn:focus-visible,
+      .cal-day-cell:focus-visible {
+        outline: 2px solid var(--sx-gold);
+        outline-offset: 2px;
+      }
+      /* surfaces */
+      .month-target-bar,
+      .page-container .card {
+        background: var(--sx-surface);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--sx-line);
+        box-shadow: var(--sx-shadow);
+        border-radius: 14px;
+        position: relative;
+      }
+      .month-target-bar::before,
+      .page-container .card::before {
+        content: "";
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        top: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--sx-gold),
+          transparent
+        );
+        opacity: 0.7;
+      }
+      .target-stat-label,
+      .cal-header-cell {
+        color: var(--sx-muted);
+        letter-spacing: 0.08em;
+      }
+      .progress-bar-fill {
+        transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      /* calendar grid */
+      .calendar-grid {
+        background-color: var(--sx-line);
+        border-color: var(--sx-line);
+        border-radius: 14px;
+        box-shadow: var(--sx-shadow);
+      }
+      .cal-header-cell {
+        background: var(--sx-surface-2);
+      }
+      .cal-day-cell {
+        background: var(--sx-surface);
+        transition:
+          background-color 0.2s,
+          box-shadow 0.25s;
+      }
+      .cal-day-cell:hover {
+        background: var(--sx-surface-2);
+        box-shadow: inset 0 0 0 1px var(--sx-gold);
+      }
+      .cal-day-cell.other-month {
+        background: var(--sx-surface-2);
+        opacity: 0.45;
+      }
+      .cal-day-cell.today {
+        background:
+          linear-gradient(160deg, var(--sx-accent-soft), transparent 70%),
+          var(--sx-surface);
+        border: 1px solid var(--sx-gold);
+        box-shadow: inset 0 0 18px -6px var(--sx-glow);
+      }
+      .cal-day-cell.today .cal-date-num {
+        color: var(--sx-gold);
+      }
+      .cal-day-cell.selected-day {
+        background: var(--sx-accent-soft) !important;
+        border: 2px solid var(--sx-accent) !important;
+        box-shadow:
+          0 0 0 3px var(--sx-accent-soft),
+          0 0 22px -4px var(--sx-glow);
+      }
+      .cal-date-num {
+        color: var(--sx-ink);
+      }
+      .cal-event-pill {
+        border-radius: 4px;
+        transition: transform 0.15s ease;
+      }
+      .cal-event-pill:hover {
+        transform: translateX(2px);
+      }
+      .inspector-item {
+        border-radius: 10px;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .inspector-item:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--sx-shadow);
+      }
+      #dayScheduleInspector {
+        animation: sxRise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      /* ===== responsive ===== */
+      .page-container {
+        padding-bottom: max(var(--space-6, 24px), env(safe-area-inset-bottom));
+      }
+      @media (max-width: 768px) {
+        .page-container > .card-header {
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        .page-container .btn-sm {
+          min-height: 40px;
+        }
+        body::after {
+          width: 90vmin;
+          height: 90vmin;
+          opacity: 0.07;
+        }
+        .inspector-item {
+          padding: 10px !important;
+        }
+        #inspectorContent {
+          padding: var(--space-3, 12px) !important;
+        }
+      }
+      @media (max-width: 420px) {
+        .cal-day-cell:hover {
+          box-shadow: none;
+        }
+        #currentMonthYearLabel {
+          letter-spacing: 0.02em;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body::before,
+        body::after,
+        html::after,
+        .page-container > *,
+        #dayScheduleInspector {
+          animation: none !important;
+        }
+        .page-container .btn,
+        .cal-event-pill,
+        .inspector-item {
+          transition: none !important;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
+    <style>
+      html:root:root {
+        color-scheme: light;
+        --c-exam: light-dark(#a51d1d, #ffb0b0);
+        --c-prep: var(--accent-ember);
+        --c-asg: light-dark(#6d28d9, #d2c2ff);
+        --c-ok: var(--accent-green);
+        --c-hol: var(--accent-blue-deep);
+        --c-lec: light-dark(#075985, #8fd8ff);
+        --c-hack: light-dark(#7e22ce, #e2bcff);
+        --c-mut: var(--text-muted);
+        --sx-surface: color-mix(in srgb, var(--bg-surface) 86%, transparent);
+        --sx-surface-2: var(--bg-subtle);
+        --sx-line: var(--border-hairline);
+        --sx-ink: var(--text-ink);
+        --sx-muted: var(--text-muted);
+        --sx-gold: var(--accent-amber);
+        --sx-accent: var(--accent-blue);
+        --sx-accent-soft: var(--accent-blue-subtle);
+        --sx-glow: color-mix(in srgb, var(--gold) 35%, transparent);
+        --color-ink: var(--text-ink);
+        --color-muted: var(--text-muted);
+        --color-subtle: var(--text-subtle);
+        --color-primary: var(--accent-amber);
+        --color-border: var(--border-hairline);
+        --color-bg-paper: var(--bg-surface);
+        --color-bg-subtle: var(--bg-subtle);
+        --color-bg-base: var(--bg-subtle);
+      }
+      html:root:root[data-theme="dark"],
+      html:root:root[data-theme="night"] {
+        color-scheme: dark;
+      }
+      body[data-sarthi] {
+        background: transparent;
+        font-family: var(--font-body);
+      }
+      body::before,
+      html::after {
+        display: none;
+      }
+      body::after {
+        animation: none;
+        rotate: var(--turn, 0deg);
+      }
+      body[data-sarthi] :is(.page-headline, #currentMonthYearLabel) {
+        font-family: var(--font-display);
+      }
+      body[data-sarthi]
+        :is(
+          .cal-event-pill,
+          .cal-header-cell,
+          .badge,
+          .text-xs,
+          .cal-date-num
+        ) {
+        font-size: 12px !important;
+      }
+      body[data-sarthi] .btn {
+        min-height: 44px;
+      }
+      body[data-sarthi] .btn-primary {
+        color: light-dark(#fff, #170d36);
+        background: linear-gradient(
+            110deg,
+            var(--accent-blue) 40%,
+            var(--accent-blue-deep) 50%,
+            var(--accent-blue) 60%
+          )
+          0/250% 100%;
+        animation: sheen 6s linear infinite;
+      }
+      @keyframes sheen {
+        to {
+          background-position: -250% 0;
+        }
+      }
+      .pz {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+        gap: 16px;
+        align-items: center;
+        padding: 20px;
+        margin-bottom: 20px;
+        animation: none !important;
+        overflow: hidden;
+      }
+      .pz p {
+        margin: 0 0 6px;
+      }
+      .pz .l {
+        font: 600 clamp(1.1rem, 3vw, 1.6rem)/1.4 var(--font-display);
+      }
+      .pz svg {
+        width: 100%;
+        max-width: 520px;
+        justify-self: end;
+        overflow: visible;
+      }
+      .pz g {
+        transition: transform 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+      }
+      .pz .st {
+        cursor: pointer;
+        outline: none;
+      }
+      .pz .st circle {
+        fill: var(--text-subtle);
+      }
+      .pz .has circle {
+        fill: var(--gold);
+        filter: drop-shadow(0 0 6px var(--gold));
+      }
+      .pz .st:focus-visible rect,
+      .pz .sel rect {
+        stroke: var(--border-focus);
+      }
+      .door {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 50%;
+        pointer-events: none;
+        background: linear-gradient(
+          90deg,
+          var(--bg-subtle),
+          var(--bg-elevated)
+        );
+        border: 2px solid var(--gold);
+        z-index: 3;
+      }
+      #dayScheduleInspector {
+        overflow: hidden;
+      }
+      #inspectorContent > .text-subtle::before {
+        content: "✦";
+        display: block;
+        font-size: 32px;
+        color: var(--gold);
+        animation: breathe 4s ease-in-out infinite;
+      }
+      @keyframes breathe {
+        50% {
+          opacity: 0.35;
+          transform: scale(1.2);
+        }
+      }
+      @media (max-width: 768px) {
+        .pz {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 14px;
+        }
+        body[data-sarthi] .calendar-grid {
+          min-width: 560px;
+        }
+      }
     </style>
   </head>
-  <body>
+  <body data-sarthi="calendar">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -252,13 +829,28 @@
         </header>
 
         <div class="page-container">
-          <!-- Month Navigation -->
+          <section class="card pz">
+            <div>
+              <p class="l">Every date is a door. Walk through this one.</p>
+              <p class="sarthi-verse" lang="sa">
+                नेहाभिक्रमनाशोऽस्ति प्रत्यवायो न विद्यते
+              </p>
+              <p class="text-subtle text-xs">Gita 2.40</p>
+              <p id="pzCount" aria-live="polite"></p>
+            </div>
+            <svg
+              id="pzSky"
+              viewBox="0 0 350 264"
+              aria-label="Constellation of this month"
+            ></svg>
+          </section>
+          <!-- Month / Week / Day Navigation -->
           <div
             class="card-header"
-            style="border: none; padding: 0; margin-bottom: var(--space-4)"
+            style="border: none; padding: 0; margin-bottom: var(--space-4); flex-wrap: wrap; gap: 10px;"
           >
             <div
-              style="display: flex; align-items: center; gap: var(--space-4)"
+              style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;"
             >
               <button id="prevMonthBtn" class="btn btn-outline btn-sm">
                 ← Prev
@@ -270,21 +862,51 @@
                 Next →
               </button>
             </div>
-            <button id="todayBtn" class="btn btn-outline btn-sm">
-              Jump to Today
-            </button>
+            <div style="display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;">
+              <div class="cal-view-switcher" role="group" aria-label="Calendar view mode">
+                <button type="button" class="cal-view-btn active" data-cal-view="month">Month</button>
+                <button type="button" class="cal-view-btn" data-cal-view="week">Week</button>
+                <button type="button" class="cal-view-btn" data-cal-view="day">Day</button>
+              </div>
+              <button id="todayBtn" class="btn btn-outline btn-sm">
+                Jump to Today
+              </button>
+            </div>
+          </div>
+
+          <!-- Independent Visible Academic Planning Range (does not alter tasks or attendance timetable) -->
+          <div id="calendarRangeBar" class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;margin-bottom:var(--space-4);">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <strong style="font-size:0.85rem;">Planning Range:</strong>
+              <input type="date" id="calRangeStartInput" class="form-input" style="width:auto;padding:5px 8px;font-size:0.82rem;" aria-label="Calendar start date" />
+              <span class="text-subtle text-xs">to</span>
+              <input type="date" id="calRangeEndInput" class="form-input" style="width:auto;padding:5px 8px;font-size:0.82rem;" aria-label="Calendar end date" />
+              <button type="button" id="calRangeApplyBtn" class="btn btn-primary btn-sm">Apply Range</button>
+              <button type="button" id="calRangeResetBtn" class="btn btn-outline btn-sm">Reset Default</button>
+            </div>
+            <span id="calCollegeHoursHint" class="text-subtle text-xs"></span>
           </div>
 
           <!-- Whole Month Target Summary Bar -->
-          <div id="monthTargetSummaryBar" class="month-target-bar" style="display: none;">
+          <div
+            id="monthTargetSummaryBar"
+            class="month-target-bar"
+            style="display: none"
+          >
             <div class="target-stat">
               <span class="target-stat-label">📚 Lectures Target</span>
               <div class="target-stat-val">
                 <span id="targetSummaryLectures">0 / 0</span>
-                <span class="target-stat-sub" id="targetSummaryLecturesPct">(0%)</span>
+                <span class="target-stat-sub" id="targetSummaryLecturesPct"
+                  >(0%)</span
+                >
               </div>
               <div class="progress-bar-container">
-                <div class="progress-bar-fill" id="targetSummaryLecturesBar" style="width: 0%;"></div>
+                <div
+                  class="progress-bar-fill"
+                  id="targetSummaryLecturesBar"
+                  style="width: 0%"
+                ></div>
               </div>
             </div>
 
@@ -292,10 +914,16 @@
               <span class="target-stat-label">⏱️ Study Hours</span>
               <div class="target-stat-val">
                 <span id="targetSummaryHours">0h / 0h</span>
-                <span class="target-stat-sub" id="targetSummaryHoursPct">(0%)</span>
+                <span class="target-stat-sub" id="targetSummaryHoursPct"
+                  >(0%)</span
+                >
               </div>
               <div class="progress-bar-container">
-                <div class="progress-bar-fill" id="targetSummaryHoursBar" style="width: 0%; background: #0284c7;"></div>
+                <div
+                  class="progress-bar-fill"
+                  id="targetSummaryHoursBar"
+                  style="width: 0%; background: var(--c-lec)"
+                ></div>
               </div>
             </div>
 
@@ -305,7 +933,11 @@
                 <span id="targetSummaryCourses">0</span>
                 <span class="target-stat-sub">in progress</span>
               </div>
-              <div class="text-xs text-muted" style="margin-top: 4px;" id="targetSummaryStatusNote">
+              <div
+                class="text-xs text-muted"
+                style="margin-top: 4px"
+                id="targetSummaryStatusNote"
+              >
                 Pacing balanced with exams & rest days
               </div>
             </div>
@@ -313,6 +945,7 @@
 
           <!-- Calendar Month Grid -->
           <div
+            id="calendarMonthScroll"
             class="calendar-scroll"
             role="region"
             aria-label="Scrollable monthly calendar"
@@ -327,9 +960,15 @@
               <div class="cal-header-cell">Sat</div>
             </div>
           </div>
+          <div id="calendarWeekView" class="cal-week-grid" style="display: none;"></div>
+          <div id="calendarDayView" class="cal-day-focus-view" style="display: none;"></div>
 
           <!-- Interactive Day Schedule Inspector -->
-          <div class="card" id="dayScheduleInspector" style="margin-top: var(--space-6); display: none;">
+          <div
+            class="card"
+            id="dayScheduleInspector"
+            style="margin-top: var(--space-6); display: none"
+          >
             <div
               class="card-header"
               style="
@@ -343,26 +982,94 @@
               "
             >
               <div>
-                <div style="display: flex; align-items: center; gap: var(--space-2);">
-                  <h3 id="inspectorDateHeading" style="margin: 0; font-size: 1.125rem;">Schedule for ...</h3>
-                  <div id="inspectorBadges" style="display: flex; gap: 4px; flex-wrap: wrap;"></div>
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: var(--space-2);
+                  "
+                >
+                  <h3
+                    id="inspectorDateHeading"
+                    style="margin: 0; font-size: 1.125rem"
+                  >
+                    Schedule for ...
+                  </h3>
+                  <div
+                    id="inspectorBadges"
+                    style="display: flex; gap: 4px; flex-wrap: wrap"
+                  ></div>
                 </div>
-                <div id="inspectorDateSubheading" class="text-subtle text-xs" style="margin-top: 4px;">
+                <div
+                  id="inspectorDateSubheading"
+                  class="text-subtle text-xs"
+                  style="margin-top: 4px"
+                >
                   Detailed chronological allocation for this date.
                 </div>
               </div>
-              <div style="display: flex; gap: var(--space-2); align-items: center;">
-                <button id="inspectorOpenTodayBtn" class="btn btn-primary btn-sm">
+              <div
+                style="display: flex; gap: var(--space-2); align-items: center"
+              >
+                <button
+                  id="inspectorOpenTodayBtn"
+                  class="btn btn-primary btn-sm"
+                >
                   ⚡ Open in Today Execution
                 </button>
-                <button id="inspectorCloseBtn" class="btn btn-outline btn-sm" aria-label="Close Inspector">
+                <button
+                  id="inspectorCloseBtn"
+                  class="btn btn-outline btn-sm"
+                  aria-label="Close Inspector"
+                >
                   ✕
                 </button>
               </div>
             </div>
-            <div id="inspectorContent" style="padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2);">
+            <div
+              id="inspectorContent"
+              style="
+                padding: var(--space-4);
+                display: flex;
+                flex-direction: column;
+                gap: var(--space-2);
+              "
+            >
               <!-- Populated dynamically -->
             </div>
+            <form
+              id="inspectorQuickTaskForm"
+              style="
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                padding: 0 var(--space-4) var(--space-4);
+                border-top: 1px solid var(--color-border);
+                padding-top: var(--space-3);
+              "
+            >
+              <input
+                type="text"
+                id="inspectorQuickTaskTitle"
+                class="form-input"
+                placeholder="Quick add task for this date..."
+                style="flex: 1 1 200px;"
+                required
+              />
+              <select
+                id="inspectorQuickTaskPriority"
+                class="form-select"
+                style="width: auto; min-width: 96px;"
+                aria-label="Quick task priority"
+              >
+                <option value="P2">P2</option>
+                <option value="P1">P1 (Urgent)</option>
+                <option value="P3">P3</option>
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">
+                + Add Task
+              </button>
+            </form>
           </div>
         </div>
       </main>
@@ -388,7 +1095,25 @@
 
       let currentYear = 2026;
       let currentMonth = 10; // 0-indexed: 10 is November
+      let currentView = "month";
       let selectedDate = null;
+
+      function shiftUtcDateStr(dateStr, deltaDays) {
+        const [y, m, d] = String(dateStr).split("-").map(Number);
+        const dt = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + deltaDays));
+        return dt.toISOString().slice(0, 10);
+      }
+
+      function getWeekDates(anchorDateStr) {
+        const [y, m, d] = String(anchorDateStr).split("-").map(Number);
+        const anchor = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+        const dow = anchor.getUTCDay();
+        const start = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) - dow));
+        return Array.from({ length: 7 }, (_, i) => {
+          const cur = new Date(start.getTime() + i * 86400000);
+          return cur.toISOString().slice(0, 10);
+        });
+      }
       let tasksMap = {};
       let examsMap = {};
       let prepDatesMap = {};
@@ -410,24 +1135,30 @@
         const dayExc = exceptionsMap[dateStr];
         let profileKey = null;
         if (dayActivation) profileKey = dayActivation.profileId;
-        else if (dayExc && dayExc.templateOverride) profileKey = dayExc.templateOverride;
-        else if (dayPlan && dayPlan.activeProfile) profileKey = dayPlan.activeProfile;
+        else if (dayExc && dayExc.templateOverride)
+          profileKey = dayExc.templateOverride;
+        else if (dayPlan && dayPlan.activeProfile)
+          profileKey = dayPlan.activeProfile;
         else {
           const [y, m, d] = dateStr.split("-").map(Number);
           const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-          profileKey = dow === 0 ? "sunday" : dow === 6 ? "saturday" : "weekday";
+          profileKey =
+            dow === 0 ? "sunday" : dow === 6 ? "saturday" : "weekday";
         }
         const tmpl = templatesMap[profileKey];
         if (!tmpl || !Array.isArray(tmpl.blocks)) return [];
         return tmpl.blocks.filter(
-          (b) => b.category === "academics" || b.courseSlug === "academics" || b.blockType === "academics"
+          (b) =>
+            b.category === "academics" ||
+            b.courseSlug === "academics" ||
+            b.blockType === "academics",
         );
       }
 
       async function init() {
+        renderLayout("calendar");
         const user = await checkAuth();
         if (!user) return;
-        renderLayout("calendar");
 
         const today = new Date();
         currentYear = today.getFullYear();
@@ -475,7 +1206,9 @@
             });
 
             (res.curriculumActivities || []).forEach((a) => {
-              const d = a.scheduledDate || (a.completedDate ? a.completedDate.slice(0, 10) : null);
+              const d =
+                a.scheduledDate ||
+                (a.completedDate ? a.completedDate.slice(0, 10) : null);
               if (d) {
                 activitiesMap[d] = activitiesMap[d] || [];
                 activitiesMap[d].push(a);
@@ -484,13 +1217,15 @@
 
             (res.hackathons || []).forEach((h) => {
               if (h.startDate && h.endDate) {
-                let cur = new Date(h.startDate);
-                const end = new Date(h.endDate);
+                const [y1, m1, d1] = h.startDate.split("-").map(Number);
+                const [y2, m2, d2] = h.endDate.split("-").map(Number);
+                let cur = new Date(Date.UTC(y1, m1 - 1, d1));
+                const end = new Date(Date.UTC(y2, m2 - 1, d2));
                 while (cur <= end) {
                   const dStr = cur.toISOString().slice(0, 10);
                   hackathonsMap[dStr] = hackathonsMap[dStr] || [];
                   hackathonsMap[dStr].push(h);
-                  cur.setDate(cur.getDate() + 1);
+                  cur.setUTCDate(cur.getUTCDate() + 1);
                 }
               } else if (h.startDate) {
                 hackathonsMap[h.startDate] = hackathonsMap[h.startDate] || [];
@@ -499,10 +1234,13 @@
             });
 
             (res.tasks || []).forEach((t) => {
-              const d = t.scheduledDate || t.deadline;
-              if (d) {
-                tasksMap[d] = tasksMap[d] || [];
-                tasksMap[d].push(t);
+              if (t.scheduledDate) {
+                tasksMap[t.scheduledDate] = tasksMap[t.scheduledDate] || [];
+                tasksMap[t.scheduledDate].push(t);
+              }
+              if (t.deadline && t.deadline !== t.scheduledDate) {
+                tasksMap[t.deadline] = tasksMap[t.deadline] || [];
+                tasksMap[t.deadline].push({ ...t, _isDeadlineMarker: true });
               }
             });
 
@@ -588,15 +1326,166 @@
           activeCoursesCount = 0,
         } = monthTargetSummary;
 
-        document.getElementById("targetSummaryLectures").textContent = `${completedLectures} / ${plannedLectures}`;
-        document.getElementById("targetSummaryLecturesPct").textContent = `(${lectureCompletionRate}%)`;
-        document.getElementById("targetSummaryLecturesBar").style.width = `${Math.min(100, lectureCompletionRate)}%`;
+        document.getElementById("targetSummaryLectures").textContent =
+          `${completedLectures} / ${plannedLectures}`;
+        document.getElementById("targetSummaryLecturesPct").textContent =
+          `(${lectureCompletionRate}%)`;
+        document.getElementById("targetSummaryLecturesBar").style.width =
+          `${Math.min(100, lectureCompletionRate)}%`;
 
-        document.getElementById("targetSummaryHours").textContent = `${completedHours}h / ${plannedHours}h`;
-        document.getElementById("targetSummaryHoursPct").textContent = `(${hourCompletionRate}%)`;
-        document.getElementById("targetSummaryHoursBar").style.width = `${Math.min(100, hourCompletionRate)}%`;
+        document.getElementById("targetSummaryHours").textContent =
+          `${completedHours}h / ${plannedHours}h`;
+        document.getElementById("targetSummaryHoursPct").textContent =
+          `(${hourCompletionRate}%)`;
+        document.getElementById("targetSummaryHoursBar").style.width =
+          `${Math.min(100, hourCompletionRate)}%`;
 
-        document.getElementById("targetSummaryCourses").textContent = String(activeCoursesCount);
+        document.getElementById("targetSummaryCourses").textContent =
+          String(activeCoursesCount);
+      }
+
+      function buildDayPills(dateKey, todayStr) {
+        const dayTasks = tasksMap[dateKey] || [];
+        const dayExams = examsMap[dateKey] || [];
+        const dayPreps = prepDatesMap[dateKey] || [];
+        const dayAssignments = assignmentsMap[dateKey] || [];
+        const daySlack = slackDaysMap[dateKey];
+        const dayExc = exceptionsMap[dateKey];
+        const dayHackathons = hackathonsMap[dateKey] || [];
+        const dayActs = activitiesMap[dateKey] || [];
+        const dayPlan = dailyPlansMap[dateKey];
+        const dayActivation = activationsMap[dateKey];
+        const activeProfile = dayActivation
+          ? dayActivation.profileId
+          : dayPlan?.activeProfile;
+        const isConfirmed = Boolean(
+          dayActivation || dayExc || dayPlan?.isConfirmedSchedule,
+        );
+
+        const allPills = [];
+
+        if (
+          activeProfile &&
+          !["weekday", "saturday", "sunday"].includes(activeProfile)
+        ) {
+          const isExam = activeProfile === "exam";
+          const icon = isExam
+            ? "🎓 "
+            : activeProfile === "holiday"
+              ? "🏖️ "
+              : "📅 ";
+          const label = isExam
+            ? "Exam Schedule"
+            : escapeHtml(String(activeProfile).toUpperCase());
+          allPills.push(
+            `<div class="cal-event-pill ${isExam ? "exam" : "holiday"}" style="font-weight: 700;" title="Active Timetable Profile: ${escapeHtml(activeProfile)}">${icon}${label}</div>`,
+          );
+        } else if (!isConfirmed && dateKey >= todayStr) {
+          allPills.push(
+            `<div class="cal-event-pill" style="background: transparent; color: var(--c-mut); border: 1px dashed var(--c-mut); font-size: 0.68rem;" title="Schedule assumed from default timetable">Assumed default</div>`,
+          );
+        }
+
+        if (daySlack) {
+          allPills.push(
+            `<div class="cal-event-pill slack" title="Slack Day">🌿 Slack Day</div>`,
+          );
+        }
+        if (dayExc) {
+          const excText = escapeHtml(
+            String(dayExc.exceptionType || "Holiday").replace(/_/g, " "),
+          );
+          allPills.push(
+            `<div class="cal-event-pill holiday" title="Schedule Override">🎯 ${excText}</div>`,
+          );
+        }
+
+        dayHackathons.forEach((h) => {
+          const name = escapeHtml(h.name || "Hackathon");
+          allPills.push(
+            `<div class="cal-event-pill hackathon" title="Hackathon Sprint: ${name}">🚀 ${name}</div>`,
+          );
+        });
+
+        dayExams.forEach((e) => {
+          const timeStr = e.startTime ? ` @ ${formatTime12(e.startTime)}` : "";
+          const name = escapeHtml(e.subjectName || "Exam");
+          const etype = escapeHtml(e.examType || "");
+          allPills.push(
+            `<div class="cal-event-pill exam" title="${name} (${etype})${escapeHtml(timeStr)}">🎓 ${name} (${etype})${escapeHtml(timeStr)}</div>`,
+          );
+        });
+
+        dayPreps.forEach((p) => {
+          const name = escapeHtml(p.subjectName || "Subject");
+          allPills.push(
+            `<div class="cal-event-pill exam-prep" title="Prep: ${name}">📖 Prep: ${name}</div>`,
+          );
+        });
+
+        dayAssignments.forEach((a) => {
+          const title = escapeHtml(a.title || "Assignment");
+          allPills.push(
+            `<div class="cal-event-pill assignment" title="Due: ${title}">📝 Due: ${title}</div>`,
+          );
+        });
+
+        if (
+          dayPlan &&
+          Array.isArray(dayPlan.coursePlans) &&
+          dayPlan.coursePlans.length > 0
+        ) {
+          dayPlan.coursePlans.forEach((cp) => {
+            const prefix =
+              cp.category === "oratory"
+                ? "🎙️ "
+                : cp.category === "exploration"
+                  ? "⚡ "
+                  : "📚 ";
+            const carryBadge =
+              cp.carryoverMin > 0 ? ` (+${cp.carryoverMin}m carryover)` : "";
+            const title = escapeHtml(cp.courseTitle || cp.courseSlug || "Course");
+            const startPos = escapeHtml(cp.startPosition || "");
+            const endPos = escapeHtml(cp.endPosition || "");
+            allPills.push(
+              `<div class="cal-event-pill lecture" style="background: color-mix(in srgb,var(--c-lec) 13%,transparent); color: var(--c-lec); border: 1px solid var(--c-lec);" title="${title}: ${Number(cp.effortMinTarget || 0)}m effort · ${startPos} ➔ ${endPos}${escapeHtml(carryBadge)}">${prefix}${title} (${endPos}, ${Number(cp.effortMinTarget || 0)}m)</div>`,
+            );
+          });
+        } else if (!dayPlan && activeProfile !== "exam" && dayActs.length > 0) {
+          const actsByCourse = {};
+          dayActs.forEach((act) => {
+            const slug = act.courseSlug || "general";
+            if (!actsByCourse[slug]) actsByCourse[slug] = [];
+            actsByCourse[slug].push(act);
+          });
+          Object.entries(actsByCourse).forEach(([slug, acts]) => {
+            const c = coursesMap[slug];
+            const prefix = c ? `${escapeHtml(c.emoji || "📚")} ` : "📚 ";
+            const totalMins = acts.reduce(
+              (acc, a) =>
+                acc + (a.allocatedMinutes || a.totalEffortMinutes || 30),
+              0,
+            );
+            const title = escapeHtml(c ? c.title : acts[0].title);
+            const allDone = acts.every((a) => a.status === "completed");
+            allPills.push(
+              `<div class="cal-event-pill lecture" title="${title} (${acts.length} items, ${totalMins}m)">${allDone ? "✓ " : ""}${prefix}${title} (${acts.length} items, ${totalMins}m)</div>`,
+            );
+          });
+        }
+
+        dayTasks
+          .filter((t) => t.category !== "academic")
+          .forEach((t) => {
+            const p1Class = t.priority === "P1" ? "p1" : "";
+            const title = escapeHtml(t.title || "Task");
+            const prefix = t._isDeadlineMarker ? "⏰ Due: " : t.status === "completed" ? "✓ " : "";
+            allPills.push(
+              `<div class="cal-event-pill ${p1Class}" title="${title}">${prefix}${title}</div>`,
+            );
+          });
+
+        return allPills;
       }
 
       function renderCalendar() {
@@ -616,10 +1505,95 @@
           "November",
           "December",
         ];
+        const todayStr = getTodayString();
+        const anchorDate = selectedDate || todayStr;
+        const monthScroll = document.getElementById("calendarMonthScroll");
+        const weekEl = document.getElementById("calendarWeekView");
+        const dayEl = document.getElementById("calendarDayView");
+        const grid = document.getElementById("calendarGrid");
+
+        document.querySelectorAll(".cal-view-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.calView === currentView);
+        });
+
+        if (currentView === "week") {
+          if (monthScroll) monthScroll.style.display = "none";
+          if (dayEl) dayEl.style.display = "none";
+          if (weekEl) {
+            weekEl.style.display = "grid";
+            const weekDates = getWeekDates(anchorDate);
+            document.getElementById("currentMonthYearLabel").textContent =
+              `Week of ${weekDates[0]} → ${weekDates[6]}`;
+            weekEl.innerHTML = weekDates
+              .map((dk) => {
+                const dt = new Date(`${dk}T00:00:00Z`);
+                const label = dt.toLocaleDateString("en-US", {
+                  timeZone: "UTC",
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                });
+                const pills = buildDayPills(dk, todayStr);
+                return `
+                  <div class="cal-week-col ${dk === todayStr ? "today" : ""} ${dk === selectedDate ? "selected-day" : ""}" data-week-date="${dk}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--color-border);padding-bottom:6px;">
+                      <strong>${escapeHtml(label)}</strong>
+                      <span class="text-xs text-subtle">${pills.length}</span>
+                    </div>
+                    ${pills.length ? pills.join("") : '<div class="text-xs text-subtle">Open day</div>'}
+                  </div>
+                `;
+              })
+              .join("");
+
+            weekEl.querySelectorAll("[data-week-date]").forEach((col) => {
+              col.addEventListener("click", () => {
+                selectedDate = col.dataset.weekDate;
+                renderCalendar();
+              });
+            });
+          }
+          if (selectedDate) renderDayInspector(selectedDate);
+          return;
+        }
+
+        if (currentView === "day") {
+          if (monthScroll) monthScroll.style.display = "none";
+          if (weekEl) weekEl.style.display = "none";
+          if (dayEl) {
+            dayEl.style.display = "block";
+            const dt = new Date(`${anchorDate}T00:00:00Z`);
+            document.getElementById("currentMonthYearLabel").textContent =
+              dt.toLocaleDateString("en-US", {
+                timeZone: "UTC",
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+              });
+            const pills = buildDayPills(anchorDate, todayStr);
+            dayEl.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <strong>Timeline Overview for ${escapeHtml(anchorDate)}</strong>
+                <span class="badge badge-primary">${pills.length} items</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                ${pills.length ? pills.join("") : '<div class="text-sm text-muted">No events scheduled for this day yet. Use the Day Inspector below to add tasks.</div>'}
+              </div>
+            `;
+          }
+          selectedDate = anchorDate;
+          renderDayInspector(selectedDate);
+          return;
+        }
+
+        if (monthScroll) monthScroll.style.display = "";
+        if (weekEl) weekEl.style.display = "none";
+        if (dayEl) dayEl.style.display = "none";
+
         document.getElementById("currentMonthYearLabel").textContent =
           `${monthNames[currentMonth]} ${currentYear}`;
 
-        const grid = document.getElementById("calendarGrid");
         grid.innerHTML = `
         <div class="cal-header-cell">Sun</div>
         <div class="cal-header-cell">Mon</div>
@@ -636,9 +1610,7 @@
           currentMonth + 1,
           0,
         ).getDate();
-        const todayStr = getTodayString();
 
-        // Pad previous month days
         const daysInPrevMonth = new Date(
           currentYear,
           currentMonth,
@@ -649,7 +1621,6 @@
           grid.innerHTML += `<div class="cal-day-cell other-month"><div class="cal-date-num">${dayNum}</div></div>`;
         }
 
-        // Current month days
         for (let d = 1; d <= daysInMonth; d++) {
           const monthPad = String(currentMonth + 1).padStart(2, "0");
           const dayPad = String(d).padStart(2, "0");
@@ -657,90 +1628,7 @@
 
           const isToday = dateKey === todayStr;
           const isSelected = dateKey === selectedDate;
-          const dayTasks = tasksMap[dateKey] || [];
-          const dayExams = examsMap[dateKey] || [];
-          const dayPreps = prepDatesMap[dateKey] || [];
-          const dayAssignments = assignmentsMap[dateKey] || [];
-          const daySlack = slackDaysMap[dateKey];
-          const dayExc = exceptionsMap[dateKey];
-          const dayHackathons = hackathonsMap[dateKey] || [];
-          const dayActs = activitiesMap[dateKey] || [];
-
-          const allPills = [];
-
-          // Authoritative Server-Allocated Course Plans (Direct API data, NO client calculation)
-          const dayPlan = dailyPlansMap[dateKey];
-
-          // Show activated timetable profile name if date is inside an activated range, or "Assumed" if beyond confirmed ranges
-          const dayActivation = activationsMap[dateKey];
-          const activeProfile = dayActivation ? dayActivation.profileId : dayPlan?.activeProfile;
-          const isConfirmed = Boolean(dayActivation || dayExc || dayPlan?.isConfirmedSchedule);
-          if (activeProfile && !["weekday", "saturday", "sunday"].includes(activeProfile)) {
-            const isExam = activeProfile === "exam";
-            const icon = isExam ? "🎓 " : activeProfile === "holiday" ? "🏖️ " : "📅 ";
-            const label = isExam ? "Exam Schedule" : String(activeProfile).toUpperCase();
-            allPills.push(`<div class="cal-event-pill ${isExam ? 'exam' : 'holiday'}" style="font-weight: 700;" title="Active Timetable Profile: ${activeProfile}">${icon}${label}</div>`);
-          } else if (!isConfirmed && dateKey >= todayStr) {
-            allPills.push(`<div class="cal-event-pill" style="background: rgba(100, 116, 139, 0.08); color: #64748b; border: 1px dashed rgba(100, 116, 139, 0.35); font-size: 0.68rem;" title="Schedule assumed from weekday/Sat/Sun defaults, not yet confirmed">Assumed default</div>`);
-          }
-
-          if (daySlack) {
-            allPills.push(`<div class="cal-event-pill slack" title="Slack Day">🌿 Slack Day</div>`);
-          }
-          if (dayExc) {
-            allPills.push(`<div class="cal-event-pill holiday" title="Schedule Override">🎯 ${String(dayExc.exceptionType || "Holiday").replace("_", " ")}</div>`);
-          }
-
-          dayHackathons.forEach((h) => {
-            allPills.push(`<div class="cal-event-pill hackathon" title="Hackathon Sprint">🚀 ${h.name}</div>`);
-          });
-
-          dayExams.forEach((e) => {
-            const timeStr = e.startTime
-              ? ` @ ${formatTime12(e.startTime)}`
-              : "";
-            allPills.push(`<div class="cal-event-pill exam" title="${e.subjectName} (${e.examType})${timeStr}">🎓 ${e.subjectName} (${e.examType})${timeStr}</div>`);
-          });
-
-          dayPreps.forEach((p) => {
-            allPills.push(`<div class="cal-event-pill exam-prep" title="Prep: ${p.subjectName}">📖 Prep: ${p.subjectName}</div>`);
-          });
-
-          dayAssignments.forEach((a) => {
-            allPills.push(`<div class="cal-event-pill assignment" title="Due: ${a.title}">📝 Due: ${a.title}</div>`);
-          });
-
-          if (dayPlan && Array.isArray(dayPlan.coursePlans) && dayPlan.coursePlans.length > 0) {
-            dayPlan.coursePlans.forEach((cp) => {
-              const prefix = cp.category === "oratory" ? "🎙️ " : cp.category === "exploration" ? "⚡ " : "📚 ";
-              const carryBadge = cp.carryoverMin > 0 ? ` (+${cp.carryoverMin}m carryover)` : "";
-              allPills.push(`<div class="cal-event-pill lecture" style="background: rgba(14, 165, 233, 0.12); color: #0284c7; border: 1px solid rgba(14, 165, 233, 0.4);" title="${cp.courseTitle}: ${cp.effortMinTarget}m effort (${cp.lectureMinTarget}m lecture) · ${cp.startPosition} ➔ ${cp.endPosition}${carryBadge}">
-                ${prefix}${cp.courseTitle} (${cp.endPosition}, ${cp.effortMinTarget}m)
-              </div>`);
-            });
-          } else if (!dayPlan && activeProfile !== "exam" && dayActs.length > 0) {
-            // Group fallback activities by course so individual sub-tasks don't spam +22 MORE
-            const actsByCourse = {};
-            dayActs.forEach((act) => {
-              const slug = act.courseSlug || "general";
-              if (!actsByCourse[slug]) actsByCourse[slug] = [];
-              actsByCourse[slug].push(act);
-            });
-            Object.entries(actsByCourse).forEach(([slug, acts]) => {
-              const c = coursesMap[slug];
-              const prefix = c ? `${c.emoji || "📚"} ` : "📚 ";
-              const totalMins = acts.reduce((acc, a) => acc + (a.allocatedMinutes || a.totalEffortMinutes || 30), 0);
-              const title = c ? c.title : acts[0].title;
-              const allDone = acts.every((a) => a.status === "completed");
-              allPills.push(`<div class="cal-event-pill lecture" title="${prefix}${title} (${acts.length} items, ${totalMins}m)">${allDone ? "✓ " : ""}${prefix}${title} (${acts.length} items, ${totalMins}m)</div>`);
-            });
-          }
-
-          // Tasks (skip academic checklist tasks already rendered above)
-          dayTasks.filter((t) => t.category !== "academic").forEach((t) => {
-            const p1Class = t.priority === "P1" ? "p1" : "";
-            allPills.push(`<div class="cal-event-pill ${p1Class}" title="${t.title}">${t.title}</div>`);
-          });
+          const allPills = buildDayPills(dateKey, todayStr);
 
           const MAX_VISIBLE_PILLS = 3;
           let eventsHtml = allPills.slice(0, MAX_VISIBLE_PILLS).join("");
@@ -753,7 +1641,9 @@
             "cal-day-cell",
             isToday ? "today" : "",
             isSelected ? "selected-day" : "",
-          ].filter(Boolean).join(" ");
+          ]
+            .filter(Boolean)
+            .join(" ");
 
           grid.innerHTML += `
           <div class="${cellClasses}" data-date="${dateKey}" title="Click to inspect ${dateKey} schedule (Double click to open Today)">
@@ -763,7 +1653,6 @@
         `;
         }
 
-        // Wire day-click selection & double click navigation
         grid
           .querySelectorAll(".cal-day-cell:not(.other-month)")
           .forEach((cell) => {
@@ -771,7 +1660,9 @@
               const date = cell.dataset.date;
               if (date) {
                 selectedDate = date;
-                grid.querySelectorAll(".cal-day-cell").forEach((c) => c.classList.remove("selected-day"));
+                grid
+                  .querySelectorAll(".cal-day-cell")
+                  .forEach((c) => c.classList.remove("selected-day"));
                 cell.classList.add("selected-day");
                 renderDayInspector(date);
               }
@@ -800,10 +1691,16 @@
         inspector.style.display = "block";
 
         const parsedDate = new Date(`${dateStr}T00:00:00`);
-        const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+        const options = {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        };
         const formattedDate = parsedDate.toLocaleDateString("en-US", options);
 
-        document.getElementById("inspectorDateHeading").textContent = formattedDate;
+        document.getElementById("inspectorDateHeading").textContent =
+          formattedDate;
 
         const badgesContainer = document.getElementById("inspectorBadges");
         badgesContainer.innerHTML = "";
@@ -825,7 +1722,7 @@
 
         const dayHackathons = hackathonsMap[dateStr] || [];
         if (dayHackathons.length > 0) {
-          badgesContainer.innerHTML += `<span class="badge" style="background:#f3e8ff;color:#7e22ce;">🚀 Hackathon Sprint</span>`;
+          badgesContainer.innerHTML += `<span class="badge" style="background:color-mix(in srgb,var(--c-hack) 13%,transparent);color:var(--c-hack);">🚀 Hackathon Sprint</span>`;
         }
 
         const dayExams = examsMap[dateStr] || [];
@@ -842,9 +1739,9 @@
         dayHackathons.forEach((h) => {
           itemsCount++;
           content.innerHTML += `
-            <div class="inspector-item" style="border-left: 3px solid #9333ea; background: #faf5ff;">
+            <div class="inspector-item" style="border-left: 3px solid var(--c-hack); background: color-mix(in srgb,var(--c-hack) 13%,transparent);">
               <div>
-                <strong>🚀 ${h.name}</strong>
+                <strong>🚀 ${escapeHtml(h.name)}</strong>
                 <div class="text-xs text-muted">Hackathon 24h Sprint mode active — normal lectures held without penalties</div>
               </div>
               <span class="badge badge-neutral">Hackathon</span>
@@ -857,10 +1754,10 @@
           itemsCount++;
           const time = e.startTime ? `@ ${formatTime12(e.startTime)}` : "";
           content.innerHTML += `
-            <div class="inspector-item" style="border-left: 3px solid #dc2626; background: #fee2e2;">
+            <div class="inspector-item" style="border-left: 3px solid var(--c-exam); background: color-mix(in srgb,var(--c-exam) 13%,transparent);">
               <div>
-                <strong style="color: #991b1b;">🎓 ${e.subjectName} (${e.examType}) ${time}</strong>
-                <div class="text-xs text-muted">${e.syllabusDescription || "Official Examination"}</div>
+                <strong style="color: var(--c-exam);">🎓 ${escapeHtml(e.subjectName)} (${escapeHtml(e.examType)}) ${escapeHtml(time)}</strong>
+                <div class="text-xs text-muted">${escapeHtml(e.syllabusDescription || "Official Examination")}</div>
               </div>
               <span class="badge badge-danger">Examination</span>
             </div>
@@ -872,10 +1769,10 @@
         dayPreps.forEach((p) => {
           itemsCount++;
           content.innerHTML += `
-            <div class="inspector-item" style="border-left: 3px solid #ea580c; background: #ffedd5;">
+            <div class="inspector-item" style="border-left: 3px solid var(--c-prep); background: color-mix(in srgb,var(--c-prep) 13%,transparent);">
               <div>
-                <strong style="color: #9a3412;">📖 Prep Revision: ${p.subjectName}</strong>
-                <div class="text-xs text-muted">${p.topicsToRevise ? "Topics: " + p.topicsToRevise : "Planned revision session"}</div>
+                <strong style="color: var(--c-prep);">📖 Prep Revision: ${escapeHtml(p.subjectName)}</strong>
+                <div class="text-xs text-muted">${p.topicsToRevise ? "Topics: " + escapeHtml(p.topicsToRevise) : "Planned revision session"}</div>
               </div>
               <span class="badge badge-neutral">Exam Prep</span>
             </div>
@@ -884,58 +1781,92 @@
 
         // 4. Server-Allocated Course Plans (Direct API data, NO client calculation)
         const dayPlanForInspector = dailyPlansMap[dateStr];
-        const inspectorProfile = activationsMap[dateStr]?.profileId || dayPlanForInspector?.activeProfile;
-        if (dayPlanForInspector && Array.isArray(dayPlanForInspector.coursePlans) && dayPlanForInspector.coursePlans.length > 0) {
+        const inspectorProfile =
+          activationsMap[dateStr]?.profileId ||
+          dayPlanForInspector?.activeProfile;
+        if (
+          dayPlanForInspector &&
+          Array.isArray(dayPlanForInspector.coursePlans) &&
+          dayPlanForInspector.coursePlans.length > 0
+        ) {
           dayPlanForInspector.coursePlans.forEach((cp) => {
             itemsCount++;
-            const isOratory = cp.category === "oratory" || cp.courseSlug === "oratory";
-            const prefix = isOratory ? "🎙️ " : cp.category === "exploration" ? "⚡ " : "📚 ";
-            const carryTag = cp.carryoverMin > 0 ? `<span class="badge badge-warning" style="margin-left: 6px;">+${cp.carryoverMin}m carryover first</span>` : "";
-            const defaultTag = cp.source && cp.source !== "timetable" ? `<span class="badge badge-neutral" style="margin-left: 6px;">${escapeHtml(cp.source)}</span>` : "";
+            const isOratory =
+              cp.category === "oratory" || cp.courseSlug === "oratory";
+            const prefix = isOratory
+              ? "🎙️ "
+              : cp.category === "exploration"
+                ? "⚡ "
+                : "📚 ";
+            const carryTag =
+              cp.carryoverMin > 0
+                ? `<span class="badge badge-warning" style="margin-left: 6px;">+${Number(cp.carryoverMin)}m carryover first</span>`
+                : "";
+            const defaultTag =
+              cp.source && cp.source !== "timetable"
+                ? `<span class="badge badge-neutral" style="margin-left: 6px;">${escapeHtml(cp.source)}</span>`
+                : "";
+            const courseUrl = isOratory
+              ? "oratory.html"
+              : `tracker.html?slug=${encodeURIComponent(cp.courseSlug || "")}`;
 
             content.innerHTML += `
-              <div class="inspector-item" style="border-left: 3px solid ${isOratory ? '#9333ea' : '#0284c7'}; background: #f0f9ff;">
+              <div class="inspector-item" style="border-left: 3px solid ${isOratory ? "var(--c-hack)" : "var(--c-lec)"}; background: color-mix(in srgb,var(--c-lec) 13%,transparent);">
                 <div>
-                  <div style="font-size: 0.75rem; color: #0369a1; font-weight: 600;">
-                    ${prefix}${cp.courseTitle} • ${cp.category.toUpperCase()}
+                  <div style="font-size: 0.75rem; color: var(--c-lec); font-weight: 600;">
+                    ${prefix}${escapeHtml(cp.courseTitle)} • ${escapeHtml(String(cp.category || "course").toUpperCase())}
                     ${carryTag}
                     ${defaultTag}
                   </div>
-                  <strong style="color: var(--color-ink);">Target: ${cp.startPosition} ➔ ${cp.endPosition}</strong>
+                  <strong style="color: var(--color-ink);">Target: ${escapeHtml(cp.startPosition)} ➔ ${escapeHtml(cp.endPosition)}</strong>
                   <div class="text-xs text-muted">
-                    Effort Target: <strong>${cp.effortMinTarget}m</strong> · Lecture Target: <strong>${cp.lectureMinTarget}m</strong>
-                    ${cp.endPositionLabel ? ` (${cp.endPositionLabel})` : ""}
+                    Effort Target: <strong>${Number(cp.effortMinTarget || 0)}m</strong> · Lecture Target: <strong>${Number(cp.lectureMinTarget || 0)}m</strong>
+                    ${cp.endPositionLabel ? ` (${escapeHtml(cp.endPositionLabel)})` : ""}
                   </div>
-                  ${Array.isArray(cp.lectureBreakdown) && cp.lectureBreakdown.length > 0 ? `
-                    <div style="margin-top: 4px; font-size: 0.75rem; color: #0369a1;">
-                      ${cp.lectureBreakdown.map(lb => `<div>• <strong>Lec ${lb.lectureNumber}: ${lb.title}</strong> (${lb.videoMinutes}m video / ${lb.effortMinutes}m effort)</div>`).join("")}
+                  ${
+                    Array.isArray(cp.lectureBreakdown) &&
+                    cp.lectureBreakdown.length > 0
+                      ? `
+                    <div style="margin-top: 4px; font-size: 0.75rem; color: var(--c-lec);">
+                      ${cp.lectureBreakdown.map((lb) => `<div>• <strong>Lec ${escapeHtml(lb.lectureNumber)}: ${escapeHtml(lb.title)}</strong> (${Number(lb.videoMinutes || 0)}m video / ${Number(lb.effortMinutes || 0)}m effort)</div>`).join("")}
                     </div>
-                  ` : ""}
+                  `
+                      : ""
+                  }
                 </div>
-                <div>
-                  <span class="badge ${cp.status === 'completed' ? 'badge-success' : 'badge-primary'}">${cp.status === 'completed' ? '✓ Completed' : 'Planned'}</span>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <a href="${courseUrl}" class="btn btn-outline btn-xs">Open →</a>
+                  <span class="badge ${cp.status === "completed" ? "badge-success" : "badge-primary"}">${cp.status === "completed" ? "✓ Completed" : "Planned"}</span>
                 </div>
               </div>
             `;
           });
         } else if (!dayPlanForInspector && inspectorProfile !== "exam") {
-          // Fallback to discrete activities if no coursePlan generated
           const dayActs = activitiesMap[dateStr] || [];
           dayActs.forEach((act) => {
             itemsCount++;
             const c = coursesMap[act.courseSlug];
-            const courseLabel = c ? `${c.emoji || "📚"} ${c.title}` : "📚 Course";
+            const courseLabel = c
+              ? `${escapeHtml(c.emoji || "📚")} ${escapeHtml(c.title)}`
+              : "📚 Course";
             const isDone = act.status === "completed";
-            const duration = act.totalEffortMinutes || Math.round((act.contentDurationMinutes || 0) * (act.effectiveMultiplier || 2)) || 45;
+            const duration =
+              act.totalEffortMinutes ||
+              Math.round(
+                (act.contentDurationMinutes || 0) *
+                  (act.effectiveMultiplier || 2),
+              ) ||
+              45;
 
             content.innerHTML += `
-              <div class="inspector-item" style="border-left: 3px solid #0284c7; background: #f0f9ff;">
+              <div class="inspector-item" style="border-left: 3px solid var(--c-lec); background: color-mix(in srgb,var(--c-lec) 13%,transparent);">
                 <div>
-                  <div style="font-size: 0.75rem; color: #0369a1; font-weight: 600;">${courseLabel} • Section ${act.sectionNumber || 1}</div>
-                  <strong style="color: var(--color-ink);">${act.title}</strong>
+                  <div style="font-size: 0.75rem; color: var(--c-lec); font-weight: 600;">${courseLabel} • Section ${Number(act.sectionNumber || 1)}</div>
+                  <strong style="color: var(--color-ink);">${escapeHtml(act.title)}</strong>
                   <div class="text-xs text-muted">${duration} min planned effort</div>
                 </div>
-                <div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  ${act.courseSlug ? `<a href="tracker.html?slug=${encodeURIComponent(act.courseSlug)}" class="btn btn-outline btn-xs">Open →</a>` : ""}
                   ${
                     isDone
                       ? '<span class="badge badge-success">✓ Completed</span>'
@@ -952,32 +1883,43 @@
         dayAssignments.forEach((a) => {
           itemsCount++;
           content.innerHTML += `
-            <div class="inspector-item" style="border-left: 3px solid #7c3aed; background: #f5f3ff;">
+            <div class="inspector-item" style="border-left: 3px solid var(--c-asg); background: color-mix(in srgb,var(--c-asg) 13%,transparent);">
               <div>
-                <strong style="color: #6d28d9;">📝 Assignment Due: ${a.title}</strong>
-                <div class="text-xs text-muted">Estimated: ${a.estimatedMinutes || 60}m</div>
+                <strong style="color: var(--c-asg);">📝 Assignment Due: ${escapeHtml(a.title)}</strong>
+                <div class="text-xs text-muted">Estimated: ${Number(a.estimatedMinutes || 60)}m</div>
               </div>
-              <span class="badge badge-neutral">${a.status || "Pending"}</span>
+              <a href="academics.html" class="badge badge-neutral" style="text-decoration:none;">${escapeHtml(a.status || "Pending")}</a>
             </div>
           `;
         });
 
-        // 6. Tasks
+        // 6. Tasks (with direct toggle & delete actions)
         const dayTasks = tasksMap[dateStr] || [];
         dayTasks.forEach((t) => {
           itemsCount++;
           const isDone = t.status === "completed";
+          const taskId = escapeHtml(t._id || t.id || "");
           content.innerHTML += `
             <div class="inspector-item" style="border-left: 3px solid var(--color-primary);">
-              <div>
-                <strong>${t.title}</strong>
-                <div class="text-xs text-muted">${t.estimatedMinutes || 30}m • Priority: ${t.priority || "P2"}</div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <input
+                  type="checkbox"
+                  class="cal-task-toggle"
+                  data-task-id="${taskId}"
+                  ${isDone ? "checked" : ""}
+                  aria-label="Toggle ${escapeHtml(t.title)}"
+                />
+                <div>
+                  <strong style="${isDone ? "text-decoration: line-through; opacity: 0.7;" : ""}">${t._isDeadlineMarker ? "⏰ Deadline: " : ""}${escapeHtml(t.title)}</strong>
+                  <div class="text-xs text-muted">${Number(t.estimatedMinutes || 30)}m • Priority: ${escapeHtml(t.priority || "P2")}</div>
+                </div>
               </div>
-              <div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="badge ${isDone ? "badge-success" : "badge-neutral"}">${isDone ? "✓ Done" : "To Do"}</span>
                 ${
-                  isDone
-                    ? '<span class="badge badge-success">✓ Completed</span>'
-                    : '<span class="badge badge-neutral">To Do</span>'
+                  taskId
+                    ? `<button type="button" class="btn btn-outline btn-xs cal-task-delete" data-task-id="${taskId}" aria-label="Delete task">✕</button>`
+                    : ""
                 }
               </div>
             </div>
@@ -989,14 +1931,46 @@
         dayLogs.forEach((rec) => {
           itemsCount++;
           content.innerHTML += `
-            <div class="inspector-item" style="border-left: 3px solid #10b981; background: #ecfdf5;">
+            <div class="inspector-item" style="border-left: 3px solid var(--c-ok); background: color-mix(in srgb,var(--c-ok) 13%,transparent);">
               <div>
-                <strong style="color: #047857;">⏱️ Logged Session: ${rec.minutesSpent}m</strong>
-                <div class="text-xs text-muted">${rec.notes || "Execution activity verified"}</div>
+                <strong style="color: var(--c-ok);">⏱️ Logged Session: ${Number(rec.minutesSpent || 0)}m</strong>
+                <div class="text-xs text-muted">${escapeHtml(rec.notes || "Execution activity verified")}</div>
               </div>
               <span class="badge badge-success">Logged</span>
             </div>
           `;
+        });
+
+        content.querySelectorAll(".cal-task-toggle").forEach((chk) => {
+          chk.addEventListener("change", async () => {
+            const taskId = chk.dataset.taskId;
+            if (!taskId) return;
+            try {
+              await api.put(`/tasks/${encodeURIComponent(taskId)}`, {
+                status: chk.checked ? "completed" : "pending",
+              });
+              await loadEvents();
+              renderCalendar();
+              showToast(chk.checked ? "Task completed!" : "Task reopened.", "success");
+            } catch (err) {
+              showToast(err.message || "Could not update task", "error");
+            }
+          });
+        });
+
+        content.querySelectorAll(".cal-task-delete").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const taskId = btn.dataset.taskId;
+            if (!taskId) return;
+            try {
+              await api.delete(`/tasks/${encodeURIComponent(taskId)}`);
+              await loadEvents();
+              renderCalendar();
+              showToast("Task removed from calendar.", "success");
+            } catch (err) {
+              showToast(err.message || "Could not delete task", "error");
+            }
+          });
         });
 
         if (itemsCount === 0) {
@@ -1015,48 +1989,338 @@
         const closeBtn = document.getElementById("inspectorCloseBtn");
         closeBtn.onclick = () => {
           inspector.style.display = "none";
-          document.querySelectorAll(".cal-day-cell").forEach((c) => c.classList.remove("selected-day"));
+          document
+            .querySelectorAll(".cal-day-cell")
+            .forEach((c) => c.classList.remove("selected-day"));
         };
       }
 
       function setupEvents() {
-        document
-          .getElementById("prevMonthBtn")
-          .addEventListener("click", async () => {
-            currentMonth--;
-            if (currentMonth < 0) {
-              currentMonth = 11;
-              currentYear--;
-            }
-            await loadEvents();
+        document.querySelectorAll(".cal-view-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            currentView = btn.dataset.calView || "month";
+            if (!selectedDate) selectedDate = getTodayString();
             renderCalendar();
           });
+        });
+
+        document
+          .getElementById("inspectorQuickTaskForm")
+          ?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const titleEl = document.getElementById("inspectorQuickTaskTitle");
+            const priorityEl = document.getElementById("inspectorQuickTaskPriority");
+            const title = titleEl?.value.trim();
+            if (!title) return;
+            const targetDate = selectedDate || getTodayString();
+            try {
+              const res = await api.post("/tasks", {
+                title,
+                priority: priorityEl?.value || "P2",
+                scheduledDate: targetDate,
+                estimatedMinutes: 30,
+              });
+              if (!res?.success) {
+                throw new Error(res?.error || "Could not create task");
+              }
+              titleEl.value = "";
+              await loadEvents();
+              renderCalendar();
+              showToast(`Added "${title}" on ${targetDate}`, "success");
+            } catch (err) {
+              showToast(err.message || "Failed to add task", "error");
+            }
+          });
+
+        const stepPeriod = async (dir) => {
+          if (currentView === "week" || currentView === "day") {
+            const delta = currentView === "week" ? dir * 7 : dir;
+            const nextDate = shiftUtcDateStr(selectedDate || getTodayString(), delta);
+            selectedDate = nextDate;
+            const [ny, nm] = nextDate.split("-").map(Number);
+            const monthChanged = ny !== currentYear || nm - 1 !== currentMonth;
+            currentYear = ny;
+            currentMonth = nm - 1;
+            if (monthChanged) await loadEvents();
+            renderCalendar();
+            return;
+          }
+          currentMonth += dir;
+          if (currentMonth < 0) {
+            currentMonth = 11;
+            currentYear--;
+          } else if (currentMonth > 11) {
+            currentMonth = 0;
+            currentYear++;
+          }
+          await loadEvents();
+          renderCalendar();
+        };
+
+        document
+          .getElementById("prevMonthBtn")
+          .addEventListener("click", () => stepPeriod(-1));
 
         document
           .getElementById("nextMonthBtn")
-          .addEventListener("click", async () => {
-            currentMonth++;
-            if (currentMonth > 11) {
-              currentMonth = 0;
-              currentYear++;
-            }
-            await loadEvents();
-            renderCalendar();
-          });
+          .addEventListener("click", () => stepPeriod(1));
 
         document
           .getElementById("todayBtn")
           .addEventListener("click", async () => {
-            const today = new Date();
-            currentYear = today.getFullYear();
-            currentMonth = today.getMonth();
-            selectedDate = getTodayString();
+            const todayStr = getTodayString();
+            const [ty, tm] = todayStr.split("-").map(Number);
+            currentYear = ty;
+            currentMonth = tm - 1;
+            selectedDate = todayStr;
             await loadEvents();
             renderCalendar();
           });
       }
 
       init();
+    </script>
+    <script type="module">
+      try {
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const $ = (q) => document.querySelector(q),
+          $$ = (q) => [...document.querySelectorAll(q)];
+        const ease = "cubic-bezier(.2,1.25,.4,1)";
+        const play = (el, frames, duration = 350, delay = 0) =>
+          calm ||
+          el.animate(frames, {
+            duration,
+            delay,
+            easing: ease,
+            fill: "backwards",
+          });
+        const grid = $("#calendarGrid"),
+          sky = $("#pzSky"),
+          label = $("#currentMonthYearLabel");
+        let dir = 0,
+          shown = "";
+
+        // Panchang: each date is a star, planned days shine and join up
+        const draw = () => {
+          const cells = $$(".cal-day-cell[data-date]");
+          if (!cells.length) return;
+          const lead = grid.querySelectorAll(".other-month").length;
+          let lit = 0,
+            path = "",
+            stars = "";
+          cells.forEach((c, i) => {
+            const n = i + lead,
+              x = (n % 7) * 50 + 25,
+              y = Math.floor(n / 7) * 44 + 22;
+            // the "Assumed default" note alone is not a plan
+            const has = !!c.querySelector(
+              '.cal-event-pill:not([style*="dashed"])',
+            );
+            if (has) {
+              path += `${lit ? "L" : "M"}${x} ${y}`;
+              lit++;
+            }
+            stars += `<g class="st${has ? " has" : ""}${c.classList.contains("selected-day") ? " sel" : ""}" role="button" tabindex="0" data-i="${i}" aria-label="${c.dataset.date}${has ? ", has plans" : ""}"><rect x="${x - 24}" y="${y - 21}" width="48" height="42" rx="12" fill="transparent"/><circle cx="${x}" cy="${y}" r="${has ? 5 : 2.5}"/></g>`;
+          });
+          sky.innerHTML = `<g data-d="4" fill="none" stroke="var(--border-hairline)"><circle cx="175" cy="132" r="128"/><circle cx="175" cy="132" r="86" stroke-dasharray="60 18"/></g><g data-d="9"><path d="${path}" fill="none" stroke="var(--gold)" opacity=".55" pathLength="1" stroke-dasharray="1"/></g><g data-d="14">${stars}</g>`;
+          $("#pzCount").textContent =
+            `${lit} of ${cells.length} days hold plans in ${label.textContent}`;
+        };
+        new MutationObserver(() => {
+          draw();
+          if (label.textContent === shown || !grid.querySelector("[data-date]"))
+            return;
+          shown = label.textContent;
+          const line = sky.querySelector("path");
+          if (line)
+            play(line, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 900);
+          if (dir)
+            play(grid, [
+              {
+                opacity: 0,
+                transform: `translateX(${dir * 40}px) rotate(${dir * 3}deg)`,
+              },
+              { opacity: 1, transform: "none" },
+            ]);
+          dir = 0;
+        }).observe(grid, { childList: true });
+
+        const open = (e) => {
+          const star = e.target.closest(".st");
+          if (
+            !star ||
+            (e.type === "keydown" && !["Enter", " "].includes(e.key))
+          )
+            return;
+          if (e.type === "keydown") e.preventDefault();
+          $$(".cal-day-cell[data-date]")[star.dataset.i]?.click();
+          draw();
+          $("#dayScheduleInspector").scrollIntoView({
+            behavior: calm ? "auto" : "smooth",
+            block: "nearest",
+          });
+        };
+        sky.addEventListener("click", open);
+        sky.addEventListener("keydown", open);
+
+        // The chosen date opens as a doorway
+        const box = $("#dayScheduleInspector");
+        let day = "";
+        new MutationObserver(() => {
+          const now = $("#inspectorDateHeading").textContent;
+          if (now === day) return;
+          day = now;
+          draw();
+          if (calm) return;
+          [-1, 1].forEach((side) => {
+            const d = document.createElement("i");
+            d.className = "door";
+            d.setAttribute("aria-hidden", "true");
+            d.style[side < 0 ? "left" : "right"] = "0";
+            box.append(d);
+            d.animate(
+              [
+                { transform: "none" },
+                { transform: `translateX(${side * 101}%)` },
+              ],
+              { duration: 340, easing: "ease-in-out", fill: "forwards" },
+            ).onfinish = () => d.remove();
+          });
+          $$("#inspectorContent .inspector-item").forEach((el, i) =>
+            play(
+              el,
+              [
+                { opacity: 0, transform: "translateX(-30px)" },
+                { opacity: 1, transform: "none" },
+              ],
+              300,
+              150 + i * 60,
+            ),
+          );
+        }).observe($("#inspectorContent"), { childList: true });
+
+        // Month targets: values roll in, a finished target earns its sparks
+        const won = new Set();
+        ["Lectures", "Hours"].forEach((k) => {
+          const val = $(`#targetSummary${k}`),
+            pct = $(`#targetSummary${k}Pct`);
+          new MutationObserver(() => {
+            play(val, [
+              { opacity: 0, transform: "translateY(12px)" },
+              { opacity: 1, transform: "none" },
+            ]);
+            const key = k + label.textContent;
+            requestAnimationFrame(async () => {
+              if (parseFloat(pct.textContent.slice(1)) < 100 || won.has(key))
+                return;
+              won.add(key);
+              (await import("../assets/js/sarthi-fx.js")).celebrate(val);
+            });
+          }).observe(val, { childList: true });
+        });
+
+        // Sky wheel: direction from the buttons; swipe the month title on touch
+        $("#prevMonthBtn").addEventListener("click", () => (dir = -1));
+        $("#nextMonthBtn").addEventListener("click", () => (dir = 1));
+        let x0 = null;
+        label.style.touchAction = "pan-y";
+        label.addEventListener("pointerdown", (e) => {
+          x0 = e.clientX;
+          label.setPointerCapture(e.pointerId);
+        });
+        label.addEventListener("pointerup", (e) => {
+          const dx = x0 === null ? 0 : e.clientX - x0;
+          x0 = null;
+          if (Math.abs(dx) > 40)
+            $(dx < 0 ? "#nextMonthBtn" : "#prevMonthBtn").click();
+        });
+
+        if (!calm) {
+          addEventListener(
+            "pointermove",
+            (e) => {
+              const x = e.clientX / innerWidth - 0.5,
+                y = e.clientY / innerHeight - 0.5;
+              sky
+                .querySelectorAll("g[data-d]")
+                .forEach(
+                  (g) =>
+                    (g.style.transform = `translate(${x * g.dataset.d}px,${y * g.dataset.d}px)`),
+                );
+            },
+            { passive: true },
+          );
+          addEventListener(
+            "scroll",
+            () =>
+              document.body.style.setProperty("--turn", `${scrollY / 8}deg`),
+            { passive: true },
+          );
+        }
+      } catch (err) {
+        console.warn("Calendar motion skipped", err);
+      }
+    </script>
+    <script type="module">
+      import { api } from "../assets/js/api.js";
+      import { showToast } from "../assets/js/toast.js";
+      import { getTodayString } from "../assets/js/utils.js";
+
+      async function hydrateCalendarRangeBar() {
+        const sIn = document.getElementById("calRangeStartInput");
+        const eIn = document.getElementById("calRangeEndInput");
+        const hint = document.getElementById("calCollegeHoursHint");
+        const applyBtn = document.getElementById("calRangeApplyBtn");
+        const resetBtn = document.getElementById("calRangeResetBtn");
+        if (!sIn || !eIn || !applyBtn || !resetBtn) return;
+
+        const today = getTodayString();
+        const ym = today.slice(0, 7);
+        try {
+          const res = await api.get(`/planner/calendar?month=${encodeURIComponent(ym)}`);
+          if (res.success) {
+            if (res.calendarRange?.startDate) sIn.value = res.calendarRange.startDate;
+            if (res.calendarRange?.endDate) eIn.value = res.calendarRange.endDate;
+            if (hint && res.collegeHoursByDate) {
+              const totalMins = Object.values(res.collegeHoursByDate).reduce((a, b) => a + (Number(b) || 0), 0);
+              if (totalMins > 0) {
+                hint.textContent = `College hours this month: ${Math.round((totalMins / 60) * 10) / 10}h (excluded from free capacity)`;
+              } else {
+                hint.textContent = "Independent planning range — does not alter tasks or attendance timetable.";
+              }
+            }
+          }
+        } catch (err) {
+          console.warn("[calendarRangeBar]", err.message);
+        }
+
+        applyBtn.addEventListener("click", async () => {
+          const start = sIn.value;
+          const end = eIn.value;
+          if (!start || !end || start > end) {
+            return showToast("Select a valid start and end date (start <= end).", "error");
+          }
+          try {
+            await api.put("/academic/settings", { calendarRangeStart: start, calendarRangeEnd: end });
+            showToast(`Visible planning range saved: ${start} to ${end}.`, "success");
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        });
+
+        resetBtn.addEventListener("click", async () => {
+          try {
+            await api.put("/academic/settings", { calendarRangeStart: "", calendarRangeEnd: "" });
+            sIn.value = "";
+            eIn.value = "";
+            showToast("Calendar planning range reset to default.", "success");
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", hydrateCalendarRangeBar);
     </script>
   </body>
 </html>

@@ -1,4 +1,4 @@
-import { Setting } from "../models/Setting.js";
+import { Setting, normalizeTheme } from "../models/Setting.js";
 import { User } from "../models/User.js";
 import { Task } from "../models/Task.js";
 import { DailyPlan } from "../models/DailyPlan.js";
@@ -55,6 +55,8 @@ export async function getSettings(req, res, next) {
     if (settings.targetWeightKg !== 73) settings.targetWeightKg = 73;
     if (settings.savingsTargetAmount === 4000)
       settings.savingsTargetAmount = 5000;
+    const normalizedTheme = normalizeTheme(settings.theme) || "light";
+    if (settings.theme !== normalizedTheme) settings.theme = normalizedTheme;
     if (settings.isModified()) await settings.save();
     return res.json({ success: true, settings });
   } catch (err) {
@@ -66,6 +68,28 @@ export async function updateSettings(req, res, next) {
   try {
     const updates = { ...req.body, updatedAt: new Date() };
     delete updates.userId;
+    if (updates.theme !== undefined) {
+      const normalizedTheme = normalizeTheme(updates.theme);
+      if (!normalizedTheme) {
+        return res.status(400).json({
+          success: false,
+          error: "Theme must be 'light' or 'dark'.",
+        });
+      }
+      updates.theme = normalizedTheme;
+    }
+
+    const isThemeOnlyUpdate =
+      Object.keys(req.body || {}).length === 1 && updates.theme !== undefined;
+    if (isThemeOnlyUpdate) {
+      const settings = await Setting.findOneAndUpdate(
+        { userId: req.user.id },
+        { $set: { theme: updates.theme, updatedAt: updates.updatedAt } },
+        { new: true, upsert: true, setDefaultsOnInsert: true },
+      );
+      return res.json({ success: true, settings });
+    }
+
     if (updates.personalHeadline !== undefined) {
       if (
         typeof updates.personalHeadline !== "string" ||
@@ -89,7 +113,7 @@ export async function updateSettings(req, res, next) {
     const settings = await Setting.findOneAndUpdate(
       { userId: req.user.id },
       { $set: updates },
-      { new: true, upsert: true },
+      { new: true, upsert: true, setDefaultsOnInsert: true },
     );
 
     try {

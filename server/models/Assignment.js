@@ -24,7 +24,7 @@ const assignmentSchema = new mongoose.Schema({
     },
   ],
   estimatedMinutes: { type: Number, default: 60 },
-  priority: { type: String, enum: ["P1", "P2", "P3"], default: "P1" },
+  priority: { type: String, enum: ["P1", "P2", "P3", "P4"], default: "P1" },
   status: {
     type: String,
     enum: [
@@ -43,6 +43,8 @@ const assignmentSchema = new mongoose.Schema({
   maxMarks: { type: Number, default: 100 },
   createdAt: { type: Date, default: Date.now },
 });
+
+assignmentSchema.index({ userId: 1, dueDate: 1, status: 1 });
 
 export const Assignment =
   mongoose.models.Assignment || mongoose.model("Assignment", assignmentSchema);

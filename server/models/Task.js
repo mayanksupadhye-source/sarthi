@@ -11,7 +11,7 @@ const taskSchema = new mongoose.Schema({
   description: { type: String, default: "", trim: true },
   priority: {
     type: String,
-    enum: ["P1", "P2", "P3"],
+    enum: ["P1", "P2", "P3", "P4"],
     default: "P2",
     index: true,
   },
@@ -66,5 +66,9 @@ taskSchema.pre("save", function (next) {
   this.updatedAt = new Date();
   if (typeof next === "function") next();
 });
+
+taskSchema.index({ userId: 1, scheduledDate: 1, status: 1 });
+taskSchema.index({ userId: 1, status: 1, isDeferred: 1 });
+taskSchema.index({ userId: 1, activityId: 1 });
 
 export const Task = mongoose.models.Task || mongoose.model("Task", taskSchema);

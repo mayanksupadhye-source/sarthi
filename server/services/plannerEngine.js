@@ -4,7 +4,7 @@
  * Core Principle: A missed day must never automatically invalidate the next day.
  * 
  * Inputs:
- * - Priority: P1 (Essential), P2 (Important), P3 (Optional)
+ * - Priority: P1 (Critical/Essential), P2 (High/Important), P3 (Medium/Regular), P4 (Low/Optional)
  * - Deadlines & Dependencies
  * - Available Daily Capacity (derived from timetable or settings)
  * - Estimated vs Actual Minutes (Partial completion preservation)
@@ -55,8 +55,8 @@ export class PlannerEngine {
         return 1;
       }
 
-      // 3. Priority weight: P1 = 1, P2 = 2, P3 = 3
-      const priorityWeight = { P1: 1, P2: 2, P3: 3 };
+      // 3. Priority weight: P1 = 1, P2 = 2, P3 = 3, P4 = 4
+      const priorityWeight = { P1: 1, P2: 2, P3: 3, P4: 4 };
       const weightA = priorityWeight[a.priority] || 2;
       const weightB = priorityWeight[b.priority] || 2;
       if (weightA !== weightB) return weightA - weightB;
@@ -230,8 +230,8 @@ export class PlannerEngine {
     for (const task of rankedCandidates) {
       const remainingEffort = PlannerEngine.getRemainingEffort(task);
 
-      // In exam mode, throttle optional explorations and non-essential P3 tasks
-      if (examMode && (examMode.enabled || examMode.isExamDay) && (task.category === 'exploration' || task.priority === 'P3')) {
+      // In exam mode, throttle optional explorations and non-essential P3/P4 tasks
+      if (examMode && (examMode.enabled || examMode.isExamDay) && (task.category === 'exploration' || task.priority === 'P3' || task.priority === 'P4')) {
         const examDeferReason = 'Deferred to protect cognitive capacity during exam preparation';
         deferredTasks.push({
           ...task,
@@ -290,10 +290,12 @@ export class PlannerEngine {
         });
         currentAllocated += remainingEffort;
       } else {
-        // Defer P3 or overflowing P2
-        const reasonText = task.priority === 'P3'
-          ? `Optional task (P3) deferred to preserve focus on essentials.`
-          : `Important task (P2) deferred to prevent daily cognitive overload (${effectiveCapacity} min ceiling).`;
+        // Defer P4, P3 or overflowing P2
+        const reasonText = task.priority === 'P4'
+          ? `Low-priority task (P4) deferred to preserve focus on higher priorities.`
+          : task.priority === 'P3'
+            ? `Optional task (P3) deferred to preserve focus on essentials.`
+            : `Important task (P2) deferred to prevent daily cognitive overload (${effectiveCapacity} min ceiling).`;
         
         deferredTasks.push({
           ...task,
@@ -341,7 +343,7 @@ export class PlannerEngine {
     const unplacedTasks = [];
 
     const tasksToPlace = [...deferredTasks].sort((a, b) => {
-      const pMap = { P1: 1, P2: 2, P3: 3 };
+      const pMap = { P1: 1, P2: 2, P3: 3, P4: 4 };
       return (pMap[a.priority] || 2) - (pMap[b.priority] || 2);
     });
 

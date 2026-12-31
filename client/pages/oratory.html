@@ -3,8 +3,8 @@
   <head>
     <script src="../assets/js/route-guard.js"></script>
 
-<meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Oratory & Public Speaking Studio — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
       @media (max-width: 640px) {
         .app-topbar .topbar-right {
@@ -29,8 +30,268 @@
         }
       }
     </style>
+    <style>
+      [data-sarthi="oratory"] :is(h3, strong) {
+        overflow-wrap: anywhere;
+      }
+      .sabha {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        margin-bottom: var(--space-6);
+        padding: 24px 18px;
+        border-radius: 24px;
+        border: 1px solid var(--border-hairline);
+        background:
+          radial-gradient(
+            ellipse at 50% 115%,
+            color-mix(in srgb, var(--flame-2) 38%, transparent),
+            transparent 62%
+          ),
+          linear-gradient(180deg, var(--bg-subtle), var(--bg-surface));
+        box-shadow: var(--shadow-lg);
+        text-align: center;
+      }
+      .sabha > i {
+        position: absolute;
+        inset: -20px;
+        z-index: -1;
+        pointer-events: none;
+        translate: calc(var(--px, 0) * var(--d)) calc(var(--py, 0) * var(--d));
+      }
+      .sabha .arches {
+        --d: 6px;
+        background: repeating-radial-gradient(
+          circle at 50% 120%,
+          transparent 0 58px,
+          color-mix(in srgb, var(--gold) 34%, transparent) 59px 60px
+        );
+      }
+      .sabha .motes {
+        --d: 18px;
+        background: radial-gradient(var(--gold) 1.5px, transparent 2px) 0 0/83px
+          67px;
+        opacity: 0.45;
+      }
+      .sabha h2 {
+        font-size: clamp(1.25rem, 4.5vw, 2rem);
+        max-width: 24ch;
+        margin: 0 auto 8px;
+      }
+      .sabha .count {
+        font: 800 2.5rem var(--font-display);
+        color: var(--accent-amber);
+      }
+      .lamps {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        max-height: 232px;
+        overflow-y: auto;
+        margin-top: 14px;
+      }
+      .lamp {
+        position: relative;
+        width: 48px;
+        height: 56px;
+        border: 0;
+        background: none;
+        color: var(--text-muted);
+        font: 700 12px var(--font-body);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        cursor: pointer;
+      }
+      .lamp::before {
+        content: "";
+        width: 30px;
+        height: 13px;
+        border-radius: 3px 3px 50% 50%;
+        background: var(--border-hairline);
+        border-top: 2px solid var(--gold);
+        margin-bottom: 3px;
+      }
+      .lamp.lit::before {
+        background: var(--gold);
+      }
+      .lamp.lit::after {
+        content: "";
+        position: absolute;
+        top: 7px;
+        width: 13px;
+        height: 20px;
+        border-radius: 50% 0 50% 50%;
+        rotate: -45deg;
+        background: radial-gradient(
+          circle at 60% 60%,
+          var(--flame-2) 30%,
+          var(--flame-1)
+        );
+        box-shadow: 0 0 18px 6px
+          color-mix(in srgb, var(--flame-2) 55%, transparent);
+        animation: flame 2.6s ease-in-out infinite alternate;
+      }
+      @keyframes flame {
+        to {
+          scale: 1.13;
+          opacity: 0.82;
+        }
+      }
+      .sabha.off * {
+        animation-play-state: paused !important;
+      }
+      .voice-ring {
+        position: fixed;
+        width: 40px;
+        height: 40px;
+        margin: -20px;
+        border: 2px solid var(--gold);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 2600;
+      }
+      #oratoryWeeksContainer > .card {
+        position: relative;
+        overflow: hidden;
+        background-image: radial-gradient(
+          260px circle at var(--x, -300px) var(--y, -300px),
+          color-mix(in srgb, var(--gold) 20%, transparent),
+          transparent 70%
+        );
+      }
+      #oratoryWeeksContainer > p:only-child {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        padding: 40px;
+      }
+      #oratoryWeeksContainer > p:only-child::before {
+        content: "";
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 3px dashed var(--gold);
+        animation: spin 3s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          rotate: 1turn;
+        }
+      }
+      .blade {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 40%;
+        pointer-events: none;
+        background: linear-gradient(
+          100deg,
+          transparent,
+          color-mix(in srgb, var(--flame-2) 70%, transparent),
+          transparent
+        );
+      }
+      .modal-backdrop:not(.hidden) .modal-box {
+        animation: unroll 0.3s cubic-bezier(0.2, 1.2, 0.3, 1);
+      }
+      @keyframes unroll {
+        from {
+          opacity: 0;
+          transform: translateY(24px) scaleY(0.92);
+        }
+      }
+      .form-input {
+        transition:
+          box-shadow 0.2s,
+          border-color 0.2s;
+      }
+      .form-input:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent);
+      }
+      .voice-map {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 8px;
+        margin-bottom: 12px;
+        background: var(--bg-elevated);
+        border-radius: 14px;
+      }
+      .voice-map svg {
+        width: 84px;
+        height: 84px;
+        fill: none;
+        stroke: var(--border-hairline);
+      }
+      .voice-map .shape {
+        fill: color-mix(in srgb, var(--gold) 40%, transparent);
+        stroke: var(--accent-amber);
+        stroke-width: 2;
+      }
+      .beads {
+        display: flex;
+        gap: 6px;
+      }
+      .beads i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid var(--gold);
+      }
+      .beads i.on {
+        background: var(--gold);
+        box-shadow: 0 0 10px var(--gold);
+      }
+      .voice-map span {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+      [data-sarthi="oratory"] .btn-primary {
+        background-image: linear-gradient(
+          110deg,
+          transparent 40%,
+          color-mix(in srgb, #fff 28%, transparent),
+          transparent 60%
+        );
+        background-size: 260% 100%;
+        animation: sheen 6s infinite;
+      }
+      @keyframes sheen {
+        0%,
+        70% {
+          background-position: 120% 0;
+        }
+        100% {
+          background-position: -40% 0;
+        }
+      }
+      [data-sarthi="oratory"] .btn {
+        min-height: 44px;
+        min-width: 44px;
+      }
+      @media (max-width: 640px) {
+        .modal-box .grid-3,
+        .modal-box .grid-2,
+        .page-container .grid-4 {
+          grid-template-columns: 1fr;
+        }
+        .modal-box form > div:last-child {
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+      }
+    </style>
   </head>
-  <body>
+  <body data-sarthi="oratory">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -53,6 +314,21 @@
         </header>
 
         <div class="page-container">
+          <section class="sabha" aria-label="Your sabha">
+            <i class="arches" aria-hidden="true"></i
+            ><i class="motes" aria-hidden="true"></i>
+            <h2>Speak the truth calmly and the hall will listen.</h2>
+            <p class="sarthi-verse">
+              अनुद्वेगकरं वाक्यं सत्यं प्रियहितं च यत्<br /><small
+                >Gita 17.15</small
+              >
+            </p>
+            <div class="count" id="sabhaCount">–</div>
+            <div class="text-muted text-sm" id="sabhaNote">
+              The hall is getting ready
+            </div>
+            <div class="lamps" id="sabhaLamps"></div>
+          </section>
           <!-- 2-Hour Sunday Workflow Guide with Voice Resonance Wave -->
           <div
             class="card card-hero-wave wave-motif-surge"
@@ -65,8 +341,8 @@
               class="badge badge-primary"
               style="
                 margin-bottom: var(--space-2);
-                background: rgba(217, 119, 6, 0.12);
-                color: #b45309;
+                background: var(--bg-subtle);
+                color: var(--accent-amber);
               "
               >WEEKLY VOCAL RITUAL</span
             >
@@ -79,7 +355,7 @@
             >
               <div
                 style="
-                  background: var(--color-bg-base);
+                  background: var(--bg-subtle);
                   padding: var(--space-3);
                   border-radius: var(--radius-sm);
                   border: 1px solid var(--border-hairline);
@@ -92,7 +368,7 @@
               </div>
               <div
                 style="
-                  background: var(--color-bg-base);
+                  background: var(--bg-subtle);
                   padding: var(--space-3);
                   border-radius: var(--radius-sm);
                   border: 1px solid var(--border-hairline);
@@ -105,7 +381,7 @@
               </div>
               <div
                 style="
-                  background: var(--color-bg-base);
+                  background: var(--bg-subtle);
                   padding: var(--space-3);
                   border-radius: var(--radius-sm);
                   border: 1px solid var(--border-hairline);
@@ -118,7 +394,7 @@
               </div>
               <div
                 style="
-                  background: var(--color-bg-base);
+                  background: var(--bg-subtle);
                   padding: var(--space-3);
                   border-radius: var(--radius-sm);
                   border: 1px solid var(--border-hairline);
@@ -593,9 +869,10 @@
       let weeks = [];
 
       async function init() {
+        renderLayout("oratory");
         const user = await checkAuth();
         if (!user) return;
-        renderLayout("oratory");
+
         await loadWeeks();
         setupEvents();
       }
@@ -618,7 +895,7 @@
         if (!weeksList || weeksList.length === 0) {
           container.innerHTML = `
           <div class="card" style="text-align: center; padding: var(--space-8);">
-            <div style="font-size: 2.5rem; margin-bottom: var(--space-2);">🎙</div>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="var(--gold)" stroke-width="1.3"><path d="M3 14h18q-2 7-9 7t-9-7M12 3q5 6 0 9-5-3 0-9"/></svg>
             <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--text-ink); margin-bottom: var(--space-1);">No Oratory Practice Sessions Yet</h3>
             <p class="text-muted text-sm" style="max-width: 460px; margin: 0 auto var(--space-4);">
               SARTHI Oratory is a user-managed vocal mastery system. Define your own speech topics, primary skills, drills, and rubrics, or import a programme via CSV.
@@ -655,14 +932,14 @@
               : 0;
 
             return `
-          <div class="card" style="margin-bottom: var(--space-4); border-left: 4px solid ${isDone ? "var(--color-success)" : "var(--color-primary)"};">
+          <div class="card" style="margin-bottom: var(--space-4); border-left: 4px solid ${isDone ? "var(--accent-green)" : "var(--accent-blue)"};">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-4);">
               <div>
-                <span class="text-xs" style="color: var(--color-primary); font-weight: 800;">SESSION / WEEK ${w.weekNumber}</span>
+                <span class="text-xs" style="color: var(--accent-blue); font-weight: 800;">SESSION / WEEK ${w.weekNumber}</span>
                 <h3 style="font-size: 1.125rem; margin-top: 2px;">${escapeHtml(w.topic)}</h3>
                 <div class="text-subtle text-sm" style="margin-top: 4px;">
                   Primary Focus: <strong>${escapeHtml(w.primarySkill)}</strong>
-                  ${isDone ? `· Average Score: <strong style="color: var(--color-success);">${avgScore}/10</strong>` : ""}
+                  ${isDone ? `· Average Score: <strong style="color: var(--accent-green);">${avgScore}/10</strong>` : ""}
                 </div>
               </div>
               <div style="display: flex; gap: var(--space-2); align-items: center;">
@@ -670,7 +947,7 @@
                   ${isDone ? "Edit Speech & Scores" : "Open Practice Session"}
                 </button>
                 <a href="focus.html?title=${encodeURIComponent("Oratory: " + w.topic)}" class="btn btn-outline btn-sm">🎯 Focus</a>
-                <button class="btn btn-outline btn-sm delete-week-btn" data-week="${w.weekNumber}" title="Delete session" style="color: var(--accent-red);">✕</button>
+                <button class="btn btn-outline btn-sm delete-week-btn" data-week="${w.weekNumber}" title="Delete session" style="color: var(--accent-ember);">✕</button>
               </div>
             </div>
           </div>
@@ -1006,6 +1283,256 @@
       }
 
       init();
+    </script>
+    <script type="module">
+      try {
+        const { identityFor } = await import("../assets/js/sarthi-fx.js");
+        const $ = (id) => document.getElementById(id);
+        const box = $("oratoryWeeksContainer"),
+          hall = document.querySelector(".sabha"),
+          lamps = $("sabhaLamps");
+        const still = () =>
+          matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const play = (el, frames, o) =>
+          still() ? null : el.animate(frames, o);
+        const spring = "cubic-bezier(.2,1.3,.3,1)";
+        const temp = (cls, parent = document.body) => {
+          const el = parent.appendChild(document.createElement("i"));
+          el.className = cls;
+          el.setAttribute("aria-hidden", "true");
+          return el;
+        };
+        const rings = (from) => {
+          if (still()) return;
+          const r = from.getBoundingClientRect();
+          for (let i = 0; i < 3; i++) {
+            const e = temp("voice-ring");
+            e.style.left = r.x + r.width / 2 + "px";
+            e.style.top = r.y + r.height / 2 + "px";
+            e.animate(
+              [
+                { scale: 0.3, opacity: 1 },
+                { scale: 7, opacity: 0 },
+              ],
+              { duration: 1100, delay: i * 180, fill: "both" },
+            ).onfinish = () => e.remove();
+          }
+        };
+        const petals = (r) => {
+          if (still()) return;
+          for (let i = 0; i < 14; i++) {
+            const p = temp("sarthi-spark");
+            p.style.left = r.x + (r.width * i) / 14 + "px";
+            p.style.top = r.y + r.height / 2 + "px";
+            p.animate(
+              [
+                { opacity: 1 },
+                {
+                  translate: `${(i % 5) * 9 - 18}px ${50 + (i % 4) * 20}px`,
+                  rotate: `${i * 50}deg`,
+                  opacity: 0,
+                },
+              ],
+              800,
+            ).onfinish = () => p.remove();
+          }
+        };
+
+        let shown = 0;
+        const roll = (lit, total) => {
+          const from = shown,
+            start = performance.now();
+          shown = lit;
+          const step = (t) => {
+            const k = still() ? 1 : Math.min(1, Math.max(0, (t - start) / 500));
+            $("sabhaCount").textContent =
+              `${Math.round(from + (lit - from) * k)} / ${total}`;
+            if (k < 1 && shown === lit) requestAnimationFrame(step);
+          };
+          step(start);
+        };
+
+        const seen = new IntersectionObserver((list) =>
+          list.forEach((e) => {
+            if (!e.isIntersecting) return;
+            seen.unobserve(e.target);
+            play(
+              e.target,
+              [
+                { opacity: 0, translate: "0 28px" },
+                { opacity: 1, translate: "0 0" },
+              ],
+              { duration: 350, easing: spring },
+            );
+          }),
+        );
+
+        let before = null;
+        const sync = () => {
+          if (box.querySelector(":scope > p")) return;
+          const now = new Map();
+          lamps.replaceChildren();
+          box.querySelectorAll(":scope > .card").forEach((card) => {
+            const open = card.querySelector(".open-week-btn");
+            if (!open) return;
+            const n = open.dataset.week,
+              topic = card.querySelector("h3").textContent;
+            const key = n + "|" + topic,
+              done = open.textContent.includes("Edit");
+            card.dataset.sarthiKey = topic;
+            card.setAttribute("data-sarthi-card", "");
+            card.style.setProperty(
+              "--sarthi-accent",
+              identityFor(topic).accent,
+            );
+            const lamp = document.createElement("button");
+            lamp.type = "button";
+            lamp.className = "lamp" + (done ? " lit" : "");
+            lamp.textContent = n;
+            lamp.setAttribute(
+              "aria-label",
+              `Session ${n}: ${topic}, ${done ? "completed" : "ready to practise"}`,
+            );
+            lamp.onclick = () => {
+              card.scrollIntoView({
+                block: "center",
+                behavior: still() ? "auto" : "smooth",
+              });
+              rings(lamp);
+              play(card, [{ scale: 1 }, { scale: 1.03 }, { scale: 1 }], {
+                duration: 500,
+                delay: 250,
+              });
+            };
+            lamps.append(lamp);
+            now.set(key, { done, card });
+            const old = before?.get(key);
+            if (before && !old)
+              play(
+                card,
+                [
+                  { opacity: 0, translate: "60px -30px" },
+                  { opacity: 1, translate: "0 0" },
+                ],
+                { duration: 350, easing: spring },
+              );
+            if (old && !old.done && done) {
+              rings(lamp);
+              const b = temp("blade", card),
+                a = play(
+                  b,
+                  [{ translate: "-100% 0" }, { translate: "260% 0" }],
+                  700,
+                );
+              if (a) a.onfinish = () => b.remove();
+              else b.remove();
+            }
+            if (!before && card.getBoundingClientRect().top > innerHeight)
+              seen.observe(card);
+          });
+          before?.forEach((v, k) => {
+            if (!now.has(k) && v.rect) petals(v.rect);
+          });
+          before = now;
+          const lit = [...now.values()].filter((v) => v.done).length;
+          roll(lit, now.size);
+          $("sabhaNote").textContent = !now.size
+            ? "Add your first session to light a lamp."
+            : lit === now.size
+              ? "Every lamp is lit. The hall is yours."
+              : "lamps lit. Tap a lamp to find its session.";
+        };
+        new MutationObserver(sync).observe(box, { childList: true });
+        sync();
+
+        box.addEventListener(
+          "click",
+          (e) => {
+            if (!e.target.closest(".delete-week-btn")) return;
+            before?.forEach((v) => {
+              if (v.card.contains(e.target))
+                v.rect = v.card.getBoundingClientRect();
+            });
+          },
+          true,
+        );
+        box.addEventListener("pointermove", (e) => {
+          const c = e.target.closest(".card");
+          if (!c) return;
+          const r = c.getBoundingClientRect();
+          c.style.setProperty("--x", e.clientX - r.x + "px");
+          c.style.setProperty("--y", e.clientY - r.y + "px");
+        });
+
+        const move = (x, y) => {
+          if (still()) return;
+          hall.style.setProperty("--px", x);
+          hall.style.setProperty("--py", y);
+        };
+        addEventListener(
+          "pointermove",
+          (e) =>
+            move(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5),
+          { passive: true },
+        );
+        addEventListener("scroll", () => move(0, Math.min(1, scrollY / 500)), {
+          passive: true,
+          capture: true,
+        });
+        new IntersectionObserver(([e]) =>
+          hall.classList.toggle("off", !e.isIntersecting),
+        ).observe(hall);
+
+        // Voice mandala (six scores) and seven speech beads inside the practice modal
+        const form = $("oratoryForm"),
+          map = document.createElement("div");
+        const scores = [
+          "Structure",
+          "Clarity",
+          "Confidence",
+          "Voice",
+          "Gestures",
+          "Persuasion",
+        ].map((n) => $("score" + n));
+        const drafts = [
+          "Hook",
+          "Intro",
+          "P1",
+          "P2",
+          "P3",
+          "Story",
+          "Conclusion",
+        ].map((n) => $("draft" + n));
+        const hex = (vals) =>
+          vals
+            .map((v, i) => {
+              const a = (i * Math.PI) / 3 - Math.PI / 2;
+              return `${50 + Math.cos(a) * v * 4.6},${50 + Math.sin(a) * v * 4.6}`;
+            })
+            .join(" ");
+        map.className = "voice-map";
+        map.setAttribute("aria-hidden", "true");
+        map.innerHTML = `<svg viewBox="0 0 100 100"><polygon points="${hex(Array(6).fill(10))}"/><polygon points="${hex(Array(6).fill(5))}"/><polygon class="shape"/></svg><div><div class="beads">${"<i></i>".repeat(7)}</div><span>Speech thread and voice shape</span></div>`;
+        form.prepend(map);
+        const draw = () => {
+          map
+            .querySelector(".shape")
+            .setAttribute("points", hex(scores.map((s) => +s.value)));
+          map
+            .querySelectorAll(".beads i")
+            .forEach((b, i) =>
+              b.classList.toggle("on", !!drafts[i].value.trim()),
+            );
+        };
+        form.addEventListener("input", draw);
+        new MutationObserver(draw).observe($("oratoryModal"), {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+        draw();
+      } catch (err) {
+        console.warn("Sabha motion skipped", err);
+      }
     </script>
   </body>
 </html>

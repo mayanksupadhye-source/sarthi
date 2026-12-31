@@ -4,7 +4,7 @@
     <script src="../assets/js/route-guard.js"></script>
 
 <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>C++ DSA Tracker — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,32 +12,91 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
+      /* Chakra Bheda — Living Presentation Layer */
+      [data-sarthi="dsa"] .page-headline {
+        font-family: var(--font-display);
+        letter-spacing: 0.03em;
+      }
+      .cb-hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(18px, 3vw, 28px);
+        margin-bottom: var(--space-6);
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+        gap: clamp(16px, 3vw, 24px);
+        align-items: center;
+      }
+      .cb-kicker {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent-amber);
+        margin-bottom: 6px;
+      }
+      .cb-badge {
+        margin-bottom: var(--space-2);
+        background: color-mix(in srgb, var(--accent-green) 14%, transparent);
+        color: var(--accent-green);
+      }
+      .cb-verse-wrap {
+        padding-top: 10px;
+        margin-top: 12px;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+      .cb-verse-wrap .sarthi-verse {
+        display: block;
+        font-size: 1.02rem;
+        line-height: 1.7;
+      }
+      .cb-stage {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        min-height: 170px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-hairline);
+        background: linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--accent-green) 12%, var(--bg-subtle)),
+          var(--bg-surface)
+        );
+        overflow: hidden;
+      }
+      .cb-stage svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
       .cluster-card {
         background-color: var(--bg-surface);
         border: 1px solid var(--border-hairline);
-        border-radius: var(--radius-md);
+        border-radius: var(--radius-lg);
         margin-bottom: var(--space-4);
         overflow: hidden;
-        transition: all var(--transition-fast);
-        box-shadow: var(--shadow-sm);
+        transition: border-color 0.22s ease, box-shadow 0.22s ease;
+        box-shadow: var(--shadow-md);
       }
       .cluster-card:hover {
-        border-color: #94a3b8;
-        box-shadow: var(--shadow-md);
+        border-color: var(--accent-blue);
+        box-shadow: var(--shadow-lg);
       }
       .cluster-header {
         padding: var(--space-4) var(--space-5);
-        background-color: var(--bg-canvas);
+        background-color: var(--bg-subtle);
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: space-between;
         border-bottom: 1px solid var(--border-hairline);
-        transition: background-color var(--transition-fast);
+        transition: background-color 0.2s ease;
       }
       .cluster-header:hover {
-        background-color: var(--bg-subtle);
+        background-color: var(--accent-blue-subtle);
       }
       .dsa-lecture-row {
         display: flex;
@@ -46,7 +105,7 @@
         padding: var(--space-3) var(--space-5);
         border-bottom: 1px solid var(--border-hairline);
         font-size: 0.875rem;
-        transition: background-color var(--transition-fast);
+        transition: background-color 0.2s ease;
       }
       .dsa-lecture-row:hover {
         background-color: var(--bg-subtle);
@@ -71,6 +130,9 @@
         font-weight: 600;
       }
       @media (max-width: 768px) {
+        .cb-hero {
+          grid-template-columns: 1fr;
+        }
         .cluster-header {
           padding: 10px 12px;
           flex-wrap: wrap;
@@ -82,9 +144,16 @@
           padding: 10px 12px;
         }
       }
+      @media (prefers-reduced-motion: reduce) {
+        .cluster-card,
+        .cluster-header,
+        .dsa-lecture-row {
+          transition: none !important;
+        }
+      }
     </style>
   </head>
-  <body>
+  <body data-sarthi="dsa">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -98,85 +167,69 @@
         </header>
 
         <div class="page-container">
-          <!-- Progress Summary with Harmonic Logic Wave -->
-          <div
-            class="card card-hero-wave wave-motif-logic"
-            style="margin-bottom: var(--space-6)"
-          >
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: var(--space-4);
-                flex-wrap: wrap;
-                gap: var(--space-4);
-              "
-            >
-              <div>
-                <span
-                  class="badge badge-primary"
-                  style="
-                    margin-bottom: var(--space-2);
-                    background: rgba(13, 148, 136, 0.12);
-                    color: #0d9488;
-                  "
-                  >ALGORITHMIC MASTERY</span
-                >
-                <h2 style="font-size: 1.25rem">
-                  Apna College — 136 Lectures Roadmap
-                </h2>
-                <p class="text-subtle text-sm">
-                  Theory + Independent Code + LeetCode Problem Solving
-                </p>
-              </div>
+          <!-- Chakra Bheda Living Hero -->
+          <section class="card card-hero cb-hero">
+            <div>
+              <div class="cb-kicker">Chakra Bheda · चक्र भेदन</div>
               <div
-                style="display: flex; align-items: center; gap: var(--space-4)"
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: var(--space-4);
+                  flex-wrap: wrap;
+                  gap: var(--space-4);
+                "
               >
-                <div style="text-align: right">
-                  <div
-                    style="font-size: 1.5rem; font-weight: 800; color: #0d9488"
-                    id="dsaProgressVal"
+                <div>
+                  <span class="badge badge-primary cb-badge"
+                    >ALGORITHMIC MASTERY</span
                   >
-                    0 / 136
-                  </div>
-                  <div class="text-subtle text-xs" id="dsaTimeRemaining">-</div>
+                  <h2 style="font-size: 1.25rem; margin: 0 0 4px">
+                    Apna College — 136 Lectures Roadmap
+                  </h2>
+                  <p class="text-subtle text-sm" style="margin: 0">
+                    Theory + Independent Code + LeetCode Problem Solving
+                  </p>
                 </div>
-                <button class="btn btn-outline btn-sm" id="btnOpenImportModal">
-                  📥 Import CSV
-                </button>
+                <div
+                  style="display: flex; align-items: center; gap: var(--space-4)"
+                >
+                  <div style="text-align: right">
+                    <div
+                      style="font-size: 1.5rem; font-weight: 800; color: var(--accent-green)"
+                      id="dsaProgressVal"
+                    >
+                      0 / 136
+                    </div>
+                    <div class="text-subtle text-xs" id="dsaTimeRemaining">-</div>
+                  </div>
+                  <button class="btn btn-outline btn-sm" id="btnOpenImportModal">
+                    📥 Import CSV
+                  </button>
+                </div>
+              </div>
+              <div class="progress-bar">
+                <div
+                  class="progress-fill"
+                  id="dsaProgressBar"
+                  style="width: 0%"
+                ></div>
+              </div>
+              <div class="cb-verse-wrap">
+                <span class="sarthi-verse">योगः कर्मसु कौशलम्</span>
+                <span>Gita 2.50 · Excellence in action is yoga.</span>
               </div>
             </div>
-            <div class="progress-bar">
-              <div
-                class="progress-fill"
-                id="dsaProgressBar"
-                style="width: 0%; background: #0d9488"
-              ></div>
-            </div>
-            <div class="sarthi-wave-container" aria-hidden="true">
-              <svg
-                class="sarthi-wave-layer sarthi-wave-layer-1"
-                viewBox="0 0 1200 120"
-                preserveAspectRatio="none"
-              >
-                <path
-                  d="M0,50 Q150,20 300,50 T600,50 T900,50 T1200,50 L1200,120 L0,120 Z"
-                  fill="rgba(13, 148, 136, 0.07)"
-                ></path>
-              </svg>
-              <svg
-                class="sarthi-wave-layer sarthi-wave-layer-2"
-                viewBox="0 0 1200 120"
-                preserveAspectRatio="none"
-              >
-                <path
-                  d="M0,70 Q200,40 400,70 T800,70 T1200,70 L1200,120 L0,120 Z"
-                  fill="rgba(5, 150, 105, 0.05)"
-                ></path>
+            <div class="cb-stage" aria-hidden="true">
+              <svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="160" cy="110" r="82" stroke="var(--gold)" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="100 24" />
+                <circle cx="160" cy="110" r="56" stroke="var(--accent-green)" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="72 18" />
+                <circle cx="160" cy="110" r="30" stroke="var(--accent-blue)" stroke-opacity="0.8" stroke-width="2" />
+                <circle cx="160" cy="110" r="6" fill="var(--gold)" />
               </svg>
             </div>
-          </div>
+          </section>
 
           <!-- Clusters Container -->
           <div id="clustersContainer">
@@ -445,7 +498,7 @@
                   (l) => `
                 <div class="dsa-lecture-row">
                   <div style="display: flex; align-items: center; gap: var(--space-3); flex: 1; min-width: 0;">
-                    <input type="checkbox" class="dsa-chk" data-id="${l._id}" ${l.isWatched && l.isCodeDone ? "checked" : ""} style="width: 16px; height: 16px; cursor: pointer; accent-color: #0D9488;">
+                    <input type="checkbox" class="dsa-chk" data-id="${l._id}" ${l.isWatched && l.isCodeDone ? "checked" : ""} style="width: 16px; height: 16px; cursor: pointer; accent-color: var(--accent-green);">
                     <div style="min-width: 0;">
                       <div style="font-weight: 500; color: var(--text-ink); ${l.isWatched && l.isCodeDone ? "text-decoration: line-through; opacity: 0.6;" : ""}">
                         Lec ${l.lectureNumber}: ${l.title}

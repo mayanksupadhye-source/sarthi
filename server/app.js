@@ -77,8 +77,13 @@ const allowedOrigins = [
 ];
 
 if (config.clientOrigin) {
-  // Normalize client origin without trailing slash
-  allowedOrigins.push(config.clientOrigin.replace(/\/$/, ''));
+  // Support single or comma-separated client origins without trailing slashes
+  for (const rawOrigin of String(config.clientOrigin).split(',')) {
+    const clean = rawOrigin.trim().replace(/\/$/, '');
+    if (clean && !allowedOrigins.includes(clean)) {
+      allowedOrigins.push(clean);
+    }
+  }
 }
 
 app.use(cors({
@@ -102,7 +107,7 @@ app.use(cors({
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Operation-Id']
 }));
 
 app.use(compression());
@@ -114,9 +119,23 @@ app.use(cookieParser());
 import { sanitizeRequest } from './middleware/sanitize.js';
 app.use(sanitizeRequest);
 
-// Serve static frontend files from client/
-app.use(express.static(CLIENT_DIR));
-app.use('/client', express.static(CLIENT_DIR));
+// Serve static frontend files from client/ with safe caching headers
+const staticOptions = {
+  etag: true,
+  lastModified: true,
+  setHeaders: (res, filePath) => {
+    const normalized = filePath.replace(/\\/g, '/');
+    if (normalized.endsWith('.html') || normalized.endsWith('service-worker.js') || normalized.endsWith('manifest.webmanifest')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    } else if (/\.(?:jpeg|jpg|png|svg|webp|woff2?|ico)$/i.test(normalized)) {
+      res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+    } else if (/\.(?:css|js)$/i.test(normalized)) {
+      res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+    }
+  }
+};
+app.use(express.static(CLIENT_DIR, staticOptions));
+app.use('/client', express.static(CLIENT_DIR, staticOptions));
 
 // Mount core API
 app.use('/api', apiRouter);

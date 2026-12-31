@@ -4,7 +4,7 @@
     <script src="../assets/js/route-guard.js"></script>
 
 <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Timetable & Schedule Templates — SARTHI (सारथी)</title>
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="stylesheet" href="../assets/css/variables.css">
@@ -12,7 +12,117 @@
   <link rel="stylesheet" href="../assets/css/typography.css">
   <link rel="stylesheet" href="../assets/css/components.css">
   <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/sarthi-theme.css">
   <style>
+    /* Kaal Chakra — Living Presentation Layer */
+    [data-sarthi="timetable"] .page-headline {
+      font-family: var(--font-display);
+      letter-spacing: 0.03em;
+    }
+
+    .tt-hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(18px, 3vw, 28px);
+      margin-bottom: var(--space-6);
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      gap: clamp(16px, 3vw, 26px);
+      align-items: center;
+      isolation: isolate;
+    }
+    .tt-hero-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background: radial-gradient(
+        340px circle at var(--mx, 76%) var(--my, 30%),
+        color-mix(in srgb, var(--gold) 20%, transparent),
+        transparent 70%
+      );
+    }
+    .tt-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-amber);
+      margin-bottom: 6px;
+    }
+    .tt-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 205px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-hairline);
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--accent-blue) 12%, var(--bg-subtle)),
+        var(--bg-surface)
+      );
+      overflow: hidden;
+    }
+    .tt-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .tt-parallax {
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform: translate(
+        calc(var(--px, 0) * var(--z, 10px)),
+        calc(var(--py, 0) * var(--z, 10px))
+      );
+    }
+    .tt-dial-ticks {
+      transform-origin: 180px 120px;
+      transform: rotate(var(--turn, 0deg));
+      transition: transform 0.12s linear;
+    }
+    .tt-arc-seg {
+      cursor: pointer;
+      transition: stroke-width 0.22s ease, opacity 0.22s ease;
+    }
+    .tt-arc-seg:hover,
+    .tt-arc-seg:focus-visible {
+      stroke-width: 22;
+      opacity: 1;
+      filter: drop-shadow(0 0 6px var(--gold));
+      outline: none;
+    }
+    .tt-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .tt-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tt-legend i {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .tt-hero.is-idle .tt-hand {
+      animation: ttTick 10s linear infinite;
+    }
+    @keyframes ttTick {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
     .block-card {
       display: flex;
       align-items: center;
@@ -22,20 +132,28 @@
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-md);
       margin-bottom: var(--space-2);
-      transition: all var(--transition-fast);
-      box-shadow: var(--shadow-sm);
+      transition:
+        transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 0.22s ease,
+        border-color 0.22s ease;
+      box-shadow: var(--shadow-md);
     }
     .block-card:hover {
-      transform: translateX(3px);
-      box-shadow: var(--shadow-md);
-      border-color: #94A3B8;
+      transform: translateX(4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--accent-blue);
+    }
+    .block-card.tt-pulse {
+      box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--gold) 65%, transparent),
+        var(--shadow-lg);
     }
     .block-card.study, .block-card.webdev, .block-card.dsa, .block-card.oratory, .block-card.exploration {
       border-left: 4px solid var(--accent-blue);
     }
     .block-card.academics {
-      border-left: 4px solid #7c3aed;
-      background-color: #faf5ff;
+      border-left: 4px solid #8b5cf6;
+      background-color: color-mix(in srgb, #8b5cf6 8%, var(--bg-surface));
     }
     .block-card.college {
       border-left: 4px solid var(--text-ink);
@@ -44,7 +162,7 @@
       border-left: 4px solid var(--accent-green);
     }
     .block-card.rest {
-      border-left: 4px solid #64748B;
+      border-left: 4px solid var(--text-subtle);
       background-color: var(--bg-subtle);
     }
     .block-actions {
@@ -59,17 +177,17 @@
       cursor: pointer;
       color: var(--text-subtle);
       font-size: 0.8125rem;
-      padding: 2px 6px;
+      padding: 4px 8px;
       border-radius: var(--radius-sm);
-      transition: background var(--transition-fast), color var(--transition-fast);
+      transition: background 0.2s ease, color 0.2s ease;
     }
     .block-btn-icon:hover {
       background-color: var(--bg-subtle);
       color: var(--text-ink);
     }
     .block-btn-icon.delete:hover {
-      background-color: #FEE2E2;
-      color: #DC2626;
+      background-color: color-mix(in srgb, #ef4444 16%, transparent);
+      color: #ef4444;
     }
     .exception-item {
       display: flex;
@@ -85,7 +203,194 @@
     .exception-item:last-child {
       margin-bottom: 0;
     }
+    .tt-banner-confirmed {
+      padding: 8px 10px;
+      background: color-mix(in srgb, var(--accent-blue) 12%, var(--bg-surface));
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      margin-top: 6px;
+    }
+    .tt-banner-budget {
+      padding: 8px 10px;
+      background: color-mix(in srgb, #ef4444 12%, var(--bg-surface));
+      border-left: 3px solid #ef4444;
+      border-radius: 6px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #ef4444;
+      margin-top: 6px;
+    }
+    .tt-review-banner {
+      margin-bottom: var(--space-3);
+      padding: 10px 14px;
+      background: color-mix(in srgb, var(--gold) 14%, var(--bg-surface));
+      border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+      border-left: 4px solid var(--gold);
+      border-radius: 6px;
+    }
+    .tt-review-title {
+      font-weight: 700;
+      color: var(--accent-amber);
+      font-size: 0.875rem;
+    }
+    .tt-act-card {
+      padding: 8px 10px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .tt-act-card.is-exam {
+      border-left: 3px solid #ef4444;
+      background: color-mix(in srgb, #ef4444 10%, var(--bg-surface));
+    }
+    .tt-act-card.is-other {
+      border-left: 3px solid var(--accent-blue);
+      background: color-mix(in srgb, var(--accent-blue) 10%, var(--bg-surface));
+    }
+    .tt-act-title.is-exam {
+      color: #ef4444;
+    }
+    .tt-act-title.is-other {
+      color: var(--accent-blue);
+    }
+
+    /* Unlimited Timetables Bar & Advanced Filter/Sort Toolbar */
+    .tt-switcher-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+    .tt-tabs-scroll {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      flex: 1;
+      min-width: 240px;
+    }
+    .tt-tab-active-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-green);
+      margin-left: 4px;
+    }
+    .tt-filter-toolbar {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      margin-bottom: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .tt-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .tt-prio-group {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .tt-prio-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .tt-prio-pill.active[data-prio="P1"] { background: var(--color-p1-bg); color: var(--color-p1); border-color: var(--color-p1); }
+    .tt-prio-pill.active[data-prio="P2"] { background: var(--color-p2-bg); color: var(--color-p2); border-color: var(--color-p2); }
+    .tt-prio-pill.active[data-prio="P3"] { background: var(--color-p3-bg); color: var(--color-p3); border-color: var(--color-p3); }
+    .tt-prio-pill.active[data-prio="P4"] { background: var(--color-p4-bg); color: var(--color-p4); border-color: var(--color-p4); }
+    .tt-prio-pill.active[data-prio="ALL"] { background: var(--accent-blue-subtle); color: var(--accent-blue); border-color: var(--accent-blue); }
+    .tt-advanced-filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-2);
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--border-hairline);
+    }
+    .tt-active-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.75rem;
+    }
+    .tt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--accent-blue-subtle);
+      color: var(--accent-blue);
+      border: 1px solid color-mix(in srgb, var(--accent-blue) 28%, transparent);
+      font-weight: 600;
+    }
+    .tt-day-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tt-day-pill-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-ink);
+      cursor: pointer;
+    }
+    .block-card.tt-completed {
+      opacity: 0.78;
+      background-color: var(--color-success-bg);
+    }
+    .block-card.tt-completed .tt-block-title-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .modal-backdrop:not(.hidden) .modal-box {
+      animation: ttUnroll 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    @keyframes ttUnroll {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
     @media (max-width: 768px) {
+      .tt-hero {
+        grid-template-columns: 1fr;
+      }
       .block-card {
         flex-wrap: wrap;
         gap: 8px;
@@ -96,9 +401,22 @@
         gap: 6px;
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .tt-hand {
+        animation: none !important;
+      }
+      .tt-parallax,
+      .tt-dial-ticks,
+      .block-card,
+      .modal-backdrop:not(.hidden) .modal-box {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+      }
+    }
   </style>
 </head>
-<body>
+<body data-sarthi="timetable">
   <div class="app-layout">
     <main class="app-main">
       <header class="app-topbar">
@@ -112,16 +430,68 @@
       </header>
 
       <div class="page-container">
+        <!-- Kaal Chakra Living Hero (No Sanskrit verse on this page per spec) -->
+        <section class="card card-hero tt-hero" id="ttHero" style="margin-bottom: var(--space-6);">
+          <i class="tt-hero-glow" aria-hidden="true"></i>
+          <div>
+            <div class="tt-kicker">Kaal Chakra · काल चक्र</div>
+            <h1 style="font-size: clamp(1.3rem, 2.8vw, 1.8rem); margin: 0 0 8px; color: var(--text-ink);">
+              Twenty-four hours, shaped with intent.
+            </h1>
+            <p class="text-subtle text-sm" style="margin: 0; line-height: 1.55;">
+              Inspect how study, college labs, physical training, and sleep share the circle of your day. Tap any arc on the wheel to jump to its block.
+            </p>
+            <div class="tt-legend">
+              <span><i style="background: var(--accent-blue);"></i>Study / Labs</span>
+              <span><i style="background: #8b5cf6;"></i>Academics</span>
+              <span><i style="background: var(--accent-green);"></i>Gym / Routine</span>
+              <span><i style="background: var(--gold);"></i>College</span>
+              <span><i style="background: var(--text-subtle);"></i>Rest / Sleep</span>
+            </div>
+            <div id="ttDialReadout" class="text-xs text-subtle" style="margin-top: 10px; min-height: 18px;">
+              Hover or tap an arc on the 24-hour dial to inspect a block.
+            </div>
+          </div>
+
+          <div class="tt-stage" id="ttStage" aria-label="Interactive 24-hour Kaal Chakra schedule wheel">
+            <svg viewBox="0 0 360 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g class="tt-parallax" style="--z: 7px">
+                <g class="tt-dial-ticks" stroke="var(--gold)" stroke-opacity="0.32" stroke-width="1.2">
+                  <circle cx="180" cy="120" r="92" stroke-dasharray="2 10" />
+                  <circle cx="180" cy="120" r="54" stroke-dasharray="4 6" />
+                </g>
+              </g>
+              <g class="tt-parallax" style="--z: 12px">
+                <circle cx="180" cy="120" r="76" stroke="var(--border-hairline)" stroke-width="16" />
+                <g id="ttArcsGroup"></g>
+                <g class="tt-hand" style="transform-origin: 180px 120px">
+                  <line x1="180" y1="120" x2="180" y2="54" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" />
+                  <circle cx="180" cy="120" r="4" fill="var(--gold)" />
+                </g>
+                <text x="180" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)">00:00</text>
+                <text x="276" y="124" text-anchor="start" font-size="10" font-weight="700" fill="var(--text-muted)">06:00</text>
+                <text x="180" y="226" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)">12:00</text>
+                <text x="84" y="124" text-anchor="end" font-size="10" font-weight="700" fill="var(--text-muted)">18:00</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
         <!-- Conflict Alerts Banner -->
         <div id="conflictAlertsContainer"></div>
 
-        <!-- Template Tabs (4 Permanent Weekly + Exam Mode) -->
-        <div class="tab-group" style="flex-wrap: wrap;">
-          <button class="tab-btn active" data-type="weekday">Monday–Friday (College)</button>
-          <button class="tab-btn" data-type="saturday">Saturday</button>
-          <button class="tab-btn" data-type="sunday">Sunday (Oratory & Deep Work)</button>
-          <button class="tab-btn" data-type="holiday">Holiday / Exam Leave</button>
-          <button class="tab-btn" data-type="exam">Exam Mode Schedule</button>
+        <!-- Dynamic Unlimited Timetable Switcher -->
+        <div class="tt-switcher-bar">
+          <div class="tab-group tt-tabs-scroll" id="timetableTabsContainer" style="margin-bottom: 0;">
+            <button class="tab-btn active" data-type="weekday">Monday–Friday (College)</button>
+            <button class="tab-btn" data-type="saturday">Saturday</button>
+            <button class="tab-btn" data-type="sunday">Sunday (Oratory & Deep Work)</button>
+            <button class="tab-btn" data-type="holiday">Holiday / Exam Leave</button>
+            <button class="tab-btn" data-type="exam">Exam Mode Schedule</button>
+          </div>
+          <div style="display: flex; gap: var(--space-2); align-items: center;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnNewTimetable">+ New Timetable</button>
+          </div>
         </div>
 
         <div class="grid-asymmetric">
@@ -130,19 +500,109 @@
             <div class="card">
               <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3);">
                 <div>
-                  <div style="display: flex; align-items: center; gap: var(--space-2);">
+                  <div style="display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;">
                     <div class="card-title" id="templateTitle">Schedule Template</div>
                     <span class="badge badge-neutral text-xs" id="templateVersionBadge">v1</span>
+                    <span class="badge badge-success text-xs hidden" id="templateActiveBadge">★ Active Default</span>
                   </div>
-                  <div class="text-subtle text-sm">Timezone: Asia/Kolkata · Fixed & Study Blocks</div>
+                  <div class="text-subtle text-sm" id="templateMetaSubtitle">Timezone: Asia/Kolkata · Fixed & Study Blocks</div>
                 </div>
                 <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
-                  <button class="btn btn-outline btn-sm" id="btnActivateProfile" title="Apply a timetable profile across a date range">📅 Use this timetable from date to date</button>
-                  <button class="btn btn-primary btn-sm" id="btnFinalizeDistribute" title="Distribute curriculum and recompute semester timeline">🚀 Finalize and distribute</button>
-                  <button class="btn btn-outline btn-sm" id="btnNewVersion" title="Create a future semester schedule version with an effective start date">+ New Version</button>
-                  <button class="btn btn-primary btn-sm" id="btnAddBlock">+ Add Block</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnEditTimetable" title="Rename or edit this timetable configuration">✎ Rename / Edit</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnDuplicateTimetable" title="Create an independent copy of this timetable">❐ Duplicate</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnSetActiveTimetable" title="Set this timetable as active default">★ Set Active</button>
+                  <button type="button" class="btn btn-outline btn-sm sarthi-btn-danger-outline hidden" id="btnDeleteTimetable" title="Delete custom timetable">🗑 Delete</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnActivateProfile" title="Apply a timetable profile across a date range">📅 Use date range</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btnFinalizeDistribute" title="Distribute curriculum and recompute semester timeline">🚀 Finalize and distribute</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnNewVersion" title="Create a future semester schedule version with an effective start date">+ New Version</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btnAddBlock">+ Add Block</button>
                 </div>
               </div>
+
+              <!-- Filter & Sort Bar -->
+              <div class="tt-filter-toolbar" id="ttFilterToolbar">
+                <div class="tt-filter-row">
+                  <input type="text" class="form-input" id="filterSearch" placeholder="Search activity, subject, tag..." style="flex: 1 1 180px; padding: 6px 10px; font-size: 0.8125rem;">
+                  <div class="tt-prio-group" id="filterPriorityGroup" aria-label="Filter by Priority">
+                    <button type="button" class="tt-prio-pill active" data-prio="ALL">All</button>
+                    <button type="button" class="tt-prio-pill" data-prio="P1">P1</button>
+                    <button type="button" class="tt-prio-pill" data-prio="P2">P2</button>
+                    <button type="button" class="tt-prio-pill" data-prio="P3">P3</button>
+                    <button type="button" class="tt-prio-pill" data-prio="P4">P4</button>
+                  </div>
+                  <select class="form-select" id="filterCategory" style="width: auto; min-width: 150px; padding: 6px 10px; font-size: 0.8125rem;">
+                    <option value="">All Categories</option>
+                  </select>
+                  <select class="form-select" id="filterSortBy" style="width: auto; padding: 6px 10px; font-size: 0.8125rem;" title="Sort activities">
+                    <option value="time">Sort: Time</option>
+                    <option value="priority">Sort: Priority (P1→P4)</option>
+                    <option value="category">Sort: Category</option>
+                    <option value="day">Sort: Day</option>
+                    <option value="completion">Sort: Completion</option>
+                  </select>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnFilterSortOrder" data-order="asc" title="Toggle sort order">↑ Asc</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnToggleAdvancedFilters">⚙ Filters</button>
+                  <button type="button" class="btn btn-outline btn-sm hidden" id="btnResetFilters">Reset</button>
+                </div>
+
+                <div class="tt-advanced-filters hidden" id="advancedFiltersPanel">
+                  <div>
+                    <label class="text-xs text-subtle" for="filterTimetableScope">Timetable Scope</label>
+                    <select class="form-select" id="filterTimetableScope" style="padding: 5px 8px; font-size: 0.8rem;">
+                      <option value="current">Selected Timetable Only</option>
+                      <option value="all">All Timetables Combined</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-xs text-subtle" for="filterDay">Day of Week</label>
+                    <select class="form-select" id="filterDay" style="padding: 5px 8px; font-size: 0.8rem;">
+                      <option value="">All Days</option>
+                      <option value="mon">Monday</option>
+                      <option value="tue">Tuesday</option>
+                      <option value="wed">Wednesday</option>
+                      <option value="thu">Thursday</option>
+                      <option value="fri">Friday</option>
+                      <option value="sat">Saturday</option>
+                      <option value="sun">Sunday</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-xs text-subtle" for="filterCompletion">Completion</label>
+                    <select class="form-select" id="filterCompletion" style="padding: 5px 8px; font-size: 0.8rem;">
+                      <option value="all">All Statuses</option>
+                      <option value="incomplete">Incomplete Only</option>
+                      <option value="completed">Completed Only</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-xs text-subtle" for="filterActivityType">Activity Type</label>
+                    <select class="form-select" id="filterActivityType" style="padding: 5px 8px; font-size: 0.8rem;">
+                      <option value="">All Types</option>
+                      <option value="course">Course</option>
+                      <option value="reading">Reading</option>
+                      <option value="checklist">Checklist</option>
+                      <option value="night_routine">Night Routine</option>
+                      <option value="rest">Rest</option>
+                      <option value="needs_review">Needs Review</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-xs text-subtle" for="filterTimeStart">From Time</label>
+                    <input type="time" class="form-input" id="filterTimeStart" style="padding: 4px 8px; font-size: 0.8rem;">
+                  </div>
+                  <div>
+                    <label class="text-xs text-subtle" for="filterTimeEnd">To Time</label>
+                    <input type="time" class="form-input" id="filterTimeEnd" style="padding: 4px 8px; font-size: 0.8rem;">
+                  </div>
+                  <div>
+                    <label class="text-xs text-subtle" for="filterTag">Tag Filter</label>
+                    <input type="text" class="form-input" id="filterTag" placeholder="e.g. dp, focus" style="padding: 5px 8px; font-size: 0.8rem;">
+                  </div>
+                </div>
+
+                <div class="tt-active-chips hidden" id="activeFilterChips"></div>
+              </div>
+
               <div id="blocksContainer">
                 <p class="text-muted text-sm">Loading blocks...</p>
               </div>
@@ -198,10 +658,10 @@
                 </div>
                 <button class="btn btn-outline btn-sm" id="btnOpenActivateModal">+ Activate</button>
               </div>
-              <div id="confirmedRangeBanner" style="padding: 6px 10px; background: rgba(2, 132, 199, 0.08); border-left: 3px solid #0284c7; border-radius: 4px; font-size: 0.78rem; font-weight: 600; color: #0369a1; margin-top: 6px;">
+              <div id="confirmedRangeBanner" class="tt-banner-confirmed">
                 Confirmed range: none yet · Assumed weekday/Sat/Sun defaults apply
               </div>
-              <div id="examBudgetWidget" style="padding: 6px 10px; background: rgba(220, 38, 38, 0.08); border-left: 3px solid #dc2626; border-radius: 4px; font-size: 0.8125rem; font-weight: 600; color: #991b1b; margin-top: 6px;">
+              <div id="examBudgetWidget" class="tt-banner-budget">
                 Exam days: used 0 of 14, 14 remaining
               </div>
               <form id="examCenterQuickForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; padding: 8px; background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: 6px;">
@@ -240,18 +700,91 @@
     </main>
   </div>
 
+  <!-- Create / Edit Unlimited Timetable Modal -->
+  <div class="modal-backdrop hidden" id="timetableMetaModalBackdrop">
+    <div class="modal-box" style="max-width: 500px; width: 100%;">
+      <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+        <h3 class="modal-title" id="timetableMetaModalTitle" style="margin: 0; font-size: 1.125rem;">Create Independent Timetable</h3>
+        <button type="button" class="block-btn-icon" id="btnCloseTimetableMetaModal" style="font-size: 1.25rem;">✕</button>
+      </div>
+      <form id="timetableMetaForm" style="display: flex; flex-direction: column; gap: var(--space-3);">
+        <input type="hidden" id="metaTimetableId" value="">
+        <div>
+          <label class="form-label" for="metaTimetableTitle">Timetable Name *</label>
+          <input type="text" class="form-input" id="metaTimetableTitle" placeholder="e.g. DSA Preparation, Competitive Programming, Project Sprint" required>
+        </div>
+        <div>
+          <label class="form-label" for="metaTimetableDescription">Description (Optional)</label>
+          <input type="text" class="form-input" id="metaTimetableDescription" placeholder="e.g. Focused daily practice and revision schedule">
+        </div>
+        <div>
+          <label class="form-label">Active Days Scope (Optional)</label>
+          <div class="tt-day-pills" id="metaTimetableDaysGroup">
+            <label class="tt-day-pill-chk"><input type="checkbox" value="mon"> Mon</label>
+            <label class="tt-day-pill-chk"><input type="checkbox" value="tue"> Tue</label>
+            <label class="tt-day-pill-chk"><input type="checkbox" value="wed"> Wed</label>
+            <label class="tt-day-pill-chk"><input type="checkbox" value="thu"> Thu</label>
+            <label class="tt-day-pill-chk"><input type="checkbox" value="fri"> Fri</label>
+            <label class="tt-day-pill-chk"><input type="checkbox" value="sat"> Sat</label>
+            <label class="tt-day-pill-chk"><input type="checkbox" value="sun"> Sun</label>
+          </div>
+        </div>
+        <div>
+          <label class="form-label" for="metaTimetableCustomCats">Custom Categories (Comma separated, optional)</label>
+          <input type="text" class="form-input" id="metaTimetableCustomCats" placeholder="e.g. System Design, Open Source, Mock Contests">
+        </div>
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.85rem;">
+          <input type="checkbox" id="metaTimetableIsActive" style="width: 16px; height: 16px; accent-color: var(--accent-blue);">
+          <span>Set as active default timetable</span>
+        </label>
+        <div style="display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2);">
+          <button type="button" class="btn btn-outline btn-sm" id="btnCancelTimetableMetaModal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="btnSaveTimetableMeta">Save Timetable</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Timetable Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="deleteTimetableModalBackdrop">
+    <div class="modal-box" style="max-width: 440px; width: 100%;">
+      <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3);">
+        <h3 class="modal-title" style="margin: 0; font-size: 1.1rem; color: var(--color-danger);">Delete Timetable</h3>
+        <button type="button" class="block-btn-icon" id="btnCloseDeleteTimetableModal" style="font-size: 1.25rem;">✕</button>
+      </div>
+      <p class="text-sm text-muted" id="deleteTimetableConfirmText" style="margin-bottom: var(--space-4); line-height: 1.5;">
+        Are you sure you want to delete this timetable? Other timetables will remain untouched.
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: var(--space-2);">
+        <button type="button" class="btn btn-outline btn-sm" id="btnCancelDeleteTimetableModal">Cancel</button>
+        <button type="button" class="btn btn-sm" id="btnConfirmDeleteTimetable" style="background: var(--color-danger); color: var(--text-on-accent); font-weight: 700;">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Add/Edit Block Modal -->
   <div class="modal-backdrop hidden" id="blockModalBackdrop">
-    <div class="modal-box" style="max-width: 480px; width: 100%;">
+    <div class="modal-box" style="max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto;">
       <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
         <h3 class="modal-title" id="blockModalTitle" style="margin: 0; font-size: 1.125rem;">Add Schedule Block</h3>
         <button class="block-btn-icon" id="btnCloseBlockModal" style="font-size: 1.25rem;">✕</button>
       </div>
       <form id="blockForm" style="display: flex; flex-direction: column; gap: var(--space-3);">
         <input type="hidden" id="modalBlockId" value="">
-        <div>
-          <label class="form-label" for="blockLabel">Block Label / Activity Name *</label>
-          <input type="text" class="form-input" id="blockLabel" placeholder="e.g. Deep Study (DSA Practice)" required>
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-3);">
+          <div>
+            <label class="form-label" for="blockLabel">Block Label / Activity Name *</label>
+            <input type="text" class="form-input" id="blockLabel" placeholder="e.g. Deep Study (DSA Practice)" required>
+          </div>
+          <div>
+            <label class="form-label" for="blockPriority">Priority *</label>
+            <select class="form-select" id="blockPriority" required>
+              <option value="P1">P1 — Critical</option>
+              <option value="P2" selected>P2 — High</option>
+              <option value="P3">P3 — Medium</option>
+              <option value="P4">P4 — Low</option>
+            </select>
+          </div>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);">
           <div>
@@ -262,6 +795,10 @@
             <label class="form-label" for="blockEndTime">End Time *</label>
             <input type="time" class="form-input" id="blockEndTime" required>
           </div>
+        </div>
+        <div>
+          <label class="form-label" for="blockSubjectOrProject">Subject / Project Name (Optional)</label>
+          <input type="text" class="form-input" id="blockSubjectOrProject" placeholder="e.g. Graphs & DP, SARTHI Backend, DBMS">
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);">
           <div>
@@ -276,24 +813,61 @@
             </select>
           </div>
           <div>
-            <label class="form-label" for="blockCategory">Category</label>
+            <label class="form-label" for="blockCategory">Activity Category</label>
             <select class="form-select" id="blockCategory">
-              <optgroup label="Study &amp; Reading">
+              <optgroup label="Tech &amp; Engineering">
+                <option value="programming">💻 Programming</option>
+                <option value="dsa-cp">🧩 DSA &amp; Competitive Programming</option>
+                <option value="software-dev">🛠️ Software Development</option>
+                <option value="ai-ml">🤖 AI &amp; Machine Learning</option>
+                <option value="hackathons">⚡ Hackathons &amp; Competitions</option>
+                <option value="project-dev">🚀 Project Development</option>
+              </optgroup>
+              <optgroup label="Academic &amp; Learning">
+                <option value="academics">🎓 Academics</option>
                 <option value="study">📚 Core Study / Course Execution</option>
-                <option value="exploration">⚡ Exploration &amp; Practice Labs</option>
-                <option value="reading">📖 Reading</option>
+                <option value="research">🔬 Research &amp; Publications</option>
+                <option value="reading">📖 Reading &amp; Learning</option>
+                <option value="exam-prep">📝 Revision &amp; Examination Preparation</option>
+                <option value="exploration">🔍 Exploration &amp; Practice Labs</option>
+              </optgroup>
+              <optgroup label="Career &amp; Creative">
+                <option value="business">💼 Entrepreneurship &amp; Business</option>
+                <option value="career">🧭 Career Development</option>
+                <option value="interview-prep">🎯 Interview Preparation</option>
+                <option value="creative">🎨 Creative Work</option>
                 <option value="oratory">🎙️ Oratory &amp; Speech Mastery</option>
               </optgroup>
-              <optgroup label="Routine &amp; Meals">
-                <option value="routine">🍽️ Routine &amp; Meals (Breakfast, Lunch, Dinner)</option>
-                <option value="gym">🏋️ Gym &amp; Physical Workout</option>
-                <option value="rest">😴 Sleep &amp; Rest Window</option>
-              </optgroup>
-              <optgroup label="College &amp; Personal">
+              <optgroup label="Wellness, Routine &amp; Operations">
+                <option value="fitness">🏋️ Physical Fitness</option>
+                <option value="personal-dev">🌱 Personal Development</option>
+                <option value="admin">📋 Administrative Work</option>
+                <option value="breaks">☕ Breaks &amp; Recreation</option>
+                <option value="routine">🍽️ Routine &amp; Meals</option>
                 <option value="college">🏫 College / Lectures / Commute</option>
-                <option value="other">👤 Other / Personal</option>
+                <option value="gym">🏋️ Gym Workout</option>
+                <option value="rest">😴 Sleep &amp; Rest Window</option>
+                <option value="other">✨ Other / Custom</option>
               </optgroup>
+              <optgroup label="Custom Categories" id="blockCustomCategoryGroup" class="hidden"></optgroup>
+              <option value="__custom__">+ Create Custom Category...</option>
             </select>
+          </div>
+        </div>
+        <div id="blockCustomCategoryWrap" class="hidden">
+          <label class="form-label" for="blockCustomCategoryInput">New Custom Category Name *</label>
+          <input type="text" class="form-input" id="blockCustomCategoryInput" placeholder="e.g. System Design, Competitive Gaming, Music Practice">
+        </div>
+        <div>
+          <label class="form-label">Day(s) of Week (Optional — leave empty for all days in timetable)</label>
+          <div class="tt-day-pills" id="blockDaysGroup">
+            <label class="tt-day-pill-chk"><input type="checkbox" value="mon"> Mon</label>
+            <label class="tt-day-pill-chk"><input type="checkbox" value="tue"> Tue</label>
+            <label class="tt-day-pill-chk"><input type="checkbox" value="wed"> Wed</label>
+            <label class="tt-day-pill-chk"><input type="checkbox" value="thu"> Thu</label>
+            <label class="tt-day-pill-chk"><input type="checkbox" value="fri"> Fri</label>
+            <label class="tt-day-pill-chk"><input type="checkbox" value="sat"> Sat</label>
+            <label class="tt-day-pill-chk"><input type="checkbox" value="sun"> Sun</label>
           </div>
         </div>
         <div id="blockCourseContainer">
@@ -302,15 +876,35 @@
             <option value="">-- None / General Allocation --</option>
           </select>
         </div>
-        <div id="blockFlexibleContainer" style="display: flex; align-items: center; gap: var(--space-2); padding: 8px 10px; background: rgba(14, 165, 233, 0.05); border: 1px solid rgba(14, 165, 233, 0.25); border-radius: 6px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);">
+          <div>
+            <label class="form-label" for="blockTags">Custom Tags (Comma separated)</label>
+            <input type="text" class="form-input" id="blockTags" placeholder="e.g. focus, dsa, revision">
+          </div>
+          <div>
+            <label class="form-label" for="blockNotes">Short Notes (Optional)</label>
+            <input type="text" class="form-input" id="blockNotes" placeholder="e.g. No phone notifications">
+          </div>
+        </div>
+        <div>
+          <label class="form-label" for="blockDescription">Detailed Description (Optional)</label>
+          <textarea class="form-input" id="blockDescription" rows="2" placeholder="Goals, topics, or checklist details for this block..."></textarea>
+        </div>
+        <div id="blockFlexibleContainer" style="display: flex; align-items: center; gap: var(--space-2); padding: 8px 10px; background: var(--accent-blue-subtle); border: 1px solid color-mix(in srgb, var(--accent-blue) 28%, transparent); border-radius: 6px;">
           <input type="checkbox" id="blockIsFlexible" style="width: 16px; height: 16px; accent-color: var(--accent-blue);">
           <label for="blockIsFlexible" class="text-sm" style="font-weight: 500; cursor: pointer;">
             Flexible: can be shortened, and can host overflow when needed.
           </label>
         </div>
-        <div>
-          <label class="form-label" for="blockNotes">Notes (Optional)</label>
-          <input type="text" class="form-input" id="blockNotes" placeholder="e.g. No phone notifications">
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-4);">
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 0.85rem; cursor: pointer;">
+            <input type="checkbox" id="blockCompleted" style="width: 15px; height: 15px; accent-color: var(--accent-green);">
+            <span>Mark as Completed</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 0.85rem; cursor: pointer;">
+            <input type="checkbox" id="blockAllowOverlap" style="width: 15px; height: 15px; accent-color: var(--accent-amber);">
+            <span>Allow overlapping slot (flexible)</span>
+          </label>
         </div>
         <div style="display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3);">
           <button type="button" class="btn btn-outline btn-sm" id="btnCancelBlockModal">Cancel</button>
@@ -475,18 +1069,185 @@
     import { checkAuth } from '../assets/js/auth.js';
     import { renderLayout } from '../assets/js/nav.js';
     import { api } from '../assets/js/api.js';
-    import { formatMinutes, formatTime12, formatTimeRange, getTodayString } from '../assets/js/utils.js';
+    import { escapeHtml, formatMinutes, formatTime12, formatTimeRange, getTodayString, getPriorityBadge } from '../assets/js/utils.js';
     import { showToast } from '../assets/js/toast.js';
 
-    let currentDayType = 'weekday';
+    const SELECTED_TT_KEY = 'sarthi_selected_timetable';
+    const SYSTEM_DEFAULT_TYPES = ['weekday', 'saturday', 'sunday', 'holiday', 'exam'];
+    const PRIORITY_WEIGHT = { P1: 1, P2: 2, P3: 3, P4: 4 };
+    const DAY_ORDER = { mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6, sun: 7 };
+    const DAY_LABELS = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
+
+    let allTemplates = [];
+    let predefinedCategories = [];
+    let currentTemplateKey = localStorage.getItem(SELECTED_TT_KEY) || 'weekday';
     let currentTemplateData = null;
     let userCourses = [];
+
+    const filterState = {
+      search: '',
+      priorities: new Set(),
+      category: '',
+      scope: 'current', // 'current' | 'all'
+      day: '',
+      completion: 'all',
+      activityType: '',
+      timeStart: '',
+      timeEnd: '',
+      tag: '',
+      sortBy: 'time',
+      sortOrder: 'asc',
+    };
+
+    function getTemplateLookupKey(t) {
+      return t?._id || t?.slug || t?.dayType;
+    }
 
     function getBlockStartMinutes(block) {
       const [hours, minutes] = String(block.startTime || '00:00')
         .split(':')
         .map(Number);
       return (hours || 0) * 60 + (minutes || 0);
+    }
+
+    function getCategoryLabel(val) {
+      const found = predefinedCategories.find(c => c.value === val);
+      return found ? found.label : String(val || 'study').replace(/-/g, ' ');
+    }
+
+    function collectAllCategories() {
+      const map = new Map();
+      for (const c of predefinedCategories) {
+        map.set(c.value, c.label);
+      }
+      const legacyExtras = [
+        ['study', 'Core Study'],
+        ['routine', 'Routine & Meals'],
+        ['college', 'College & Lectures'],
+        ['gym', 'Gym Workout'],
+        ['rest', 'Sleep & Rest'],
+        ['webdev', 'Web Development'],
+        ['dsa', 'DSA'],
+        ['oratory', 'Oratory'],
+        ['exploration', 'Exploration'],
+      ];
+      for (const [k, v] of legacyExtras) {
+        if (!map.has(k)) map.set(k, v);
+      }
+      for (const t of allTemplates) {
+        for (const c of (t.customCategories || [])) {
+          if (c && !map.has(c)) map.set(c, c);
+        }
+        for (const b of (t.blocks || [])) {
+          if (b.category && !map.has(b.category)) map.set(b.category, b.category);
+        }
+      }
+      return map;
+    }
+
+    function syncDynamicCategoryOptions() {
+      const catMap = collectAllCategories();
+      const filterCat = document.getElementById('filterCategory');
+      if (filterCat) {
+        const prev = filterCat.value;
+        filterCat.innerHTML = '<option value="">All Categories</option>' +
+          [...catMap.entries()].map(([val, lbl]) => `<option value="${escapeHtml(val)}">${escapeHtml(lbl)}</option>`).join('');
+        filterCat.value = prev;
+      }
+
+      const customGroup = document.getElementById('blockCustomCategoryGroup');
+      if (customGroup) {
+        const predefinedSet = new Set([
+          ...predefinedCategories.map(c => c.value),
+          'study', 'routine', 'college', 'gym', 'rest', 'webdev', 'dsa', 'oratory', 'exploration', 'other',
+        ]);
+        const customs = [...catMap.keys()].filter(k => !predefinedSet.has(k));
+        if (customs.length > 0) {
+          customGroup.classList.remove('hidden');
+          customGroup.innerHTML = customs.map(c => `<option value="${escapeHtml(c)}">✨ ${escapeHtml(c)}</option>`).join('');
+        } else {
+          customGroup.classList.add('hidden');
+          customGroup.innerHTML = '';
+        }
+      }
+    }
+
+    function syncDynamicTimetableSelectors() {
+      const actSelect = document.getElementById('actProfileDayType');
+      const excSelect = document.getElementById('excTemplateOverride');
+      const customTemplates = allTemplates.filter(t => !SYSTEM_DEFAULT_TYPES.includes(t.dayType));
+
+      if (actSelect) {
+        const prev = actSelect.value;
+        const customOpts = customTemplates.map(t => `<option value="${escapeHtml(t.slug || t.dayType)}">📌 ${escapeHtml(t.title)}</option>`).join('');
+        actSelect.innerHTML = `
+          <option value="exam">🎓 Exam Schedule (Web Dev, DSA & Explorations Paused)</option>
+          <option value="holiday">🏖️ Holiday / Preparation Leave Schedule</option>
+          <option value="weekday">🏢 Weekday Schedule</option>
+          <option value="saturday">⚡ Saturday Schedule</option>
+          <option value="sunday">🌱 Sunday Schedule</option>
+          ${customOpts}
+        `;
+        if (prev && [...actSelect.options].some(o => o.value === prev)) actSelect.value = prev;
+      }
+
+      if (excSelect) {
+        const prev = excSelect.value;
+        const customOpts = customTemplates.map(t => `<option value="${escapeHtml(t.slug || t.dayType)}">📌 ${escapeHtml(t.title)}</option>`).join('');
+        excSelect.innerHTML = `
+          <option value="holiday">Holiday / Exam Leave Schedule</option>
+          <option value="saturday">Saturday Schedule</option>
+          <option value="sunday">Sunday Schedule</option>
+          <option value="weekday">Weekday Schedule</option>
+          ${customOpts}
+        `;
+        if (prev && [...excSelect.options].some(o => o.value === prev)) excSelect.value = prev;
+      }
+    }
+
+    function renderTimetableTabs() {
+      const container = document.getElementById('timetableTabsContainer');
+      if (!container) return;
+
+      const sorted = [...allTemplates].sort((a, b) => {
+        const idxA = SYSTEM_DEFAULT_TYPES.indexOf(a.dayType);
+        const idxB = SYSTEM_DEFAULT_TYPES.indexOf(b.dayType);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        return (a.title || '').localeCompare(b.title || '');
+      });
+
+      const systemLabels = {
+        weekday: 'Monday–Friday (College)',
+        saturday: 'Saturday',
+        sunday: 'Sunday (Oratory & Deep Work)',
+        holiday: 'Holiday / Exam Leave',
+        exam: 'Exam Mode Schedule',
+      };
+
+      container.innerHTML = sorted.map(t => {
+        const key = String(t._id || t.slug || t.dayType);
+        const isCurrent =
+          currentTemplateData &&
+          (String(currentTemplateData._id) === String(t._id) ||
+            currentTemplateKey === key ||
+            currentTemplateKey === t.dayType);
+        const label = systemLabels[t.dayType] || t.title;
+        return `
+          <button type="button" class="tab-btn ${isCurrent ? 'active' : ''}" data-type="${escapeHtml(t.dayType)}" data-id="${escapeHtml(key)}">
+            ${escapeHtml(label)}${t.isActive ? '<span class="tt-tab-active-dot" title="Active Default Timetable"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          currentTemplateKey = btn.dataset.id || btn.dataset.type;
+          localStorage.setItem(SELECTED_TT_KEY, currentTemplateKey);
+          await selectTemplate(currentTemplateKey);
+        });
+      });
     }
 
     async function loadCourses() {
@@ -509,9 +1270,9 @@
             const explorations = userCourses.filter(c => c.category === 'exploration' || (c.slug && (c.slug.includes('typing') || c.slug.includes('excel'))));
 
             select.innerHTML = '<option value="">-- None / General Allocation --</option>' +
-              (coreCourses.length > 0 ? `<optgroup label="📚 Core Learning Courses">${coreCourses.map(c => `<option value="${c.slug}">${c.emoji ? c.emoji + ' ' : '📚 '}${c.title}</option>`).join('')}</optgroup>` : '') +
-              (explorations.length > 0 ? `<optgroup label="⚡ Explorations & Labs">${explorations.map(c => `<option value="${c.slug}">${c.emoji ? c.emoji + ' ' : '⚡ '}${c.title}</option>`).join('')}</optgroup>` : '') +
-              (oratoryCourses.length > 0 ? `<optgroup label="🎙️ Oratory">${oratoryCourses.map(c => `<option value="${c.slug}">${c.emoji ? c.emoji + ' ' : ''}${c.title}</option>`).join('')}</optgroup>` : '');
+              (coreCourses.length > 0 ? `<optgroup label="📚 Core Learning Courses">${coreCourses.map(c => `<option value="${escapeHtml(c.slug)}">${c.emoji ? c.emoji + ' ' : '📚 '}${escapeHtml(c.title)}</option>`).join('')}</optgroup>` : '') +
+              (explorations.length > 0 ? `<optgroup label="⚡ Explorations & Labs">${explorations.map(c => `<option value="${escapeHtml(c.slug)}">${c.emoji ? c.emoji + ' ' : '⚡ '}${escapeHtml(c.title)}</option>`).join('')}</optgroup>` : '') +
+              (oratoryCourses.length > 0 ? `<optgroup label="🎙️ Oratory">${oratoryCourses.map(c => `<option value="${escapeHtml(c.slug)}">${c.emoji ? c.emoji + ' ' : ''}${escapeHtml(c.title)}</option>`).join('')}</optgroup>` : '');
           }
         }
       } catch (err) {
@@ -520,107 +1281,357 @@
     }
 
     async function init() {
+      renderLayout('timetable');
       const user = await checkAuth();
       if (!user) return;
-      renderLayout('timetable');
+
       await loadCourses();
-      await loadTemplate(currentDayType);
+      await loadAllTemplates();
+      await selectTemplate(currentTemplateKey);
       await loadExceptions();
       await loadActivations();
-      await checkConflicts(currentDayType);
       setupEvents();
     }
 
-    async function loadTemplate(dayType) {
-      try {
-        const res = await api.get(`/timetable/templates/${dayType}`);
-        if (!res.success) return;
-        currentTemplateData = res.template;
-        const t = res.template;
+    async function loadAllTemplates() {
+      const res = await api.get('/timetable/templates');
+      if (res && res.success) {
+        allTemplates = res.templates || [];
+        predefinedCategories = res.categories || [];
+        syncDynamicCategoryOptions();
+        syncDynamicTimetableSelectors();
+      }
+    }
 
-        document.getElementById('templateTitle').textContent = t.title;
-        const vBadge = document.getElementById('templateVersionBadge');
-        if (vBadge) {
-          vBadge.textContent = `v${t.version || 1}${t.effectiveFrom ? ` (from ${t.effectiveFrom})` : ''}`;
+    async function selectTemplate(keyOrId) {
+      let target = allTemplates.find(
+        t => String(t._id) === String(keyOrId) || t.slug === keyOrId || t.dayType === keyOrId,
+      );
+      if (!target) {
+        try {
+          const res = await api.get(`/timetable/templates/${encodeURIComponent(keyOrId)}`);
+          if (res?.success && res.template) target = res.template;
+        } catch {}
+      }
+      if (!target && allTemplates.length > 0) {
+        target = allTemplates.find(t => t.dayType === 'weekday') || allTemplates[0];
+      }
+      if (!target) return;
+
+      currentTemplateData = target;
+      currentTemplateKey = String(target._id || target.slug || target.dayType);
+      localStorage.setItem(SELECTED_TT_KEY, currentTemplateKey);
+
+      document.getElementById('templateTitle').textContent = target.title || 'Schedule Template';
+      const vBadge = document.getElementById('templateVersionBadge');
+      if (vBadge) {
+        vBadge.textContent = `v${target.version || 1}${target.effectiveFrom ? ` (from ${target.effectiveFrom})` : ''}`;
+      }
+      const activeBadge = document.getElementById('templateActiveBadge');
+      if (activeBadge) activeBadge.classList.toggle('hidden', !target.isActive);
+
+      const subtitleEl = document.getElementById('templateMetaSubtitle');
+      if (subtitleEl) {
+        const dayStr = Array.isArray(target.days) && target.days.length
+          ? target.days.map(d => DAY_LABELS[d] || d).join(', ')
+          : 'All Assigned Days';
+        subtitleEl.textContent = `${target.description ? target.description + ' · ' : ''}${dayStr} · Asia/Kolkata`;
+      }
+
+      const delBtn = document.getElementById('btnDeleteTimetable');
+      if (delBtn) {
+        const isProtectedCore = SYSTEM_DEFAULT_TYPES.includes(target.dayType) && target.isDefault;
+        delBtn.classList.toggle('hidden', isProtectedCore || allTemplates.length <= 1);
+      }
+
+      renderTimetableTabs();
+      renderFilteredBlocks();
+      await checkConflicts(currentTemplateKey);
+    }
+
+    function hasActiveFilters() {
+      return Boolean(
+        filterState.search ||
+        filterState.priorities.size > 0 ||
+        filterState.category ||
+        filterState.scope === 'all' ||
+        filterState.day ||
+        filterState.completion !== 'all' ||
+        filterState.activityType ||
+        filterState.timeStart ||
+        filterState.timeEnd ||
+        filterState.tag,
+      );
+    }
+
+    function renderActiveFilterChips() {
+      const chipsEl = document.getElementById('activeFilterChips');
+      const resetBtn = document.getElementById('btnResetFilters');
+      const active = hasActiveFilters();
+      if (resetBtn) resetBtn.classList.toggle('hidden', !active);
+      if (!chipsEl) return;
+
+      if (!active) {
+        chipsEl.classList.add('hidden');
+        chipsEl.innerHTML = '';
+        return;
+      }
+
+      const chips = [];
+      if (filterState.scope === 'all') chips.push('Scope: All Timetables');
+      if (filterState.priorities.size > 0) chips.push(`Priority: ${[...filterState.priorities].sort().join(', ')}`);
+      if (filterState.category) chips.push(`Category: ${getCategoryLabel(filterState.category)}`);
+      if (filterState.day) chips.push(`Day: ${DAY_LABELS[filterState.day] || filterState.day}`);
+      if (filterState.completion !== 'all') chips.push(`Status: ${filterState.completion}`);
+      if (filterState.activityType) chips.push(`Type: ${filterState.activityType}`);
+      if (filterState.timeStart || filterState.timeEnd) chips.push(`Time: ${filterState.timeStart || '00:00'}–${filterState.timeEnd || '23:59'}`);
+      if (filterState.tag) chips.push(`Tag: #${filterState.tag}`);
+      if (filterState.search) chips.push(`Search: "${filterState.search}"`);
+
+      chipsEl.classList.remove('hidden');
+      chipsEl.innerHTML = `<span class="text-subtle">Active:</span>` +
+        chips.map(c => `<span class="tt-chip">${escapeHtml(c)}</span>`).join('');
+    }
+
+    function getFilteredAndSortedEntries() {
+      const sourceTemplates = filterState.scope === 'all'
+        ? allTemplates
+        : (currentTemplateData ? [currentTemplateData] : []);
+
+      let entries = [];
+      for (const tmpl of sourceTemplates) {
+        const tId = String(tmpl._id || tmpl.slug || tmpl.dayType);
+        const tTitle = tmpl.title || tmpl.dayType;
+        for (const b of (tmpl.blocks || [])) {
+          entries.push({ block: b, templateId: tId, templateTitle: tTitle, templateDays: tmpl.days || [] });
         }
+      }
 
-        // Render Blocks
-        const container = document.getElementById('blocksContainer');
-        if (!t.blocks || t.blocks.length === 0) {
-          container.innerHTML = '<p class="text-muted text-sm" style="padding: var(--space-4); text-align: center;">No blocks defined for this schedule. Click "+ Add Block" above to create one.</p>';
+      const q = filterState.search.trim().toLowerCase();
+      const tagQ = filterState.tag.trim().toLowerCase();
+      const minT = filterState.timeStart ? getBlockStartMinutes({ startTime: filterState.timeStart }) : null;
+      const maxT = filterState.timeEnd ? getBlockStartMinutes({ startTime: filterState.timeEnd }) : null;
+
+      entries = entries.filter(({ block: b, templateDays }) => {
+        const prio = (b.priority || 'P2').toUpperCase();
+        if (filterState.priorities.size > 0 && !filterState.priorities.has(prio)) return false;
+        if (filterState.category && String(b.category || '').toLowerCase() !== filterState.category.toLowerCase()) return false;
+        if (filterState.day) {
+          const effectiveDays = Array.isArray(b.daysOfWeek) && b.daysOfWeek.length ? b.daysOfWeek : templateDays;
+          if (effectiveDays.length > 0 && !effectiveDays.includes(filterState.day)) return false;
+        }
+        const sMin = getBlockStartMinutes(b);
+        if (minT !== null && sMin < minT) return false;
+        if (maxT !== null && sMin > maxT) return false;
+        if (filterState.completion === 'completed' && !b.completed) return false;
+        if (filterState.completion === 'incomplete' && b.completed) return false;
+        if (filterState.activityType && b.blockType !== filterState.activityType) return false;
+        if (tagQ) {
+          const tags = Array.isArray(b.tags) ? b.tags.map(x => String(x).toLowerCase()) : [];
+          if (!tags.some(tg => tg.includes(tagQ))) return false;
+        }
+        if (q) {
+          const hay = [b.label, b.subjectOrProject, b.description, b.notes, b.category, ...(b.tags || [])].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const dir = filterState.sortOrder === 'desc' ? -1 : 1;
+      entries.sort((eA, eB) => {
+        const a = eA.block;
+        const b = eB.block;
+        let cmp = 0;
+        if (filterState.sortBy === 'priority') {
+          cmp = (PRIORITY_WEIGHT[a.priority || 'P2'] || 2) - (PRIORITY_WEIGHT[b.priority || 'P2'] || 2);
+        } else if (filterState.sortBy === 'category') {
+          cmp = String(a.category || '').localeCompare(String(b.category || ''));
+        } else if (filterState.sortBy === 'day') {
+          const dA = (a.daysOfWeek || []).length ? Math.min(...a.daysOfWeek.map(d => DAY_ORDER[d] || 99)) : 0;
+          const dB = (b.daysOfWeek || []).length ? Math.min(...b.daysOfWeek.map(d => DAY_ORDER[d] || 99)) : 0;
+          cmp = dA - dB;
+        } else if (filterState.sortBy === 'completion') {
+          cmp = Number(Boolean(a.completed)) - Number(Boolean(b.completed));
+        }
+        if (cmp === 0) cmp = getBlockStartMinutes(a) - getBlockStartMinutes(b);
+        return cmp * dir;
+      });
+
+      return entries;
+    }
+
+    function renderFilteredBlocks() {
+      renderActiveFilterChips();
+      const container = document.getElementById('blocksContainer');
+      const t = currentTemplateData;
+      if (!t || !container) return;
+
+      const filteredEntries = getFilteredAndSortedEntries();
+      const totalBlocks = (t.blocks || []).length;
+
+      if (filteredEntries.length === 0) {
+        if (hasActiveFilters() || totalBlocks > 0) {
+          container.innerHTML = `
+            <div class="card" style="text-align: center; padding: var(--space-6); background: var(--bg-subtle);">
+              <div style="font-size: 1.75rem; margin-bottom: var(--space-2);">🔍</div>
+              <div style="font-weight: 700; color: var(--text-ink); margin-bottom: 4px;">No timetable blocks match your filters</div>
+              <p class="text-subtle text-sm" style="margin-bottom: var(--space-3);">Try loosening one or more criteria or reset all filters to inspect every slot.</p>
+              <button type="button" class="btn btn-outline btn-sm" id="btnEmptyResetFilters">Reset Filters</button>
+            </div>
+          `;
+          document.getElementById('btnEmptyResetFilters')?.addEventListener('click', resetAllFilters);
         } else {
-          const blocksInTimeOrder = [...t.blocks].sort(
-            (a, b) => getBlockStartMinutes(a) - getBlockStartMinutes(b),
-          );
-          const needsReviewList = blocksInTimeOrder.filter(b => b.blockType === 'needs_review');
-          let reviewBannerHtml = '';
-          if (needsReviewList.length > 0) {
-            reviewBannerHtml = `
-              <div style="margin-bottom: var(--space-3); padding: 10px 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid #f59e0b; border-radius: 6px;">
-                <div style="font-weight: 700; color: #b45309; font-size: 0.875rem;">⚠️ ${needsReviewList.length} Block(s) Need Review</div>
-                <div class="text-xs text-subtle" style="margin-top: 2px;">
-                  The following blocks could not be classified automatically: <strong>${needsReviewList.map(b => escapeHtml(b.label)).join(', ')}</strong>. Please click Edit to assign their block type.
-                </div>
-              </div>
-            `;
-          }
-          container.innerHTML = reviewBannerHtml + blocksInTimeOrder.map(b => {
-            const bTypeLabel = {
-              course: 'Course',
-              reading: 'Reading',
-              night_routine: 'Night Routine',
-              checklist: 'Checklist',
-              rest: 'Rest (Info)',
-              needs_review: '⚠️ Needs Review',
-            }[b.blockType] || 'Course';
-            return `
-            <div class="block-card ${b.category}" data-block-id="${b.blockId}">
-              <div style="flex: 1; min-width: 0;">
-                <div style="font-weight: 700; font-size: 0.9375rem; color: var(--text-ink);">${formatTimeRange(b.startTime, b.endTime)}</div>
-                <div style="color: var(--text-muted); font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                  ${b.label}
-                  <span class="badge badge-neutral text-xs" style="margin-left: 6px;">${bTypeLabel}</span>
-                  ${b.courseSlug ? `<span class="badge badge-sky text-xs" style="margin-left: 4px;">${b.courseSlug.toUpperCase()}</span>` : ''}
-                  ${b.isFlexible ? `<span class="badge badge-sage text-xs" style="margin-left: 4px;">Flexible</span>` : ''}
-                </div>
-                <div class="block-actions">
-                  <button type="button" class="block-btn-icon btn-edit-block" data-block-id="${b.blockId}">Edit</button>
-                  <button type="button" class="block-btn-icon delete btn-delete-block" data-block-id="${b.blockId}">Delete</button>
-                </div>
-              </div>
-              <div style="text-align: right; margin-left: var(--space-3); flex-shrink: 0;">
-                <span class="badge badge-neutral">${b.durationMinutes}m</span>
-                <div class="text-subtle text-xs" style="margin-top: 4px; text-transform: capitalize;">${b.category}</div>
+          container.innerHTML = '<p class="text-muted text-sm" style="padding: var(--space-4); text-align: center;">No blocks defined for this schedule. Click "+ Add Block" above to create one.</p>';
+        }
+      } else {
+        const needsReviewList = filteredEntries.filter(({ block: b }) => b.blockType === 'needs_review');
+        let reviewBannerHtml = '';
+        if (needsReviewList.length > 0) {
+          reviewBannerHtml = `
+            <div class="tt-review-banner">
+              <div class="tt-review-title">⚠️ ${needsReviewList.length} Block(s) Need Review</div>
+              <div class="text-xs text-subtle" style="margin-top: 2px;">
+                The following blocks could not be classified automatically: <strong>${needsReviewList.map(({ block: b }) => escapeHtml(b.label)).join(', ')}</strong>. Please click Edit to assign their block type.
               </div>
             </div>
           `;
-          }).join('');
-
-          // Wire Block Edit & Delete Buttons
-          container.querySelectorAll('.btn-edit-block').forEach(btn => {
-            btn.addEventListener('click', () => openEditBlockModal(btn.dataset.blockId));
-          });
-          container.querySelectorAll('.btn-delete-block').forEach(btn => {
-            btn.addEventListener('click', () => deleteBlock(btn.dataset.blockId));
-          });
         }
 
-        // Calculate Breakdown
-        let study = 0, college = 0, gym = 0, rest = 0;
-        for (const b of (t.blocks || [])) {
-          if (['study', 'webdev', 'dsa', 'oratory', 'exploration', 'academics'].includes(b.category)) study += b.durationMinutes;
-          else if (b.category === 'college') college += b.durationMinutes;
-          else if (['gym', 'routine'].includes(b.category)) gym += b.durationMinutes;
-          else if (b.category === 'rest') rest += b.durationMinutes;
-        }
+        container.innerHTML = reviewBannerHtml + filteredEntries.map(({ block: b, templateId, templateTitle }) => {
+          const bTypeLabel = {
+            course: 'Course',
+            reading: 'Reading',
+            night_routine: 'Night Routine',
+            checklist: 'Checklist',
+            rest: 'Rest (Info)',
+            needs_review: '⚠️ Needs Review',
+          }[b.blockType] || 'Course';
+          const prio = (b.priority || 'P2').toUpperCase();
+          const dayChips = Array.isArray(b.daysOfWeek) && b.daysOfWeek.length
+            ? b.daysOfWeek.map(d => `<span class="badge badge-neutral text-xs">${escapeHtml(DAY_LABELS[d] || d)}</span>`).join(' ')
+            : '';
+          const tagChips = Array.isArray(b.tags) && b.tags.length
+            ? b.tags.map(tg => `<span class="badge badge-neutral text-xs">#${escapeHtml(tg)}</span>`).join(' ')
+            : '';
 
-        document.getElementById('studyCapText').textContent = formatMinutes(study);
-        document.getElementById('collegeCapText').textContent = formatMinutes(college);
-        document.getElementById('gymCapText').textContent = formatMinutes(gym);
-        document.getElementById('sleepCapText').textContent = formatMinutes(rest);
-      } catch (err) {
-        showToast(err.message, 'error');
+          return `
+          <div class="block-card ${escapeHtml(b.category)} ${b.completed ? 'tt-completed' : ''}" data-block-id="${escapeHtml(b.blockId)}" data-template-id="${escapeHtml(templateId)}">
+            <div style="display: flex; align-items: flex-start; gap: var(--space-3); flex: 1; min-width: 0;">
+              <input type="checkbox" class="btn-toggle-block-complete" data-block-id="${escapeHtml(b.blockId)}" data-template-id="${escapeHtml(templateId)}" ${b.completed ? 'checked' : ''} title="Mark activity completed" style="margin-top: 4px; width: 17px; height: 17px; cursor: pointer; accent-color: var(--accent-green);">
+              <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <span class="tt-block-time" style="font-weight: 700; font-size: 0.9375rem; color: var(--text-ink);">${formatTimeRange(b.startTime, b.endTime)}</span>
+                  ${getPriorityBadge(prio)}
+                  ${filterState.scope === 'all' ? `<span class="badge badge-sky text-xs">${escapeHtml(templateTitle)}</span>` : ''}
+                </div>
+                <div style="color: var(--text-ink); font-size: 0.9rem; margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <strong class="tt-block-title-text">${escapeHtml(b.label)}</strong>
+                  ${b.subjectOrProject ? `<span class="badge badge-neutral text-xs">📘 ${escapeHtml(b.subjectOrProject)}</span>` : ''}
+                  <span class="badge badge-neutral text-xs">${bTypeLabel}</span>
+                  ${b.courseSlug ? `<span class="badge badge-sky text-xs">${escapeHtml(b.courseSlug.toUpperCase())}</span>` : ''}
+                  ${b.isFlexible ? `<span class="badge badge-sage text-xs">Flexible</span>` : ''}
+                </div>
+                ${b.description ? `<div class="text-subtle text-xs" style="margin-top: 3px;">${escapeHtml(b.description)}</div>` : ''}
+                ${(dayChips || tagChips) ? `<div style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px;">${dayChips} ${tagChips}</div>` : ''}
+                <div class="block-actions">
+                  <button type="button" class="block-btn-icon btn-edit-block" data-block-id="${escapeHtml(b.blockId)}" data-template-id="${escapeHtml(templateId)}">Edit</button>
+                  <button type="button" class="block-btn-icon delete btn-delete-block" data-block-id="${escapeHtml(b.blockId)}" data-template-id="${escapeHtml(templateId)}">Delete</button>
+                </div>
+              </div>
+            </div>
+            <div style="text-align: right; margin-left: var(--space-3); flex-shrink: 0;">
+              <span class="badge badge-neutral">${b.durationMinutes}m</span>
+              <div class="text-subtle text-xs" style="margin-top: 4px; text-transform: capitalize;">${escapeHtml(getCategoryLabel(b.category))}</div>
+            </div>
+          </div>
+        `;
+        }).join('');
+
+        container.querySelectorAll('.btn-edit-block').forEach(btn => {
+          btn.addEventListener('click', () => openEditBlockModal(btn.dataset.blockId, btn.dataset.templateId));
+        });
+        container.querySelectorAll('.btn-delete-block').forEach(btn => {
+          btn.addEventListener('click', () => deleteBlock(btn.dataset.blockId, btn.dataset.templateId));
+        });
+        container.querySelectorAll('.btn-toggle-block-complete').forEach(chk => {
+          chk.addEventListener('change', async (e) => {
+            const tmplId = e.target.dataset.templateId || currentTemplateKey;
+            const blockId = e.target.dataset.blockId;
+            try {
+              const res = await api.put(`/timetable/templates/${encodeURIComponent(tmplId)}/blocks/${encodeURIComponent(blockId)}`, {
+                completed: e.target.checked,
+              });
+              if (res?.template) {
+                const idx = allTemplates.findIndex(item => String(item._id) === String(res.template._id));
+                if (idx !== -1) allTemplates[idx] = res.template;
+                if (String(currentTemplateData?._id) === String(res.template._id)) currentTemplateData = res.template;
+                renderFilteredBlocks();
+              }
+            } catch (err) {
+              showToast(err.message, 'error');
+              e.target.checked = !e.target.checked;
+            }
+          });
+        });
       }
+
+      // Capacity breakdown reflects displayed filtered blocks
+      let study = 0, college = 0, gym = 0, rest = 0;
+      const studyCats = new Set(['study', 'webdev', 'dsa', 'oratory', 'exploration', 'academics', 'programming', 'dsa-cp', 'software-dev', 'ai-ml', 'research', 'hackathons', 'project-dev', 'interview-prep', 'exam-prep', 'reading']);
+      const routineCats = new Set(['gym', 'routine', 'fitness', 'personal-dev', 'breaks']);
+      for (const { block: b } of filteredEntries) {
+        const cat = String(b.category || '').toLowerCase();
+        if (cat === 'rest') rest += b.durationMinutes || 0;
+        else if (cat === 'college') college += b.durationMinutes || 0;
+        else if (routineCats.has(cat)) gym += b.durationMinutes || 0;
+        else if (studyCats.has(cat) || b.blockType === 'course' || b.blockType === 'reading') study += b.durationMinutes || 0;
+        else gym += b.durationMinutes || 0;
+      }
+
+      document.getElementById('studyCapText').textContent = formatMinutes(study);
+      document.getElementById('collegeCapText').textContent = formatMinutes(college);
+      document.getElementById('gymCapText').textContent = formatMinutes(gym);
+      document.getElementById('sleepCapText').textContent = formatMinutes(rest);
+    }
+
+    function resetAllFilters() {
+      filterState.search = '';
+      filterState.priorities.clear();
+      filterState.category = '';
+      filterState.scope = 'current';
+      filterState.day = '';
+      filterState.completion = 'all';
+      filterState.activityType = '';
+      filterState.timeStart = '';
+      filterState.timeEnd = '';
+      filterState.tag = '';
+      filterState.sortBy = 'time';
+      filterState.sortOrder = 'asc';
+
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterCategory').value = '';
+      document.getElementById('filterTimetableScope').value = 'current';
+      document.getElementById('filterDay').value = '';
+      document.getElementById('filterCompletion').value = 'all';
+      document.getElementById('filterActivityType').value = '';
+      document.getElementById('filterTimeStart').value = '';
+      document.getElementById('filterTimeEnd').value = '';
+      document.getElementById('filterTag').value = '';
+      document.getElementById('filterSortBy').value = 'time';
+      const orderBtn = document.getElementById('btnFilterSortOrder');
+      if (orderBtn) {
+        orderBtn.dataset.order = 'asc';
+        orderBtn.textContent = '↑ Asc';
+      }
+      document.querySelectorAll('#filterPriorityGroup .tt-prio-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.prio === 'ALL');
+      });
+      renderFilteredBlocks();
+    }
+
+    async function loadTemplate(dayType) {
+      await loadAllTemplates();
+      await selectTemplate(dayType);
     }
 
     async function loadExceptions() {
@@ -636,7 +1647,7 @@
           <div class="exception-item">
             <div>
               <div style="font-weight: 600; color: var(--text-ink);">${exc.date}</div>
-              <div class="text-subtle text-xs">${exc.notes || exc.exceptionType.replace('_', ' ')} (${exc.templateOverride})</div>
+              <div class="text-subtle text-xs">${escapeHtml(exc.notes || exc.exceptionType.replace('_', ' '))} (${escapeHtml(exc.templateOverride)})</div>
             </div>
             <div style="display: flex; align-items: center; gap: var(--space-2);">
               <span class="badge badge-ember text-xs">+${exc.extraAvailableMinutes || 0}m</span>
@@ -696,14 +1707,12 @@
 
         container.innerHTML = loadedActivationsList.map(a => {
           const isExam = a.profileId === 'exam';
-          const borderColor = isExam ? '#dc2626' : a.profileId === 'holiday' ? '#2563eb' : '#0284c7';
-          const bgColor = isExam ? '#fef2f2' : '#f0f9ff';
-          const titleColor = isExam ? '#991b1b' : '#0369a1';
+          const cls = isExam ? 'is-exam' : 'is-other';
           return `
-          <div class="exception-item" style="border-left: 3px solid ${borderColor}; background: ${bgColor}; padding: 8px 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+          <div class="exception-item tt-act-card ${cls}">
             <div>
               <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="font-weight: 700; color: ${titleColor}; font-size: 0.8125rem;">📅 ${String(a.profileId || '').toUpperCase()}</span>
+                <span class="tt-act-title ${cls}" style="font-weight: 700; font-size: 0.8125rem;">📅 ${escapeHtml(String(a.profileId || '').toUpperCase())}</span>
                 <span class="badge ${isExam ? 'badge-danger' : 'badge-neutral'}" style="font-size: 0.7rem; padding: 1px 5px;">${a.dayCount || 1} day${(a.dayCount || 1) === 1 ? '' : 's'}</span>
               </div>
               <div class="text-subtle text-xs" style="margin-top: 2px;">
@@ -713,7 +1722,7 @@
             </div>
             <div style="display: flex; gap: 4px; align-items: center;">
               <button type="button" class="btn btn-outline btn-sm btn-edit-activation" data-id="${a._id}" style="padding: 2px 6px; font-size: 0.725rem;" title="Edit activation">Edit</button>
-              <button type="button" class="btn btn-outline btn-sm btn-delete-activation" data-id="${a._id}" style="padding: 2px 6px; font-size: 0.725rem; color: #dc2626; border-color: rgba(220, 38, 38, 0.3);" title="Remove activation">✕</button>
+              <button type="button" class="btn btn-outline btn-sm btn-delete-activation" data-id="${a._id}" style="padding: 2px 6px; font-size: 0.725rem; color: var(--color-danger); border-color: color-mix(in srgb, var(--color-danger) 35%, transparent);" title="Remove activation">✕</button>
             </div>
           </div>
         `;
@@ -756,9 +1765,9 @@
       }
     }
 
-    async function checkConflicts(dayType) {
+    async function checkConflicts(keyOrId) {
       try {
-        const res = await api.get('/timetable/conflicts', { dayType });
+        const res = await api.get('/timetable/conflicts', { id: keyOrId, dayType: keyOrId });
         if (!res.success) return;
 
         const container = document.getElementById('conflictAlertsContainer');
@@ -769,7 +1778,7 @@
             const formatSlot = (slot) => slot && slot.includes('-') ? formatTimeRange(...slot.split('-')) : formatTime12(slot);
             return `
             <div class="alert alert-danger" style="margin-bottom: var(--space-3);">
-              <strong>Time Overlap Detected:</strong> ${c.message} (${formatSlot(c.time1)} vs ${formatSlot(c.time2)})
+              <strong>Time Overlap Detected:</strong> ${escapeHtml(c.message)} (${formatSlot(c.time1)} vs ${formatSlot(c.time2)})
             </div>
             `;
           }).join('');
@@ -778,7 +1787,7 @@
         if (res.warnings && res.warnings.length > 0) {
           html += res.warnings.map(w => `
             <div class="alert alert-warning" style="margin-bottom: var(--space-3);">
-              <strong>Notice:</strong> ${w.message}
+              <strong>Notice:</strong> ${escapeHtml(w.message)}
             </div>
           `).join('');
         }
@@ -813,33 +1822,64 @@
       return false;
     }
 
+    let editingBlockTemplateId = null;
+
     function openAddBlockModal() {
+      editingBlockTemplateId = currentTemplateKey;
       document.getElementById('blockModalTitle').textContent = `Add Block to ${document.getElementById('templateTitle').textContent}`;
       document.getElementById('modalBlockId').value = '';
       document.getElementById('blockLabel').value = '';
+      document.getElementById('blockPriority').value = 'P2';
       document.getElementById('blockStartTime').value = '18:00';
       document.getElementById('blockEndTime').value = '19:30';
+      document.getElementById('blockSubjectOrProject').value = '';
       document.getElementById('blockType').value = 'course';
-      document.getElementById('blockCategory').value = 'study';
+      document.getElementById('blockCategory').value = 'programming';
+      document.getElementById('blockCustomCategoryWrap').classList.add('hidden');
+      document.getElementById('blockCustomCategoryInput').value = '';
+      document.querySelectorAll('#blockDaysGroup input[type="checkbox"]').forEach(c => { c.checked = false; });
       document.getElementById('blockCourseSlug').value = '';
-      syncFlexibleField(false);
+      document.getElementById('blockTags').value = '';
       document.getElementById('blockNotes').value = '';
+      document.getElementById('blockDescription').value = '';
+      document.getElementById('blockCompleted').checked = false;
+      document.getElementById('blockAllowOverlap').checked = false;
+      syncFlexibleField(false);
       document.getElementById('blockModalBackdrop').classList.remove('hidden');
     }
 
-    function openEditBlockModal(blockId) {
-      if (!currentTemplateData || !currentTemplateData.blocks) return;
-      const b = currentTemplateData.blocks.find(blk => blk.blockId === blockId);
+    function openEditBlockModal(blockId, templateId = null) {
+      const tmpl = (templateId && allTemplates.find(t => String(t._id || t.slug || t.dayType) === String(templateId))) || currentTemplateData;
+      if (!tmpl || !tmpl.blocks) return;
+      const b = tmpl.blocks.find(blk => blk.blockId === blockId);
       if (!b) return;
+      editingBlockTemplateId = String(tmpl._id || tmpl.slug || tmpl.dayType);
 
       document.getElementById('blockModalTitle').textContent = `Edit Block — ${b.label}`;
       document.getElementById('modalBlockId').value = b.blockId;
       document.getElementById('blockLabel').value = b.label || '';
+      document.getElementById('blockPriority').value = b.priority || 'P2';
       document.getElementById('blockStartTime').value = b.startTime || '';
       document.getElementById('blockEndTime').value = b.endTime || '';
-      document.getElementById('blockCategory').value = (b.category === 'oratory' || b.courseSlug === 'oratory') ? 'oratory' : (b.category || 'study');
+      document.getElementById('blockSubjectOrProject').value = b.subjectOrProject || '';
+      const catVal = (b.category === 'oratory' || b.courseSlug === 'oratory') ? 'oratory' : (b.category || 'study');
+      const catSelect = document.getElementById('blockCategory');
+      if ([...catSelect.options].some(o => o.value === catVal)) {
+        catSelect.value = catVal;
+        document.getElementById('blockCustomCategoryWrap').classList.add('hidden');
+      } else {
+        catSelect.value = '__custom__';
+        document.getElementById('blockCustomCategoryWrap').classList.remove('hidden');
+        document.getElementById('blockCustomCategoryInput').value = catVal;
+      }
       document.getElementById('blockType').value = b.blockType || 'course';
       document.getElementById('blockCourseSlug').value = (b.category === 'oratory' || b.courseSlug === 'oratory') ? 'oratory' : (b.courseSlug || '');
+      const bDays = new Set(b.daysOfWeek || []);
+      document.querySelectorAll('#blockDaysGroup input[type="checkbox"]').forEach(c => { c.checked = bDays.has(c.value); });
+      document.getElementById('blockTags').value = (b.tags || []).join(', ');
+      document.getElementById('blockDescription').value = b.description || '';
+      document.getElementById('blockCompleted').checked = Boolean(b.completed);
+      document.getElementById('blockAllowOverlap').checked = false;
       syncFlexibleField(typeof b.isFlexible === 'boolean' ? b.isFlexible : computeDefaultFlexible());
       document.getElementById('blockNotes').value = b.notes || '';
       document.getElementById('blockModalBackdrop').classList.remove('hidden');
@@ -849,38 +1889,228 @@
       document.getElementById('blockModalBackdrop').classList.add('hidden');
     }
 
-    async function deleteBlock(blockId) {
+    async function deleteBlock(blockId, templateId = null) {
       if (!confirm('Are you sure you want to delete this block?')) return;
+      const targetId = templateId || currentTemplateKey;
       try {
-        await api.delete(`/timetable/templates/${currentDayType}/blocks/${blockId}`);
+        await api.delete(`/timetable/templates/${encodeURIComponent(targetId)}/blocks/${encodeURIComponent(blockId)}`);
         showToast('Block deleted successfully.', 'success');
-        await loadTemplate(currentDayType);
-        await checkConflicts(currentDayType);
+        await loadAllTemplates();
+        await selectTemplate(currentTemplateKey);
       } catch (err) {
         showToast(err.message, 'error');
       }
     }
 
+    function openTimetableMetaModal(mode = 'create') {
+      const backdrop = document.getElementById('timetableMetaModalBackdrop');
+      const idEl = document.getElementById('metaTimetableId');
+      const titleEl = document.getElementById('metaTimetableTitle');
+      const descEl = document.getElementById('metaTimetableDescription');
+      const catsEl = document.getElementById('metaTimetableCustomCats');
+      const activeEl = document.getElementById('metaTimetableIsActive');
+      const headingEl = document.getElementById('timetableMetaModalTitle');
+
+      if (mode === 'edit' && currentTemplateData) {
+        headingEl.textContent = `Edit Timetable — ${currentTemplateData.title}`;
+        idEl.value = currentTemplateData._id;
+        titleEl.value = currentTemplateData.title || '';
+        descEl.value = currentTemplateData.description || '';
+        catsEl.value = (currentTemplateData.customCategories || []).join(', ');
+        activeEl.checked = Boolean(currentTemplateData.isActive);
+        const days = new Set(currentTemplateData.days || []);
+        document.querySelectorAll('#metaTimetableDaysGroup input[type="checkbox"]').forEach(c => {
+          c.checked = days.has(c.value);
+        });
+      } else {
+        headingEl.textContent = 'Create Independent Timetable';
+        idEl.value = '';
+        titleEl.value = '';
+        descEl.value = '';
+        catsEl.value = '';
+        activeEl.checked = false;
+        document.querySelectorAll('#metaTimetableDaysGroup input[type="checkbox"]').forEach(c => {
+          c.checked = false;
+        });
+      }
+      backdrop.classList.remove('hidden');
+    }
+
     function setupEvents() {
-      // Tab Switching
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentDayType = btn.dataset.type;
-          await loadTemplate(currentDayType);
-          await checkConflicts(currentDayType);
+      // Unlimited Timetable Actions
+      const metaBackdrop = document.getElementById('timetableMetaModalBackdrop');
+      document.getElementById('btnNewTimetable')?.addEventListener('click', () => openTimetableMetaModal('create'));
+      document.getElementById('btnEditTimetable')?.addEventListener('click', () => openTimetableMetaModal('edit'));
+      document.getElementById('btnCloseTimetableMetaModal')?.addEventListener('click', () => metaBackdrop.classList.add('hidden'));
+      document.getElementById('btnCancelTimetableMetaModal')?.addEventListener('click', () => metaBackdrop.classList.add('hidden'));
+      metaBackdrop?.addEventListener('click', (e) => {
+        if (e.target.id === 'timetableMetaModalBackdrop') metaBackdrop.classList.add('hidden');
+      });
+
+      document.getElementById('timetableMetaForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const existingId = document.getElementById('metaTimetableId').value;
+        const days = [...document.querySelectorAll('#metaTimetableDaysGroup input:checked')].map(c => c.value);
+        const payload = {
+          title: document.getElementById('metaTimetableTitle').value.trim(),
+          description: document.getElementById('metaTimetableDescription').value.trim(),
+          days,
+          customCategories: document.getElementById('metaTimetableCustomCats').value.split(',').map(s => s.trim()).filter(Boolean),
+          isActive: document.getElementById('metaTimetableIsActive').checked,
+        };
+        try {
+          let saved;
+          if (existingId) {
+            const res = await api.put(`/timetable/templates/${encodeURIComponent(existingId)}`, payload);
+            saved = res.template;
+            showToast(`Timetable "${saved.title}" updated!`, 'success');
+          } else {
+            const res = await api.post('/timetable/templates', payload);
+            saved = res.template;
+            showToast(`Timetable "${saved.title}" created!`, 'success');
+          }
+          metaBackdrop.classList.add('hidden');
+          await loadAllTemplates();
+          if (saved?._id) await selectTemplate(saved._id);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('btnDuplicateTimetable')?.addEventListener('click', async () => {
+        if (!currentTemplateData?._id) return;
+        const suggested = `${currentTemplateData.title} (Copy)`;
+        const customName = prompt('Name for duplicated timetable:', suggested);
+        if (customName === null) return;
+        try {
+          const res = await api.post(`/timetable/templates/${encodeURIComponent(currentTemplateData._id)}/duplicate`, {
+            title: customName.trim() || suggested,
+          });
+          showToast(`Created independent copy "${res.template.title}"!`, 'success');
+          await loadAllTemplates();
+          await selectTemplate(res.template._id);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('btnSetActiveTimetable')?.addEventListener('click', async () => {
+        if (!currentTemplateData?._id) return;
+        try {
+          const res = await api.post(`/timetable/templates/${encodeURIComponent(currentTemplateData._id)}/activate`, {});
+          showToast(`"${res.template.title}" marked as active default!`, 'success');
+          await loadAllTemplates();
+          await selectTemplate(res.template._id);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      const delTtBackdrop = document.getElementById('deleteTimetableModalBackdrop');
+      document.getElementById('btnDeleteTimetable')?.addEventListener('click', () => {
+        if (!currentTemplateData) return;
+        document.getElementById('deleteTimetableConfirmText').textContent =
+          `Delete "${currentTemplateData.title}" and all of its slots? Your other timetables and study records will remain untouched.`;
+        delTtBackdrop.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseDeleteTimetableModal')?.addEventListener('click', () => delTtBackdrop.classList.add('hidden'));
+      document.getElementById('btnCancelDeleteTimetableModal')?.addEventListener('click', () => delTtBackdrop.classList.add('hidden'));
+      document.getElementById('btnConfirmDeleteTimetable')?.addEventListener('click', async () => {
+        if (!currentTemplateData?._id) return;
+        try {
+          await api.delete(`/timetable/templates/${encodeURIComponent(currentTemplateData._id)}`);
+          delTtBackdrop.classList.add('hidden');
+          showToast('Timetable deleted.', 'info');
+          currentTemplateKey = 'weekday';
+          localStorage.setItem(SELECTED_TT_KEY, 'weekday');
+          await loadAllTemplates();
+          await selectTemplate('weekday');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      // Multi-Filter & Sort Toolbar Events
+      document.getElementById('filterSearch')?.addEventListener('input', (e) => {
+        filterState.search = e.target.value;
+        renderFilteredBlocks();
+      });
+      document.querySelectorAll('#filterPriorityGroup .tt-prio-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.prio;
+          if (val === 'ALL') {
+            filterState.priorities.clear();
+          } else if (filterState.priorities.has(val)) {
+            filterState.priorities.delete(val);
+          } else {
+            filterState.priorities.add(val);
+          }
+          document.querySelectorAll('#filterPriorityGroup .tt-prio-pill').forEach(p => {
+            if (p.dataset.prio === 'ALL') p.classList.toggle('active', filterState.priorities.size === 0);
+            else p.classList.toggle('active', filterState.priorities.has(p.dataset.prio));
+          });
+          renderFilteredBlocks();
         });
       });
+      document.getElementById('filterCategory')?.addEventListener('change', (e) => {
+        filterState.category = e.target.value;
+        renderFilteredBlocks();
+      });
+      document.getElementById('filterTimetableScope')?.addEventListener('change', (e) => {
+        filterState.scope = e.target.value;
+        renderFilteredBlocks();
+      });
+      document.getElementById('filterDay')?.addEventListener('change', (e) => {
+        filterState.day = e.target.value;
+        renderFilteredBlocks();
+      });
+      document.getElementById('filterCompletion')?.addEventListener('change', (e) => {
+        filterState.completion = e.target.value;
+        renderFilteredBlocks();
+      });
+      document.getElementById('filterActivityType')?.addEventListener('change', (e) => {
+        filterState.activityType = e.target.value;
+        renderFilteredBlocks();
+      });
+      document.getElementById('filterTimeStart')?.addEventListener('change', (e) => {
+        filterState.timeStart = e.target.value;
+        renderFilteredBlocks();
+      });
+      document.getElementById('filterTimeEnd')?.addEventListener('change', (e) => {
+        filterState.timeEnd = e.target.value;
+        renderFilteredBlocks();
+      });
+      document.getElementById('filterTag')?.addEventListener('input', (e) => {
+        filterState.tag = e.target.value;
+        renderFilteredBlocks();
+      });
+      document.getElementById('filterSortBy')?.addEventListener('change', (e) => {
+        filterState.sortBy = e.target.value;
+        renderFilteredBlocks();
+      });
+      document.getElementById('btnFilterSortOrder')?.addEventListener('click', (e) => {
+        const next = filterState.sortOrder === 'asc' ? 'desc' : 'asc';
+        filterState.sortOrder = next;
+        e.target.dataset.order = next;
+        e.target.textContent = next === 'asc' ? '↑ Asc' : '↓ Desc';
+        renderFilteredBlocks();
+      });
+      document.getElementById('btnToggleAdvancedFilters')?.addEventListener('click', () => {
+        document.getElementById('advancedFiltersPanel')?.classList.toggle('hidden');
+      });
+      document.getElementById('btnResetFilters')?.addEventListener('click', resetAllFilters);
 
       // Version Modal Events
       const verBackdrop = document.getElementById('versionModalBackdrop');
       document.getElementById('btnNewVersion')?.addEventListener('click', () => {
-        document.getElementById('verDayType').value = currentDayType;
+        const dType = currentTemplateData?.dayType || 'weekday';
+        if ([...document.getElementById('verDayType').options].some(o => o.value === dType)) {
+          document.getElementById('verDayType').value = dType;
+        }
         const tomorrow = new Date();
         tomorrow.setDate(tomorrow.getDate() + 30);
         document.getElementById('verEffectiveFrom').value = tomorrow.toISOString().split('T')[0];
-        document.getElementById('verTitle').value = `Semester 4 ${currentDayType.charAt(0).toUpperCase() + currentDayType.slice(1)} Schedule`;
+        document.getElementById('verTitle').value = `${currentTemplateData?.title || 'Schedule'} (Next Version)`;
         verBackdrop.classList.remove('hidden');
       });
       document.getElementById('btnCloseVersionModal')?.addEventListener('click', () => verBackdrop.classList.add('hidden'));
@@ -901,8 +2131,8 @@
           const res = await api.post('/timetable/templates/version', payload);
           showToast(`New schedule version (v${res.template.version}) created effective ${res.template.effectiveFrom}!`, 'success');
           verBackdrop.classList.add('hidden');
-          currentDayType = payload.dayType;
-          await loadTemplate(currentDayType);
+          await loadAllTemplates();
+          await selectTemplate(res.template._id || payload.dayType);
         } catch (err) {
           showToast(err.message, 'error');
         }
@@ -925,7 +2155,7 @@
           catEl.value = 'reading';
         } else if (lbl.includes('gym') || lbl.includes('workout') || lbl.includes('breakfast') || lbl.includes('lunch') || lbl.includes('dinner') || lbl.includes('college') || lbl.includes('oratory')) {
           typeEl.value = 'checklist';
-          if (lbl.includes('gym') || lbl.includes('workout')) catEl.value = 'gym';
+          if (lbl.includes('gym') || lbl.includes('workout')) catEl.value = 'fitness';
           else if (lbl.includes('college')) catEl.value = 'college';
           else if (lbl.includes('oratory')) catEl.value = 'oratory';
           else catEl.value = 'routine';
@@ -939,6 +2169,7 @@
 
       document.getElementById('blockCategory')?.addEventListener('change', (e) => {
         const val = e.target.value;
+        document.getElementById('blockCustomCategoryWrap')?.classList.toggle('hidden', val !== '__custom__');
         const typeEl = document.getElementById('blockType');
         if (val === 'oratory') {
           const select = document.getElementById('blockCourseSlug');
@@ -948,9 +2179,9 @@
           if (typeEl) typeEl.value = 'rest';
         } else if (val === 'reading') {
           if (typeEl) typeEl.value = 'reading';
-        } else if (['routine', 'gym', 'college', 'other'].includes(val)) {
+        } else if (['routine', 'gym', 'fitness', 'breaks', 'college', 'other'].includes(val)) {
           if (typeEl) typeEl.value = 'checklist';
-        } else if (['study', 'exploration'].includes(val)) {
+        } else if (['study', 'exploration', 'programming', 'dsa-cp', 'software-dev', 'ai-ml', 'exam-prep', 'academics'].includes(val)) {
           if (typeEl) typeEl.value = 'course';
         }
         syncFlexibleField(computeDefaultFlexible());
@@ -1009,11 +2240,25 @@
         e.preventDefault();
         const blockId = document.getElementById('modalBlockId').value;
         const bType = document.getElementById('blockType').value;
+        const rawCat = document.getElementById('blockCategory').value;
+        const customCat = document.getElementById('blockCustomCategoryInput').value.trim();
+        const chosenCategory = rawCat === '__custom__' ? (customCat || 'other') : rawCat;
+        const daysOfWeek = [...document.querySelectorAll('#blockDaysGroup input:checked')].map(c => c.value);
+        const tags = document.getElementById('blockTags').value.split(',').map(s => s.trim()).filter(Boolean);
+        const targetTmpl = editingBlockTemplateId || currentTemplateKey;
+
         const payload = {
           label: document.getElementById('blockLabel').value.trim(),
+          priority: document.getElementById('blockPriority').value || 'P2',
           startTime: document.getElementById('blockStartTime').value,
           endTime: document.getElementById('blockEndTime').value,
-          category: document.getElementById('blockCategory').value,
+          subjectOrProject: document.getElementById('blockSubjectOrProject').value.trim(),
+          category: chosenCategory,
+          daysOfWeek,
+          tags,
+          description: document.getElementById('blockDescription').value.trim(),
+          completed: document.getElementById('blockCompleted').checked,
+          allowOverlap: document.getElementById('blockAllowOverlap').checked,
           blockType: bType,
           courseSlug: document.getElementById('blockCourseSlug').value || null,
           isFlexible: (bType === 'course' || bType === 'reading') ? document.getElementById('blockIsFlexible').checked : false,
@@ -1022,15 +2267,15 @@
 
         try {
           if (blockId) {
-            await api.put(`/timetable/templates/${currentDayType}/blocks/${blockId}`, payload);
+            await api.put(`/timetable/templates/${encodeURIComponent(targetTmpl)}/blocks/${encodeURIComponent(blockId)}`, payload);
             showToast('Block updated successfully.', 'success');
           } else {
-            await api.post(`/timetable/templates/${currentDayType}/blocks`, payload);
+            await api.post(`/timetable/templates/${encodeURIComponent(targetTmpl)}/blocks`, payload);
             showToast('Block added successfully.', 'success');
           }
           closeBlockModal();
-          await loadTemplate(currentDayType);
-          await checkConflicts(currentDayType);
+          await loadAllTemplates();
+          await selectTemplate(currentTemplateKey);
         } catch (err) {
           showToast(err.message, 'error');
         }
@@ -1189,8 +2434,8 @@
 
           if (res.slackProposal && res.slackProposal.proposed) {
             reportHtml += `
-              <div style="margin-top: 12px; padding: 10px 12px; background: rgba(245, 158, 11, 0.08); border-left: 3px solid #f59e0b; border-radius: 6px;">
-                <div style="font-size: 0.8125rem; font-weight: 700; color: #b45309;">🌿 Slack Day Proposal Recommended</div>
+              <div style="margin-top: 12px; padding: 10px 12px; background: color-mix(in srgb, var(--gold) 12%, var(--bg-surface)); border-left: 3px solid var(--gold); border-radius: 6px;">
+                <div style="font-size: 0.8125rem; font-weight: 700; color: var(--accent-amber);">🌿 Slack Day Proposal Recommended</div>
                 <div class="text-xs text-muted" style="margin-top: 2px;">${escapeHtml(res.slackProposal.reason)}</div>
               </div>
             `;
@@ -1218,6 +2463,163 @@
     }
 
     init();
+  </script>
+
+  <script type="module">
+    try {
+      const still = () =>
+        matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const hero = document.getElementById('ttHero');
+      const stage = document.getElementById('ttStage');
+      const arcsGroup = document.getElementById('ttArcsGroup');
+      const readoutEl = document.getElementById('ttDialReadout');
+      const blocksEl = document.getElementById('blocksContainer');
+
+      function parseClockToMins(labelStr) {
+        const matches = [...String(labelStr || '').matchAll(/(\d{1,2}):(\d{2})\s*(AM|PM)?/gi)];
+        if (matches.length < 2) return null;
+        const toMin = (m) => {
+          let h = Number(m[1]);
+          const min = Number(m[2]);
+          const ap = (m[3] || '').toUpperCase();
+          if (ap === 'PM' && h < 12) h += 12;
+          if (ap === 'AM' && h === 12) h = 0;
+          return h * 60 + min;
+        };
+        const s = toMin(matches[0]);
+        let e = toMin(matches[1]);
+        if (e <= s) e += 1440;
+        return { s, e };
+      }
+
+      function colorForCard(card) {
+        const cls = card.className;
+        if (cls.includes('academics') || cls.includes('exam-prep') || cls.includes('research')) return '#8b5cf6';
+        if (cls.includes('gym') || cls.includes('routine') || cls.includes('fitness') || cls.includes('breaks')) return 'var(--accent-green)';
+        if (cls.includes('college')) return 'var(--gold)';
+        if (cls.includes('rest')) return 'var(--text-subtle)';
+        return 'var(--accent-blue)';
+      }
+
+      function polar(cx, cy, r, mins) {
+        const deg = (mins / 1440) * 360 - 90;
+        const rad = (deg * Math.PI) / 180;
+        return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+      }
+
+      function arcPath(cx, cy, r, startM, endM) {
+        const span = Math.min(1435, Math.max(8, endM - startM));
+        const p1 = polar(cx, cy, r, startM);
+        const p2 = polar(cx, cy, r, startM + span);
+        const large = span > 720 ? 1 : 0;
+        return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      }
+
+      function syncDial() {
+        if (!blocksEl || !arcsGroup) return;
+        const cards = [...blocksEl.querySelectorAll('.block-card')];
+        arcsGroup.innerHTML = '';
+
+        cards.forEach((card, idx) => {
+          const timeText = card.querySelector('.tt-block-time')?.textContent || card.querySelector('div > div:first-child')?.textContent || '';
+          const titleText = card.querySelector('.tt-block-title-text')?.textContent?.trim() || card.querySelector('div > div:nth-child(2)')?.textContent?.trim() || 'Schedule Block';
+          const range = parseClockToMins(timeText);
+          if (!range) return;
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', arcPath(180, 120, 76, range.s, range.e));
+          path.setAttribute('stroke', colorForCard(card));
+          path.setAttribute('stroke-width', '15');
+          path.setAttribute('stroke-linecap', 'butt');
+          path.setAttribute('fill', 'none');
+          path.setAttribute('opacity', '0.88');
+          path.setAttribute('tabindex', '0');
+          path.setAttribute('class', 'tt-arc-seg');
+
+          const showReadout = () => {
+            if (readoutEl) readoutEl.textContent = `${timeText} · ${titleText}`;
+          };
+          const jump = () => {
+            card.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'center' });
+            card.classList.add('tt-pulse');
+            setTimeout(() => card.classList.remove('tt-pulse'), 1400);
+          };
+
+          path.addEventListener('pointerenter', showReadout);
+          path.addEventListener('focus', showReadout);
+          path.addEventListener('click', jump);
+          path.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              jump();
+            }
+          });
+          arcsGroup.appendChild(path);
+
+          if (!still() && !card.dataset.ttEntered) {
+            card.dataset.ttEntered = '1';
+            card.animate(
+              [{ opacity: 0, transform: 'translateX(-12px)' }, { opacity: 1, transform: 'none' }],
+              { duration: 240, delay: Math.min(idx * 25, 180), easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)', fill: 'backwards' },
+            );
+          }
+        });
+      }
+
+      if (blocksEl) {
+        new MutationObserver(syncDial).observe(blocksEl, { childList: true });
+      }
+
+      new MutationObserver((records) => {
+        records.forEach((rec) =>
+          rec.addedNodes.forEach((n) => {
+            if (n.matches?.('.toast-success') && stage && !still()) {
+              stage.animate(
+                [
+                  { boxShadow: '0 0 0 0 color-mix(in srgb, var(--gold) 65%, transparent)' },
+                  { boxShadow: '0 0 0 18px transparent' },
+                ],
+                { duration: 680, easing: 'ease-out' },
+              );
+            }
+          }),
+        );
+      }).observe(document.body, { childList: true, subtree: true });
+
+      hero?.addEventListener('pointermove', (e) => {
+        const r = hero.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        hero.style.setProperty('--mx', `${x * 100}%`);
+        hero.style.setProperty('--my', `${y * 100}%`);
+        if (!still() && stage) {
+          stage.style.setProperty('--px', (x - 0.5).toFixed(3));
+          stage.style.setProperty('--py', (y - 0.5).toFixed(3));
+        }
+      });
+      addEventListener(
+        'scroll',
+        () => {
+          if (!still() && stage) {
+            stage.style.setProperty('--turn', `${scrollY / 6}deg`);
+          }
+        },
+        { passive: true },
+      );
+
+      let idleTimer;
+      const wake = () => {
+        hero?.classList.remove('is-idle');
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => hero?.classList.add('is-idle'), 16000);
+      };
+      ['pointerdown', 'keydown', 'pointermove', 'scroll'].forEach((ev) =>
+        addEventListener(ev, wake, { passive: true }),
+      );
+      wake();
+    } catch (err) {
+      console.warn('Timetable motion skipped', err);
+    }
   </script>
 </body>
 </html>

@@ -3,8 +3,8 @@
   <head>
     <script src="../assets/js/route-guard.js"></script>
 
-<meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Focus Session — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -106,8 +106,231 @@
         }
       }
     </style>
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
+    <style>
+      [data-sarthi="focus"] .timer-card {
+        position: relative;
+        overflow: hidden;
+        max-width: 720px;
+        box-shadow:
+          inset 0 0 0 4px var(--bg-surface),
+          inset 0 0 0 5px color-mix(in srgb, var(--gold) 55%, transparent),
+          var(--shadow-lg);
+        background:
+          radial-gradient(
+            ellipse at 50% 30%,
+            color-mix(in srgb, var(--gold) 16%, transparent),
+            transparent 60%
+          ),
+          var(--bg-surface);
+      }
+      .lk-verse {
+        margin: 0 0 12px;
+        font-size: 1.25rem;
+      }
+      .lk-verse small {
+        display: block;
+        font: 500 12px var(--font-body);
+        color: var(--text-muted);
+      }
+      [data-sarthi="focus"] #sessionStatusBadge {
+        font-size: 12px;
+      }
+      .focus-completion-ripple-wrapper {
+        position: relative;
+        width: min(340px, 100%);
+        aspect-ratio: 1;
+        margin: 8px auto;
+        display: grid;
+        place-items: center;
+      }
+      [data-sarthi="focus"] .timer-display {
+        position: relative;
+        z-index: 1;
+        margin: 0;
+        transform: translateY(-8%);
+        font-family: var(--font-display);
+        color: var(--text-ink);
+        font-size: clamp(2.7rem, 13vw, 4.2rem);
+        letter-spacing: 0;
+      }
+      .lk {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        fill: none;
+        stroke: var(--gold);
+        stroke-linecap: round;
+        touch-action: pan-y;
+      }
+      .lk g {
+        transform-origin: 150px 150px;
+        transform-box: view-box;
+        transition: transform 0.5s var(--ease-spring, ease-out);
+      }
+      .lk-far {
+        transform: translate(
+            calc(var(--px, 0) * -8px),
+            calc(var(--py, 0) * -8px)
+          )
+          rotate(var(--turn, 0deg));
+        opacity: 0.4;
+      }
+      .lk-mid {
+        transform: translate(
+          calc(var(--px, 0) * 4px),
+          calc(var(--py, 0) * 4px)
+        );
+      }
+      .lk-near {
+        transform: translate(
+          calc(var(--px, 0) * 11px),
+          calc(var(--py, 0) * 11px)
+        );
+      }
+      .lk-ring {
+        stroke-width: 7;
+        stroke-dasharray: 1;
+        transition: stroke-dashoffset 1s linear;
+        filter: drop-shadow(0 0 5px var(--gold));
+      }
+      .lk-string,
+      .lk-arrow {
+        transition:
+          d 0.6s cubic-bezier(0.3, 1.7, 0.4, 1),
+          transform 0.6s cubic-bezier(0.3, 1.7, 0.4, 1);
+      }
+      .lk-arrow {
+        stroke: var(--text-ink);
+        stroke-width: 2.5;
+        transform: translateY(var(--pull, 0px));
+      }
+      .timer-card[data-state="active"] .lk-far {
+        animation: lk-turn 90s linear infinite;
+      }
+      .timer-card[data-state="paused"] .lk-ring {
+        stroke: var(--accent-amber);
+        opacity: 0.6;
+      }
+      @keyframes lk-turn {
+        to {
+          rotate: 360deg;
+        }
+      }
+      [data-sarthi="focus"] .page-container > .card:not(.timer-card),
+      [data-sarthi="focus"] .sarthi-wave-container {
+        transition: opacity 0.6s;
+      }
+      body.lk-calm .page-container > .card:not(.timer-card) {
+        opacity: 0.55;
+      }
+      body.lk-calm
+        .page-container
+        > .card:not(.timer-card):is(:hover, :focus-within) {
+        opacity: 1;
+      }
+      #inactiveControls .form-group > div,
+      #activeControls > div {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      #inactiveControls .btn,
+      #activeControls .btn,
+      .focus-history-filters .btn,
+      .focus-history-pagination .btn {
+        min-height: 44px;
+      }
+      #startTimerBtn {
+        position: relative;
+        overflow: hidden;
+        max-width: 100%;
+      }
+      #startTimerBtn::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          105deg,
+          transparent 40%,
+          #fff6 50%,
+          transparent 60%
+        );
+        transform: translateX(-110%);
+        animation: lk-sheen 6s ease-in-out infinite;
+      }
+      @keyframes lk-sheen {
+        70% {
+          transform: translateX(-110%);
+        }
+        100% {
+          transform: translateX(110%);
+        }
+      }
+      [data-sarthi="focus"] .form-input:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent);
+      }
+      [data-sarthi="focus"] .btn:disabled {
+        opacity: 0.55;
+      }
+      [data-sarthi="focus"] .focus-history-filters .btn.active {
+        color: var(--text-on-accent, #fff);
+      }
+      .focus-reflection-dialog::backdrop {
+        background: color-mix(in srgb, var(--bg-canvas) 72%, transparent);
+      }
+      .focus-reflection-dialog[open] {
+        animation: lk-unroll 0.3s ease-out;
+      }
+      @keyframes lk-unroll {
+        from {
+          clip-path: inset(48% 0);
+          opacity: 0;
+        }
+        to {
+          clip-path: inset(0);
+          opacity: 1;
+        }
+      }
+      @media (max-width: 640px) {
+        .focus-reflection-dialog {
+          margin: auto auto 0;
+          width: 100%;
+          max-width: 100%;
+          max-height: 88dvh;
+          border-radius: 22px 22px 0 0;
+        }
+        #historyTbody tr {
+          display: block;
+          padding: 8px 0;
+          border-bottom: 1px solid var(--border-hairline);
+        }
+        #historyTbody td {
+          display: block;
+          border: 0;
+          padding: 3px 12px;
+          overflow-wrap: anywhere;
+        }
+        #historyTbody td:nth-child(2)::before {
+          content: "Actual: ";
+        }
+        #historyTbody td:nth-child(3)::before {
+          content: "Target: ";
+        }
+        [data-sarthi="focus"] .table thead {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .lk g {
+          transform: none;
+        }
+      }
+    </style>
   </head>
-  <body>
+  <body data-sarthi="focus">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -142,7 +365,48 @@
               No Active Session
             </h2>
 
+            <p class="lk-verse sarthi-verse" lang="sa">
+              यथा दीपो निवातस्थो नेङ्गते<small lang="en"
+                >Gita 6.19. See only the eye.</small
+              >
+            </p>
             <div class="focus-completion-ripple-wrapper">
+              <svg class="lk" viewBox="0 0 300 300" aria-hidden="true">
+                <g class="lk-far">
+                  <circle cx="150" cy="150" r="146" stroke-dasharray="70 18" />
+                  <circle cx="150" cy="150" r="116" stroke-dasharray="3 12" />
+                  <circle cx="150" cy="150" r="104" stroke-dasharray="120 40" />
+                </g>
+                <g class="lk-mid">
+                  <circle
+                    cx="150"
+                    cy="150"
+                    r="132"
+                    opacity=".18"
+                    stroke-width="7"
+                  />
+                  <circle
+                    class="lk-ring"
+                    cx="150"
+                    cy="150"
+                    r="132"
+                    pathLength="1"
+                    transform="rotate(-90 150 150)"
+                  />
+                  <g class="lk-eye">
+                    <circle cx="150" cy="30" r="10" />
+                    <circle cx="150" cy="30" r="3" fill="var(--gold)" />
+                  </g>
+                </g>
+                <g class="lk-near">
+                  <path d="M88 228Q94 200 150 204T212 228" stroke-width="5" />
+                  <path class="lk-string" d="M88 228L150 228L212 228" />
+                  <path
+                    class="lk-arrow"
+                    d="M150 228V184M143 194L150 182L157 194M143 236L150 226L157 236"
+                  />
+                </g>
+              </svg>
               <div class="timer-display" id="timerClock">25:00</div>
               <div id="rippleContainer" style="display: none"></div>
             </div>
@@ -449,9 +713,9 @@
       const historyLimit = 20;
 
       async function init() {
+        renderLayout("focus");
         const user = await checkAuth();
         if (!user) return;
-        renderLayout("focus");
 
         // Check query params if redirected from a specific task or learning track
         const params = new URLSearchParams(window.location.search);
@@ -507,6 +771,8 @@
           ? "inline-flex"
           : "none";
 
+        document.getElementById("timerClock").dataset.sarthiTarget =
+          activeSession.targetMinutes || 25;
         startLocalClock();
       }
 
@@ -667,6 +933,7 @@
             if (res.success) {
               document.getElementById("reflectionDialog").close();
               triggerCompletionRipple();
+              window.dispatchEvent(new Event("sarthi:focus-complete"));
               showToast(res.message, "success");
               activeSession = null;
               renderInactiveState();
@@ -814,6 +1081,126 @@
       }
 
       init();
+    </script>
+    <script type="module">
+      try {
+        const $ = (id) => document.getElementById(id);
+        const card = document.querySelector(".timer-card"),
+          svg = card.querySelector(".lk");
+        const ring = svg.querySelector(".lk-ring"),
+          string = svg.querySelector(".lk-string");
+        const clock = $("timerClock"),
+          badge = $("sessionStatusBadge"),
+          input = $("customDurationInput");
+        const still = matchMedia("(prefers-reduced-motion: reduce)");
+        const draw = () => {
+          const t = badge.textContent;
+          const state = t.includes("PROGRESS")
+            ? "active"
+            : t.includes("PAUSED")
+              ? "paused"
+              : "ready";
+          let left = 1;
+          if (state !== "ready") {
+            const [m, s] = clock.textContent.split(":").map(Number);
+            left =
+              Math.min(1, (m * 60 + s) / (clock.dataset.sarthiTarget * 60)) ||
+              0;
+          }
+          const pull =
+            30 *
+            (state === "ready" ? Math.min(1, (+input.value || 0) / 90) : left);
+          card.dataset.state = state;
+          document.body.classList.toggle("lk-calm", state === "active");
+          ring.style.strokeDashoffset = 1 - left;
+          svg.style.setProperty("--pull", pull + "px");
+          string.setAttribute("d", `M88 228L150 ${228 + pull}L212 228`);
+        };
+        const watch = new MutationObserver(draw);
+        watch.observe(clock, { childList: true });
+        watch.observe(badge, { childList: true });
+        input.addEventListener("input", draw);
+        document
+          .querySelectorAll(".duration-btn")
+          .forEach((b) =>
+            b.addEventListener("click", () => queueMicrotask(draw)),
+          );
+        draw();
+
+        const aim = (e) => {
+          if (still.matches) return;
+          const r = card.getBoundingClientRect();
+          svg.style.setProperty(
+            "--px",
+            ((e.clientX - r.left) / r.width - 0.5).toFixed(2) * 2,
+          );
+          svg.style.setProperty(
+            "--py",
+            ((e.clientY - r.top) / r.height - 0.5).toFixed(2) * 2,
+          );
+        };
+        card.addEventListener("pointermove", aim);
+        card.addEventListener("pointerleave", () => {
+          svg.style.setProperty("--px", 0);
+          svg.style.setProperty("--py", 0);
+        });
+        addEventListener(
+          "scroll",
+          () => svg.style.setProperty("--turn", scrollY / 8 + "deg"),
+          { passive: true },
+        );
+
+        addEventListener("sarthi:focus-complete", () => {
+          if (still.matches) return;
+          svg
+            .querySelector(".lk-arrow")
+            .animate(
+              [
+                { transform: "translateY(30px)" },
+                { transform: "translateY(-150px)", offset: 0.35 },
+                { transform: "translateY(-150px)", offset: 0.8 },
+                { transform: "translateY(0)" },
+              ],
+              { duration: 1600, easing: "cubic-bezier(.2,.8,.2,1)" },
+            );
+          for (let i = 0; i < 3; i++)
+            svg.querySelector(".lk-eye").animate(
+              [
+                { transform: "scale(1)", opacity: 1 },
+                { transform: "scale(9)", opacity: 0 },
+              ],
+              { duration: 1100, delay: 480 + i * 160, easing: "ease-out" },
+            );
+          window.SarthiFX?.celebrate(svg.querySelector(".lk-eye"));
+        });
+
+        // New history rows land like arrows; the first load stays still.
+        let seen = null;
+        const body = $("historyTbody");
+        new MutationObserver(() => {
+          const rows = [...body.rows];
+          if (seen && !still.matches)
+            rows
+              .filter((r) => !seen.has(r.textContent))
+              .forEach((r, i) =>
+                r.animate(
+                  [
+                    { transform: "translateX(-28px)", opacity: 0 },
+                    { transform: "none", opacity: 1 },
+                  ],
+                  {
+                    duration: 300,
+                    delay: Math.min(i, 8) * 35,
+                    easing: "cubic-bezier(.2,1.4,.4,1)",
+                    fill: "backwards",
+                  },
+                ),
+              );
+          seen = new Set(rows.map((r) => r.textContent));
+        }).observe(body, { childList: true });
+      } catch (e) {
+        console.warn("Focus motion skipped", e);
+      }
     </script>
   </body>
 </html>

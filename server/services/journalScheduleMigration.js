@@ -1,9 +1,13 @@
 import { ScheduleTemplate } from '../models/ScheduleTemplate.js';
 
 const HISTORY_BLOCK = { blockId: 'sat-6', startTime: '20:30', endTime: '22:30' };
+const cleanedUsers = new Set();
 
 /** Remove only the legacy Saturday history block seeded for the Journal area. */
 export async function removeJournalHistorySchedule(userId) {
+  const key = userId ? String(userId) : '';
+  if (key && cleanedUsers.has(key)) return;
+
   const legacyTitle = 'Saturday Development & History Schedule';
   const templates = await ScheduleTemplate.find({
     userId,
@@ -33,4 +37,5 @@ export async function removeJournalHistorySchedule(userId) {
       });
     }
   }
+  if (key) cleanedUsers.add(key);
 }

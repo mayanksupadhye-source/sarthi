@@ -59,12 +59,14 @@
   --accent-reset: #475569; /* Reset Room (Slate Grounding) */
 
   /* Priority Status Signals (Calm, Clear, Non-Shaming) */
-  --color-p1: #dc2626; /* Essential Priority (Red 600) */
+  --color-p1: #dc2626; /* Essential / Critical Priority (Red 600) */
   --color-p1-bg: rgba(220, 38, 38, 0.08);
-  --color-p2: #d97706; /* Core Target (Amber 600) */
+  --color-p2: #d97706; /* High Priority (Amber 600) */
   --color-p2-bg: rgba(217, 119, 6, 0.08);
-  --color-p3: #64748b; /* Optional / If Energy Allows (Slate 500) */
-  --color-p3-bg: rgba(100, 116, 139, 0.08);
+  --color-p3: #2563eb; /* Medium Priority (Blue 600) */
+  --color-p3-bg: rgba(37, 99, 235, 0.08);
+  --color-p4: #64748b; /* Low Priority / Optional (Slate 500) */
+  --color-p4-bg: rgba(100, 116, 139, 0.08);
 
   /* Semantic State Signals */
   --color-success: #059669;
@@ -181,6 +183,15 @@
   --accent-ember-hover: #f44336;
   --accent-ember-glow: rgba(255, 87, 34, 0.22);
   --accent-ember-subtle: rgba(255, 87, 34, 0.12);
+
+  --color-p1: #f87171;
+  --color-p1-bg: rgba(248, 113, 113, 0.14);
+  --color-p2: #fbbf24;
+  --color-p2-bg: rgba(251, 191, 36, 0.14);
+  --color-p3: #60a5fa;
+  --color-p3-bg: rgba(96, 165, 250, 0.14);
+  --color-p4: #94a3b8;
+  --color-p4-bg: rgba(148, 163, 184, 0.14);
 
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
   --shadow-md:

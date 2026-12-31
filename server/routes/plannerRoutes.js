@@ -1,6 +1,7 @@
 import express from 'express';
 import {
   getToday,
+  getTopbarSummary,
   replanDay,
   confirmReplan,
   getSlackDays,
@@ -19,6 +20,7 @@ const router = express.Router();
 router.use(authenticate);
 
 router.get('/today', getToday);
+router.get('/topbar-summary', getTopbarSummary);
 router.post('/replan', replanDay);
 router.post('/replan/confirm', confirmReplan);
 router.get('/slack-days', getSlackDays);

@@ -4,7 +4,7 @@
     <script src="../assets/js/route-guard.js"></script>
 
 <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Courses & Curriculum Hub — SARTHI (सारथी)</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/variables.css" />
@@ -12,38 +12,197 @@
     <link rel="stylesheet" href="../assets/css/typography.css" />
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/sarthi-theme.css" />
     <style>
+      /* Gurukul — Living Presentation Layer */
+      [data-sarthi="courses"] .page-headline {
+        font-family: var(--font-display);
+        letter-spacing: 0.03em;
+      }
+
+      /* Gurukul Hero */
+      .gk-hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(18px, 3vw, 28px);
+        margin-bottom: var(--space-6);
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr);
+        gap: clamp(16px, 3vw, 28px);
+        align-items: center;
+        isolation: isolate;
+      }
+      .gk-hero-glow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        background: radial-gradient(
+          340px circle at var(--mx, 78%) var(--my, 28%),
+          color-mix(in srgb, var(--gold) 20%, transparent),
+          transparent 70%
+        );
+      }
+      .gk-kicker {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent-amber);
+        margin-bottom: 6px;
+      }
+      .gk-hero-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 14px 0;
+      }
+      .gk-stat-pill {
+        flex: 1 1 100px;
+        min-width: 96px;
+        padding: 9px 12px;
+        border-radius: var(--radius-md);
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
+      }
+      .gk-stat-pill span {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+      .gk-stat-pill strong {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--text-ink);
+        line-height: 1.2;
+      }
+      .gk-verse-wrap {
+        padding-top: 10px;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+      .gk-verse-wrap .sarthi-verse {
+        display: block;
+        font-size: 1.02rem;
+        line-height: 1.7;
+      }
+      .gk-stage {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        min-height: 190px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-hairline);
+        background: linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--accent-blue) 12%, var(--bg-subtle)),
+          var(--bg-surface)
+        );
+        overflow: hidden;
+      }
+      .gk-stage svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .gk-parallax {
+        transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+        transform: translate(
+          calc(var(--px, 0) * var(--z, 10px)),
+          calc(var(--py, 0) * var(--z, 10px))
+        );
+      }
+      .gk-sun-wheel {
+        transform-origin: 180px 96px;
+        transform: rotate(var(--turn, 0deg));
+        transition: transform 0.12s linear;
+      }
+      .gk-flame {
+        transform-origin: 180px 184px;
+        transition: transform 0.4s ease;
+      }
+      .gk-hero.is-idle .gk-flame {
+        animation: gkBreathe 4.8s ease-in-out infinite;
+      }
+      @keyframes gkBreathe {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-2px) scale(1.06);
+        }
+      }
+      .gk-lamp-dot {
+        cursor: pointer;
+        transition: transform 0.28s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.3s ease;
+      }
+      .gk-lamp-dot:hover,
+      .gk-lamp-dot:focus-visible {
+        filter: drop-shadow(0 0 8px var(--gold));
+        outline: none;
+      }
+
+      /* Courses Grid & Cards */
       .courses-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
         gap: var(--space-6);
         margin-top: var(--space-4);
       }
-      @media (max-width: 768px) {
-        .courses-grid {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 12px;
-        }
-        .course-card {
-          padding: 14px;
-        }
-      }
       .course-card {
         background: var(--bg-surface);
         border: 1px solid var(--border-hairline);
-        border-radius: var(--radius-md);
+        border-radius: var(--radius-lg);
         padding: var(--space-5);
-        box-shadow: var(--shadow-sm);
+        box-shadow: var(--shadow-md);
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        transition: all var(--transition-fast);
+        transition:
+          transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+          box-shadow 0.28s ease,
+          border-color 0.28s ease;
         position: relative;
+        overflow: hidden;
+      }
+      .course-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          220px circle at var(--mx, 50%) var(--my, 0%),
+          color-mix(in srgb, var(--sarthi-accent, var(--gold)) 16%, transparent),
+          transparent 70%
+        );
+        opacity: 0;
+        transition: opacity 0.25s;
+      }
+      .course-card:hover::before,
+      .course-card:active::before {
+        opacity: 1;
       }
       .course-card:hover {
-        box-shadow: var(--shadow-md);
-        border-color: var(--accent-blue);
-        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--sarthi-accent, var(--accent-blue));
+      }
+      .course-card.gk-pulse {
+        box-shadow:
+          0 0 0 3px color-mix(in srgb, var(--gold) 65%, transparent),
+          var(--shadow-lg);
+      }
+      .course-card .progress-fill {
+        background: linear-gradient(
+          90deg,
+          var(--sarthi-accent, var(--accent-blue)),
+          var(--gold)
+        ) !important;
+        transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .course-header {
         display: flex;
@@ -70,6 +229,7 @@
         font-size: 0.8125rem;
         color: var(--text-subtle);
         margin-bottom: var(--space-2);
+        font-variant-numeric: tabular-nums;
       }
       .course-actions {
         display: flex;
@@ -79,19 +239,38 @@
         border-top: 1px solid var(--border-hairline);
         flex-wrap: wrap;
       }
+      .course-actions .btn {
+        min-height: 44px;
+      }
       .diff-badge {
         display: inline-block;
-        padding: 2px 6px;
+        padding: 3px 8px;
         border-radius: var(--radius-sm);
         font-size: 0.75rem;
-        font-weight: 600;
+        font-weight: 700;
+      }
+      .diff-badge-new {
+        background: color-mix(in srgb, var(--accent-green) 16%, transparent);
+        color: var(--accent-green);
+      }
+      .diff-badge-mod {
+        background: color-mix(in srgb, var(--gold) 24%, transparent);
+        color: var(--accent-amber);
+      }
+      .diff-badge-same {
+        background: var(--bg-subtle);
+        color: var(--text-muted);
+      }
+      .diff-badge-prot {
+        background: var(--accent-blue-subtle);
+        color: var(--accent-blue);
       }
       .conversion-prompt-card {
         margin-top: var(--space-4);
         padding: var(--space-3) var(--space-4);
-        background: var(--bg-surface);
+        background: var(--bg-subtle);
         border: 1px solid var(--border-hairline);
-        border-radius: var(--radius-sm);
+        border-radius: var(--radius-md);
       }
       .conversion-prompt-card p {
         margin: var(--space-1) 0 var(--space-3);
@@ -102,17 +281,117 @@
         gap: var(--space-3);
         flex-wrap: wrap;
       }
-    </style>
-    <style>
+      .gk-estimate-box {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-3);
+        background: var(--bg-subtle);
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-md);
+        border: 1px dashed var(--border-hairline);
+      }
+      .gk-danger-panel {
+        background: color-mix(in srgb, #dc2626 10%, var(--bg-surface));
+        border: 1px solid color-mix(in srgb, #dc2626 32%, transparent);
+        border-radius: var(--radius-sm);
+        padding: var(--space-3);
+        margin-bottom: var(--space-4);
+      }
+      .gk-danger-title {
+        font-weight: 700;
+        font-size: 0.875rem;
+        color: #ef4444;
+        margin-bottom: 4px;
+      }
+      .gk-danger-copy {
+        font-size: 0.8125rem;
+        color: var(--text-ink);
+        margin: 0;
+        line-height: 1.4;
+      }
+      .gk-safe-note {
+        font-size: 0.75rem;
+        color: var(--accent-green);
+        background: color-mix(in srgb, var(--accent-green) 14%, transparent);
+        padding: 4px 8px;
+        border-radius: 4px;
+        margin-top: var(--space-2);
+        font-weight: 600;
+      }
+      .gk-status-done {
+        background: var(--bg-subtle);
+        color: var(--text-muted);
+      }
+
+      /* Form gold underline & modal unroll */
+      .modal-box .form-input:focus,
+      .modal-box .form-select:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent);
+      }
+      .form-input.gk-soft-invalid {
+        border-color: var(--accent-amber);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent);
+      }
+      .modal-backdrop:not(.hidden) .modal-box {
+        animation: gkUnroll 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      @keyframes gkUnroll {
+        from {
+          opacity: 0;
+          transform: translateY(14px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .gk-empty-card {
+        grid-column: 1 / -1;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 32px 20px;
+        gap: 10px;
+      }
+      .gk-empty-card svg {
+        width: 88px;
+        height: 88px;
+      }
+
       @media (max-width: 768px) {
+        .gk-hero {
+          grid-template-columns: 1fr;
+        }
         .courses-grid {
           grid-template-columns: minmax(0, 1fr);
-          gap: var(--space-4);
+          gap: 12px;
+        }
+        .course-card {
+          padding: 14px;
+        }
+        .gk-estimate-box {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .gk-flame {
+          animation: none !important;
+        }
+        .gk-parallax,
+        .gk-sun-wheel,
+        .course-card,
+        .course-card .progress-fill,
+        .modal-backdrop:not(.hidden) .modal-box {
+          animation: none !important;
+          transition: none !important;
+          transform: none !important;
         }
       }
     </style>
   </head>
-  <body>
+  <body data-sarthi="courses">
     <div class="app-layout">
       <main class="app-main">
         <header class="app-topbar">
@@ -132,112 +411,153 @@
         </header>
 
         <div class="page-container">
-          <!-- Hero Banner with Logic Wave -->
-          <div
-            class="card card-hero-wave wave-motif-logic"
-            style="margin-bottom: var(--space-6)"
-          >
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                flex-wrap: wrap;
-                gap: var(--space-4);
-              "
-            >
-              <div>
-                <span
-                  class="badge badge-primary"
-                  style="margin-bottom: var(--space-2)"
-                  >UNIVERSAL EXECUTION HUB</span
-                >
-                <h1
-                  style="
-                    font-size: 1.35rem;
-                    font-weight: 800;
-                    color: var(--text-ink);
-                    margin-bottom: var(--space-1);
-                  "
-                >
-                  Manage Any Course, Certification or Skill Roadmap
-                </h1>
-                <p class="text-subtle text-sm">
-                  Create custom courses, download CSV templates, import
-                  ChatGPT/Excel syllabi, and track progressive execution without
-                  writing code.
-                </p>
+          <!-- Gurukul Living Hero -->
+          <section class="card card-hero gk-hero" id="gkHero" style="margin-bottom: var(--space-6)">
+            <i class="gk-hero-glow" aria-hidden="true"></i>
+            <div>
+              <div class="gk-kicker">Gurukul · गुरुकुल</div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: flex-start;
+                  flex-wrap: wrap;
+                  gap: var(--space-3);
+                "
+              >
+                <div style="flex: 1 1 280px">
+                  <h1
+                    style="
+                      font-size: clamp(1.3rem, 2.8vw, 1.8rem);
+                      font-weight: 800;
+                      color: var(--text-ink);
+                      margin: 0 0 8px;
+                      line-height: 1.25;
+                    "
+                  >
+                    Manage Any Course, Certification or Skill Roadmap
+                  </h1>
+                  <p class="text-subtle text-sm" style="margin: 0; line-height: 1.55">
+                    Create custom courses, download CSV templates, import
+                    ChatGPT/Excel syllabi, and track progressive execution without
+                    writing code.
+                  </p>
+                </div>
+                <div style="display: flex; gap: var(--space-2)">
+                  <button
+                    type="button"
+                    data-download-template
+                    class="btn btn-outline btn-sm"
+                  >
+                    📥 Download CSV Template
+                  </button>
+                </div>
               </div>
-              <div style="display: flex; gap: var(--space-2)">
-                <button
-                  type="button"
-                  data-download-template
-                  class="btn btn-outline btn-sm"
+
+              <div class="gk-hero-stats">
+                <div class="gk-stat-pill">
+                  <span>Tracks</span>
+                  <strong id="gkHeroAllStat">0</strong>
+                </div>
+                <div class="gk-stat-pill">
+                  <span>Active</span>
+                  <strong id="gkHeroActiveStat">0</strong>
+                </div>
+                <div class="gk-stat-pill">
+                  <span>Activities</span>
+                  <strong id="gkHeroActsStat">0</strong>
+                </div>
+              </div>
+
+              <section
+                class="conversion-prompt-card"
+                aria-labelledby="conversionPromptTitle"
+              >
+                <h2
+                  id="conversionPromptTitle"
+                  style="font-size: 0.95rem; font-weight: 700; margin: 0"
                 >
-                  📥 Download CSV Template
-                </button>
+                  PDF to CSV Conversion Prompt
+                </h2>
+                <p class="text-subtle text-xs">
+                  Copy these instructions when converting your timetable PDF into
+                  the SARTHI CSV template.
+                </p>
+                <div class="conversion-prompt-actions">
+                  <button
+                    type="button"
+                    id="btnCopyConversionPrompt"
+                    class="btn btn-outline btn-sm"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      style="vertical-align: -2px; margin-right: 4px"
+                    >
+                      <rect x="8" y="8" width="13" height="13" rx="2"></rect>
+                      <path
+                        d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"
+                      ></path>
+                    </svg>
+                    Copy Conversion Prompt
+                  </button>
+                  <span
+                    id="conversionPromptCopyStatus"
+                    class="text-subtle text-xs"
+                    role="status"
+                    aria-live="polite"
+                  ></span>
+                </div>
+              </section>
+
+              <div class="gk-verse-wrap" style="margin-top: 14px">
+                <span class="sarthi-verse">न हि ज्ञानेन सदृशं पवित्रमिह विद्यते</span>
+                <span>Gita 4.38 · Nothing in this world purifies like knowledge.</span>
               </div>
             </div>
-            <section
-              class="conversion-prompt-card"
-              aria-labelledby="conversionPromptTitle"
-            >
-              <h2
-                id="conversionPromptTitle"
-                style="font-size: 0.95rem; font-weight: 700; margin: 0"
-              >
-                PDF to CSV Conversion Prompt
-              </h2>
-              <p class="text-subtle text-xs">
-                Copy these instructions when converting your timetable PDF into
-                the SARTHI CSV template.
-              </p>
-              <div class="conversion-prompt-actions">
-                <button
-                  type="button"
-                  id="btnCopyConversionPrompt"
-                  class="btn btn-outline btn-sm"
-                >
-                  <svg
-                    aria-hidden="true"
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
+
+            <div class="gk-stage" id="gkStage" aria-label="Interactive Gurukul Courtyard">
+              <svg viewBox="0 0 360 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Depth 1: Knowledge Sun Wheel -->
+                <g class="gk-parallax" style="--z: 6px">
+                  <g class="gk-sun-wheel" stroke="var(--gold)" stroke-opacity="0.34" stroke-width="1.2">
+                    <circle cx="180" cy="96" r="78" stroke-dasharray="12 7" />
+                    <circle cx="180" cy="96" r="56" stroke-dasharray="5 5" />
+                    <circle cx="180" cy="96" r="34" />
+                  </g>
+                </g>
+                <!-- Depth 2: Gurukul Stone Arch & Terrace -->
+                <g class="gk-parallax" style="--z: 11px">
+                  <path
+                    d="M66 218 L66 118 Q180 34 294 118 L294 218"
+                    stroke="var(--gold)"
+                    stroke-opacity="0.65"
                     stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    style="vertical-align: -2px; margin-right: 4px"
-                  >
-                    <rect x="8" y="8" width="13" height="13" rx="2"></rect>
-                    <path
-                      d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"
-                    ></path>
-                  </svg>
-                  Copy Conversion Prompt
-                </button>
-                <span
-                  id="conversionPromptCopyStatus"
-                  class="text-subtle text-xs"
-                  role="status"
-                  aria-live="polite"
-                ></span>
-              </div>
-            </section>
-            <div class="sarthi-wave-container" aria-hidden="true">
-              <svg
-                class="sarthi-wave-layer sarthi-wave-layer-1"
-                viewBox="0 0 1200 120"
-                preserveAspectRatio="none"
-              >
-                <path
-                  d="M0,50 Q150,20 300,50 T600,50 T900,50 T1200,50 L1200,120 L0,120 Z"
-                  fill="rgba(29, 78, 216, 0.07)"
-                ></path>
+                    fill="var(--bg-surface)"
+                    fill-opacity="0.35"
+                  />
+                  <line x1="48" y1="218" x2="312" y2="218" stroke="var(--border-hairline)" stroke-width="3" />
+                  <rect x="86" y="128" width="12" height="90" rx="2" fill="var(--bg-subtle)" stroke="var(--gold)" stroke-opacity="0.5" />
+                  <rect x="262" y="128" width="12" height="90" rx="2" fill="var(--bg-subtle)" stroke="var(--gold)" stroke-opacity="0.5" />
+                </g>
+                <!-- Depth 3: Central Diya & Track Lamps -->
+                <g class="gk-parallax" style="--z: 16px">
+                  <g class="gk-flame">
+                    <path d="M180 156 Q190 171 180 184 Q170 171 180 156 Z" fill="var(--flame-2)" stroke="var(--flame-1)" stroke-width="1.4" />
+                    <ellipse cx="180" cy="188" rx="22" ry="6" fill="var(--gold)" fill-opacity="0.7" />
+                  </g>
+                  <g id="gkLampsGroup"></g>
+                </g>
               </svg>
             </div>
-          </div>
+          </section>
 
           <!-- Filter / Status Pills -->
           <div
@@ -530,17 +850,7 @@
             </div>
           </div>
 
-          <div
-            style="
-              display: grid;
-              grid-template-columns: 1fr 1fr;
-              gap: var(--space-3);
-              background: var(--color-bg-secondary, #f8fafc);
-              padding: var(--space-2) var(--space-3);
-              border-radius: var(--radius-md);
-              border: 1px dashed var(--color-border);
-            "
-          >
+          <div class="gk-estimate-box">
             <div>
               <label class="form-label" for="courseTotalHoursInput" style="font-size: var(--text-xs);"
                 >Total Hours (if no CSV yet)</label
@@ -874,48 +1184,15 @@
             ✕
           </button>
         </div>
-        <div
-          style="
-            background: rgba(220, 38, 38, 0.06);
-            border: 1px solid rgba(220, 38, 38, 0.25);
-            border-radius: var(--radius-sm);
-            padding: var(--space-3);
-            margin-bottom: var(--space-4);
-          "
-        >
-          <div
-            style="
-              font-weight: 700;
-              font-size: 0.875rem;
-              color: #991b1b;
-              margin-bottom: 4px;
-            "
-          >
+        <div class="gk-danger-panel">
+          <div class="gk-danger-title">
             Warning: Irreversible Deletion
           </div>
-          <p
-            style="
-              font-size: 0.8125rem;
-              color: #7f1d1d;
-              margin: 0;
-              line-height: 1.4;
-            "
-            id="deleteModalWarningText"
-          >
+          <p class="gk-danger-copy" id="deleteModalWarningText">
             Are you sure you want to delete this course? Its curriculum roadmap,
             lectures, and pending tasks will be permanently removed.
           </p>
-          <div
-            style="
-              font-size: 0.75rem;
-              color: #166534;
-              background: #dcfce7;
-              padding: 4px 8px;
-              border-radius: 4px;
-              margin-top: var(--space-2);
-              font-weight: 600;
-            "
-          >
+          <div class="gk-safe-note">
             🛡 Historical execution records and actual completed minutes are
             safely preserved.
           </div>
@@ -934,7 +1211,7 @@
             type="button"
             class="btn btn-sm"
             id="btnExecuteDeleteConfirm"
-            style="background: #dc2626; color: #ffffff; font-weight: 700"
+            style="background: var(--color-danger); color: var(--text-on-accent); font-weight: 700"
           >
             Yes, Delete Permanently
           </button>
@@ -949,13 +1226,14 @@
         setCourseNavigation,
         notifyCourseNavigationChanged,
       } from "../assets/js/nav.js";
-      import { api } from "../assets/js/api.js";
+      import { api, apiFetchRaw } from "../assets/js/api.js";
       import {
         formatMinutes,
         formatCourseDisplayTitle,
         escapeHtml,
       } from "../assets/js/utils.js";
       import { showToast } from "../assets/js/toast.js";
+      import { buildCourseOrLabCardHtml } from "../assets/js/course-ui.js";
       import { COURSES_CONVERSION_PROMPT } from "../assets/js/coursesConversionPrompt.js";
 
       // Local fallback for escapeHtml
@@ -1019,9 +1297,10 @@
         document
           .getElementById("btnCopyConversionPrompt")
           .addEventListener("click", copyConversionPrompt);
+        renderLayout("courses");
         const user = await checkAuth();
         if (!user) return;
-        renderLayout("courses");
+
         await loadCourses();
         setupEvents();
       }
@@ -1056,19 +1335,10 @@
       }
 
       async function downloadCsvTemplate(button) {
-        const baseUrl =
-          ["localhost", "127.0.0.1"].includes(window.location.hostname) &&
-          window.location.port &&
-          window.location.port !== "5000"
-            ? "http://localhost:5000"
-            : "";
-        const token = localStorage.getItem("sarthi_token");
         button.disabled = true;
         try {
-          const response = await fetch(`${baseUrl}/api/courses/template/csv`, {
+          const response = await apiFetchRaw("/courses/template/csv", {
             method: "GET",
-            credentials: "include",
-            headers: token ? { Authorization: `Bearer ${token}` } : {},
           });
           if (!response.ok) {
             const result = await response.json().catch(() => ({}));
@@ -1150,69 +1420,20 @@
               ? `${c.completedLectures || 0} / ${c.totalLectures}`
               : (c.totalHours > 0 ? `${Math.round(((c.completedMinutes || 0) / 60) * 10) / 10}h / ${c.totalHours}h` : "0 / 0");
             const isCompleted = isCourseCompleted(c);
-            const statusBadge = isCompleted
-              ? '<span class="badge badge-neutral text-xs" style="background: rgba(100, 116, 139, 0.12); color: #475569;" title="Completed and retained in course history">✓ Completed</span>'
-              : c.status === "paused"
-                ? '<span class="badge badge-warning text-xs">Paused</span>'
-                : '<span class="badge badge-success text-xs">Active</span>';
-
             const trackerLink =
               c.slug === "exploration-lab"
                 ? "explore.html"
                 : `tracker.html?slug=${encodeURIComponent(c.slug)}`;
-            const displayTitle = formatCourseDisplayTitle(
-              c.title,
-              c.slug,
-            ).replace(
-              /[&<>"']/g,
-              (char) =>
-                ({
-                  "&": "&amp;",
-                  "<": "&lt;",
-                  ">": "&gt;",
-                  '"': "&quot;",
-                  "'": "&#39;",
-                })[char],
-            );
-            const emoji = c.emoji || "📚";
-
-            return `
-          <div class="course-card" id="course-${c.slug}" data-slug="${c.slug}">
-            <div>
-              <div class="course-header">
-                <div>
-                  <h3 class="course-title">
-                    <a href="${trackerLink}" style="text-decoration: none; color: inherit; display: inline-flex; align-items: center; gap: 6px;">
-                      <span>${emoji}</span>${displayTitle}
-                    </a>
-                  </h3>
-                  <div class="text-subtle text-xs" style="margin-top: 2px;">
-                    ${c.instructor ? `Instructor: ${c.instructor} · ` : ""}Practice: ${c.defaultPracticeMultiplier || 1.6}×
-                  </div>
-                </div>
-                ${statusBadge}
-              </div>
-
-              <p class="course-meta">${c.description || "Self-directed learning and mastery track."}</p>
-
-              <div class="course-stats-row">
-                <span>Progress: <strong>${progressDisplay}</strong> (${percent}%)</span>
-                <span>${formatMinutes(c.completedMinutes || 0)} done</span>
-              </div>
-
-              <div class="progress-bar" style="margin-bottom: var(--space-3);">
-                <div class="progress-fill" style="width: ${percent}%; background: var(--accent-blue);"></div>
-              </div>
-            </div>
-
-            <div class="course-actions">
-              <button class="btn btn-outline btn-sm btn-import-syllabus" data-slug="${c.slug}" data-title="${c.title}">📥 Import CSV</button>
-              <button class="btn btn-outline btn-sm btn-edit-course" data-slug="${c.slug}">⚙ Settings</button>
-              <button class="btn btn-outline btn-sm btn-delete-course" data-slug="${c.slug}" data-title="${safeEscapeHtml(c.title)}" style="color: var(--color-danger, #dc2626); border-color: rgba(220, 38, 38, 0.4);" title="Delete course">🗑 Delete</button>
-              <a href="${trackerLink}" class="btn btn-primary btn-sm" style="margin-left: auto;">View Tracker →</a>
-            </div>
-          </div>
-        `;
+            const subtitle = `${c.instructor ? `Instructor: ${safeEscapeHtml(c.instructor)} · ` : ""}Practice: ${c.defaultPracticeMultiplier || 1.6}×`;
+            return buildCourseOrLabCardHtml(c, {
+              kind: "course",
+              trackerHref: trackerLink,
+              percent,
+              progressSummary: `Progress: <strong>${progressDisplay}</strong> (${percent}%)`,
+              doneSummary: `${formatMinutes(c.completedMinutes || 0)} done`,
+              isCompleted,
+              subtitle,
+            });
           })
           .join("");
 
@@ -1627,10 +1848,10 @@
               // Render summary badges
               const badgeRow = document.getElementById("diffSummaryBadgeRow");
               badgeRow.innerHTML = `
-            <span class="diff-badge" style="background: #DCFCE7; color: #166534;">+${diffRes.newCount} New</span>
-            <span class="diff-badge" style="background: #FEF3C7; color: #92400E;">~${diffRes.modifiedCount} Modified</span>
-            <span class="diff-badge" style="background: #F1F5F9; color: #475569;">=${diffRes.unchangedCount} Unchanged</span>
-            ${diffRes.protectedCompletedCount > 0 ? `<span class="diff-badge" style="background: #DBEAFE; color: #1E40AF;">🛡 ${diffRes.protectedCompletedCount} Completed Protected</span>` : ""}
+            <span class="diff-badge diff-badge-new">+${diffRes.newCount} New</span>
+            <span class="diff-badge diff-badge-mod">~${diffRes.modifiedCount} Modified</span>
+            <span class="diff-badge diff-badge-same">=${diffRes.unchangedCount} Unchanged</span>
+            ${diffRes.protectedCompletedCount > 0 ? `<span class="diff-badge diff-badge-prot">🛡 ${diffRes.protectedCompletedCount} Completed Protected</span>` : ""}
           `;
 
               // Render diff table
@@ -1694,6 +1915,217 @@
       }
 
       init();
+    </script>
+
+    <script type="module">
+      try {
+        const still = () =>
+          matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const hero = document.getElementById("gkHero");
+        const stage = document.getElementById("gkStage");
+        const lampsGroup = document.getElementById("gkLampsGroup");
+        const grid = document.getElementById("coursesContainer");
+        const heroAllEl = document.getElementById("gkHeroAllStat");
+        const heroActiveEl = document.getElementById("gkHeroActiveStat");
+        const heroActsEl = document.getElementById("gkHeroActsStat");
+        let prevAll = 0,
+          prevActive = 0,
+          prevActs = 0;
+
+        function rollNum(el, from, to) {
+          if (!el) return;
+          if (still() || from === to) {
+            el.textContent = String(to);
+            return;
+          }
+          const start = performance.now();
+          const tick = (now) => {
+            const p = Math.min(1, (now - start) / 480);
+            const e = 1 - (1 - p) ** 3;
+            el.textContent = String(Math.round(from + (to - from) * e));
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+
+        function syncGurukulStats() {
+          const allCount = Number(
+            document.getElementById("countAll")?.textContent || 0,
+          );
+          const activeCount = Number(
+            document.getElementById("countActive")?.textContent || 0,
+          );
+          const actsMatch = String(
+            document.getElementById("totalActivitiesCount")?.textContent || "0",
+          ).match(/\d+/);
+          const actsCount = actsMatch ? Number(actsMatch[0]) : 0;
+
+          rollNum(heroAllEl, prevAll, allCount);
+          rollNum(heroActiveEl, prevActive, activeCount);
+          rollNum(heroActsEl, prevActs, actsCount);
+          prevAll = allCount;
+          prevActive = activeCount;
+          prevActs = actsCount;
+        }
+
+        function syncCourseLamps() {
+          if (!grid) return;
+          const cards = [...grid.querySelectorAll(".course-card")];
+          cards.forEach((card, idx) => {
+            if (!still() && !card.dataset.gkAnimated) {
+              card.dataset.gkAnimated = "1";
+              card.animate(
+                [
+                  { opacity: 0, transform: "translateY(16px) scale(0.97)" },
+                  { opacity: 1, transform: "none" },
+                ],
+                {
+                  duration: 360,
+                  delay: Math.min(idx * 45, 240),
+                  easing: "cubic-bezier(0.2, 1.3, 0.4, 1)",
+                  fill: "backwards",
+                },
+              );
+            }
+            if (!card.dataset.gkSpotReady) {
+              card.dataset.gkSpotReady = "1";
+              card.addEventListener("pointermove", (e) => {
+                const r = card.getBoundingClientRect();
+                card.style.setProperty(
+                  "--mx",
+                  `${((e.clientX - r.left) / r.width) * 100}%`,
+                );
+                card.style.setProperty(
+                  "--my",
+                  `${((e.clientY - r.top) / r.height) * 100}%`,
+                );
+              });
+            }
+          });
+
+          if (!lampsGroup) return;
+          lampsGroup.innerHTML = "";
+          const shown = cards.slice(0, 8);
+          shown.forEach((card, idx) => {
+            const angle = Math.PI * (0.14 + (idx / Math.max(1, shown.length - 1)) * 0.72);
+            const cx = Math.round(180 - Math.cos(angle) * 92);
+            const cy = Math.round(190 - Math.sin(angle) * 86);
+            const dot = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "circle",
+            );
+            dot.setAttribute("cx", String(cx));
+            dot.setAttribute("cy", String(cy));
+            dot.setAttribute("r", "6");
+            dot.setAttribute("tabindex", "0");
+            dot.setAttribute(
+              "fill",
+              card.style.getPropertyValue("--sarthi-accent") || "var(--gold)",
+            );
+            dot.setAttribute("stroke", "var(--bg-surface)");
+            dot.setAttribute("stroke-width", "2");
+            dot.setAttribute("class", "gk-lamp-dot");
+            const jump = () => {
+              card.scrollIntoView({
+                behavior: still() ? "auto" : "smooth",
+                block: "center",
+              });
+              card.classList.add("gk-pulse");
+              setTimeout(() => card.classList.remove("gk-pulse"), 1400);
+            };
+            dot.addEventListener("click", jump);
+            dot.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter" || ev.key === " ") {
+                ev.preventDefault();
+                jump();
+              }
+            });
+            lampsGroup.appendChild(dot);
+          });
+        }
+
+        if (grid) {
+          new MutationObserver(() => {
+            syncGurukulStats();
+            syncCourseLamps();
+          }).observe(grid, { childList: true });
+        }
+        const totalEl = document.getElementById("totalActivitiesCount");
+        if (totalEl) {
+          new MutationObserver(syncGurukulStats).observe(totalEl, {
+            childList: true,
+            characterData: true,
+            subtree: true,
+          });
+        }
+
+        document.addEventListener(
+          "invalid",
+          (e) => {
+            if (e.target?.classList) {
+              e.target.classList.add("gk-soft-invalid");
+              setTimeout(
+                () => e.target.classList.remove("gk-soft-invalid"),
+                1800,
+              );
+            }
+          },
+          true,
+        );
+
+        new MutationObserver((records) => {
+          records.forEach((rec) =>
+            rec.addedNodes.forEach((n) => {
+              if (n.matches?.(".toast-success") && stage && !still()) {
+                stage.animate(
+                  [
+                    {
+                      boxShadow:
+                        "0 0 0 0 color-mix(in srgb, var(--gold) 65%, transparent)",
+                    },
+                    { boxShadow: "0 0 0 18px transparent" },
+                  ],
+                  { duration: 680, easing: "ease-out" },
+                );
+              }
+            }),
+          );
+        }).observe(document.body, { childList: true, subtree: true });
+
+        hero?.addEventListener("pointermove", (e) => {
+          const r = hero.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width;
+          const y = (e.clientY - r.top) / r.height;
+          hero.style.setProperty("--mx", `${x * 100}%`);
+          hero.style.setProperty("--my", `${y * 100}%`);
+          if (!still() && stage) {
+            stage.style.setProperty("--px", (x - 0.5).toFixed(3));
+            stage.style.setProperty("--py", (y - 0.5).toFixed(3));
+          }
+        });
+        addEventListener(
+          "scroll",
+          () => {
+            if (!still() && stage) {
+              stage.style.setProperty("--turn", `${scrollY / 6}deg`);
+            }
+          },
+          { passive: true },
+        );
+
+        let idleTimer;
+        const wake = () => {
+          hero?.classList.remove("is-idle");
+          clearTimeout(idleTimer);
+          idleTimer = setTimeout(() => hero?.classList.add("is-idle"), 16000);
+        };
+        ["pointerdown", "keydown", "pointermove", "scroll"].forEach((ev) =>
+          addEventListener(ev, wake, { passive: true }),
+        );
+        wake();
+      } catch (err) {
+        console.warn("Courses motion skipped", err);
+      }
     </script>
   </body>
 </html>
