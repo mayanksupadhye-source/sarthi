@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://<RENDER_API_URL>/api/$1"
+      "destination": "https://sarthi-c6nq.onrender.com/api/$1"
     },
     {
       "source": "/",
